@@ -6,72 +6,150 @@
 <title>Topic-Wise Mock Test + Chat</title>
 <style>
   :root {
-    --bg: #f8f9fa; --card: #ffffff; --text: #1e293b; --muted: #64748b;
-    --primary: #ea580c; --primary-light: #fff7ed; --dark: #0f172a;
-    --border: #e2e8f0; --green: #16a34a; --green-bg: #dcfce7;
-    --red: #dc2626; --red-bg: #fee2e2;
-    --blue: #2563eb; --blue-light: #eff5ff;
+    --bg: #f3f6f4;
+    --card: #ffffff;
+    --text: #1f2933;
+    --muted: #616e7c;
+    --primary: #0f766e;       /* Calm Deep Teal */
+    --primary-hover: #115e59;
+    --primary-light: #f0fdfa;
+    --primary-border: #ccfbf1;
+    --accent: #334155;        /* Grounded Slate */
+    --accent-light: #f1f5f9;
+    --dark: #1e293b;
+    --border: #dce4e0;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --red: #b91c1c;
+    --red-bg: #fee2e2;
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 44px; -webkit-font-smoothing: antialiased; }
+
+  /* HEADER */
   .header {
-    background: var(--card); padding: 14px 18px; border-bottom: 1px solid var(--border);
+    background: var(--card); padding: 14px 18px; border-bottom: 1.5px solid var(--border);
     display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; gap: 8px;
   }
-  .header h1 { margin: 0; font-size: 18px; }
+  .header h1 { margin: 0; font-size: 18px; color: var(--dark); letter-spacing: -0.2px; }
   .header p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
   .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
   .live-pill {
-    font-size: 10px; font-weight: 700; color: var(--muted); background: #f1f5f9;
-    padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap;
+    font-size: 10px; font-weight: 700; color: var(--muted); background: var(--accent-light);
+    padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap;
   }
-  .live-dot { color: var(--green); }
-  .badge { background: var(--primary-light); color: var(--primary); padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; border: 1px solid #fed7aa; white-space: nowrap; }
-  .container { max-width: 760px; margin: 16px auto; padding: 0 14px; }
-  .card { background: var(--card); border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid var(--border); margin-bottom: 14px; }
+  .live-dot { color: var(--primary); }
+  .badge {
+    background: var(--primary-light); color: var(--primary); padding: 4px 10px;
+    border-radius: 10px; font-size: 11px; font-weight: 700; border: 1px solid var(--primary-border); white-space: nowrap;
+  }
+
+  /* LAYOUT & SOLID CARDS */
+  .container { max-width: 760px; margin: 18px auto; padding: 0 14px; }
+  .card {
+    background: var(--card); border-radius: 14px; padding: 18px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+    border: 1.5px solid var(--border); margin-bottom: 14px;
+  }
+
+  /* QUOTE OF THE DAY BANNER */
+  .quote-card {
+    background: #fbfdfc; border: 1.5px solid var(--border); border-left: 4px solid var(--primary);
+    border-radius: 14px; padding: 13px 16px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  }
+  .quote-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--primary); margin-bottom: 4px; }
+  .quote-text { font-size: 13.5px; line-height: 1.48; color: var(--dark); font-weight: 500; }
+  .quote-author { font-size: 11.5px; color: var(--muted); margin-top: 4px; font-style: italic; }
+
+  /* SOLID BUTTONS */
   .btn {
-    border: none; border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 600;
+    border: 1.5px solid transparent; border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 600;
     cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
   }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
   .btn-primary { background: var(--primary); color: #fff; }
-  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-blue { background: var(--accent); color: #fff; }
+  .btn-blue:hover:not(:disabled) { background: #1e293b; }
   .btn-dark { background: var(--dark); color: #fff; }
-  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-  .btn-soft { background: var(--primary-light); color: var(--primary); border: 1px solid #fed7aa; }
-  .btn-danger { background: var(--red-bg); color: var(--red); }
+  .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-outline:hover:not(:disabled) { background: #f8faf9; border-color: #cbd5d1; }
+  .btn-soft { background: var(--primary-light); color: var(--primary); border-color: var(--primary-border); }
+  .btn-soft:hover:not(:disabled) { background: #e6fffa; }
+  .btn-danger { background: var(--red-bg); color: var(--red); border-color: #fecaca; }
   .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
   .btn-block { width: 100%; }
+
+  /* FORM ELEMENTS */
   input, select, textarea {
-    width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 10px;
-    font-size: 14px; margin-bottom: 12px; background: #fff;
+    width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 10px;
+    font-size: 14px; margin-bottom: 12px; background: #fbfdfc; color: var(--text);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--primary); background: #ffffff;
   }
   textarea { min-height: 180px; font-family: monospace; font-size: 13px; }
   label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
   .hidden { display: none !important; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+  /* TOPIC LIST & USER ACCURACY CHIP */
+  .topic-top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .my-acc-chip {
+    font-size: 11px; font-weight: 700; color: var(--primary); background: var(--primary-light);
+    border: 1px solid var(--primary-border); padding: 2px 8px; border-radius: 999px;
+  }
   .topic-item {
     display: flex; justify-content: space-between; align-items: center; padding: 14px;
-    border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; background: #fff;
+    border: 1.5px solid var(--border); border-radius: 12px; margin-bottom: 10px; background: #fbfdfc;
+    transition: border-color 0.15s ease, background 0.15s ease;
   }
-  .topic-title { font-weight: 700; font-size: 15px; }
+  .topic-item:hover { border-color: #b8c7c1; background: #ffffff; }
+  .topic-title { font-weight: 700; font-size: 15px; color: var(--dark); }
   .topic-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  /* LEADERBOARD STYLES */
+  .lb-box {
+    margin-top: 16px; padding-top: 14px; border-top: 1.5px solid var(--border);
+  }
+  .lb-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 10px;
+    background: #fbfdfc; margin-bottom: 7px; font-size: 13px;
+  }
+  .lb-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .lb-rank {
+    width: 24px; height: 24px; border-radius: 7px; background: var(--accent-light); color: var(--dark);
+    display: grid; place-items: center; font-weight: 800; font-size: 12px; flex-shrink: 0;
+  }
+  .lb-rank.top1 { background: var(--primary); color: #fff; }
+  .lb-name { font-weight: 700; color: var(--dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb-acc { font-weight: 800; color: var(--primary); white-space: nowrap; font-size: 13px; }
+
+  /* TEST SCREEN */
   .timer-bar { display: flex; justify-content: space-between; align-items: center; }
-  .timer-box { background: var(--primary-light); padding: 6px 14px; border-radius: 10px; border: 1px solid #fed7aa; text-align: center; }
-  .timer-box small { display: block; font-size: 9px; color: var(--primary); font-weight: 700; }
+  .timer-box {
+    background: var(--primary-light); padding: 6px 14px; border-radius: 10px;
+    border: 1.5px solid var(--primary-border); text-align: center;
+  }
+  .timer-box small { display: block; font-size: 9px; color: var(--primary); font-weight: 700; letter-spacing: 0.4px; }
   .timer-box span { font-size: 18px; font-weight: 800; color: var(--primary); }
-  .progress-track { height: 5px; background: #e2e8f0; border-radius: 5px; margin: 12px 0; overflow: hidden; }
+  .progress-track { height: 6px; background: #e4ebe8; border-radius: 6px; margin: 12px 0; overflow: hidden; }
   .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: 0.2s; }
   .q-meta { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
   .wrong-tag { color: var(--red); background: var(--red-bg); padding: 2px 8px; border-radius: 6px; font-size: 11px; }
-  .q-text { font-size: 16px; line-height: 1.5; margin-bottom: 14px; white-space: pre-wrap; font-weight: 500; }
+  .q-text { font-size: 16px; line-height: 1.55; margin-bottom: 14px; white-space: pre-wrap; font-weight: 500; color: var(--dark); }
 
   /* MNEMONICS DROPDOWN IN TEST SCREEN */
   .mnemonic-dropdown {
     margin-bottom: 14px;
-    border: 1px solid #bfdbfe;
-    background: var(--blue-light);
+    border: 1.5px solid var(--primary-border);
+    background: var(--primary-light);
     border-radius: 10px;
     overflow: hidden;
   }
@@ -81,7 +159,7 @@
     padding: 9px 12px;
     font-size: 13px;
     font-weight: 700;
-    color: var(--blue);
+    color: var(--primary);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -97,53 +175,88 @@
     transform: rotate(180deg);
   }
   .mnemonic-body {
-    padding: 0 12px 11px;
+    padding: 9px 12px 11px;
     font-size: 13px;
     line-height: 1.45;
     color: var(--text);
     white-space: pre-wrap;
-    border-top: 1px dashed #bfdbfe;
-    padding-top: 9px;
+    border-top: 1px dashed #99f6e4;
   }
 
-  /* FEATURES GUIDE STYLES */
-  .guide-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  /* COLLAPSIBLE FEATURES GUIDE DROPDOWN */
+  .guide-dropdown {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+  }
+  .guide-dropdown-summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    user-select: none;
+    background: #fbfdfc;
+  }
+  .guide-dropdown-summary::-webkit-details-marker { display: none; }
+  .guide-dropdown-summary:hover { background: var(--primary-light); }
+  .guide-summary-title { font-size: 14px; font-weight: 700; color: var(--dark); }
+  .guide-summary-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .guide-chevron {
+    font-size: 12px; font-weight: 700; color: var(--primary);
+    background: var(--primary-light); border: 1px solid var(--primary-border);
+    padding: 4px 10px; border-radius: 8px; white-space: nowrap;
+  }
+  .guide-dropdown[open] .guide-chevron::after { content: " ▲"; }
+  .guide-dropdown:not([open]) .guide-chevron::after { content: " ▼"; }
+  .guide-dropdown-content {
+    padding: 12px 16px 16px;
+    border-top: 1.5px solid var(--border);
+    background: #ffffff;
+  }
+  .guide-list { display: flex; flex-direction: column; gap: 7px; }
   .guide-btn {
-    width: 100%; text-align: left; padding: 11px 13px; border-radius: 10px;
-    border: 1px solid var(--border); background: #f8fafc; color: var(--text);
+    width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: #fbfdfc; color: var(--text);
     font-size: 13px; font-weight: 600; cursor: pointer;
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    transition: all 0.15s ease;
   }
   .guide-btn:hover, .guide-btn.active {
-    background: var(--blue-light); border-color: #93c5fd; color: var(--blue);
+    background: var(--primary-light); border-color: var(--primary); color: var(--primary);
   }
   .guide-detail-box {
     margin-top: 12px; padding: 14px; border-radius: 12px;
-    background: #f8fafc; border: 1px solid #cbd5e1; font-size: 13px; line-height: 1.55;
+    background: #f8faf9; border: 1.5px solid var(--primary-border); font-size: 13px; line-height: 1.55;
   }
-  .guide-detail-box h4 { margin: 0 0 8px; color: var(--dark); font-size: 15px; }
-  .guide-detail-box ol { margin: 0 0 10px; padding-left: 18px; }
+  .guide-detail-box h4 { margin: 0 0 8px; color: var(--primary); font-size: 14px; }
+  .guide-detail-box ol { margin: 0 0 8px; padding-left: 18px; }
   .guide-detail-box li { margin-bottom: 6px; }
   .prompt-copy-card {
     margin-top: 10px; padding: 12px; border-radius: 10px;
-    background: #ffffff; border: 1px solid #bfdbfe;
+    background: #ffffff; border: 1.5px solid var(--border);
   }
   .prompt-copy-head {
     display: flex; justify-content: space-between; align-items: center;
     gap: 8px; margin-bottom: 8px; flex-wrap: wrap;
   }
   .prompt-copy-pre {
-    margin: 0; padding: 10px; border-radius: 8px; background: #0f172a; color: #f8fafc;
+    margin: 0; padding: 10px; border-radius: 8px; background: #1e293b; color: #f1f5f9;
     font-family: monospace; font-size: 12px; line-height: 1.45; white-space: pre-wrap; overflow-x: auto;
   }
 
   /* ADMIN SUGGESTIONS INBOX */
   .admin-sug-box {
-    margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+    margin-top: 16px; padding-top: 14px; border-top: 1.5px solid var(--border);
   }
   .sug-item {
-    padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
-    background: #f8fafc; margin-bottom: 8px;
+    padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px;
+    background: #fbfdfc; margin-bottom: 8px;
   }
   .sug-item-head {
     display: flex; justify-content: space-between; align-items: center;
@@ -153,58 +266,66 @@
     font-size: 13px; color: var(--text); white-space: pre-wrap; line-height: 1.45;
   }
 
+  /* OPTIONS */
   .option-btn {
-    width: 100%; text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    width: 100%; text-align: left; background: #fbfdfc; border: 1.5px solid var(--border); border-radius: 12px;
     padding: 12px 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 14px;
+    transition: all 0.15s ease;
   }
+  .option-btn:hover { border-color: #b8c7c1; background: #ffffff; }
   .option-btn.selected { border-color: var(--primary); background: var(--primary-light); font-weight: 600; }
   .opt-letter {
-    width: 28px; height: 28px; border-radius: 8px; background: #f1f5f9; color: var(--muted);
+    width: 28px; height: 28px; border-radius: 8px; background: #e9efec; color: var(--muted);
     display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;
   }
   .option-btn.selected .opt-letter { background: var(--primary); color: #fff; }
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
-  .modal-content { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 440px; max-height: 82vh; overflow-y: auto; }
+
+  /* MODALS & PALETTE */
+  .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+  .modal-content { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 440px; max-height: 82vh; overflow-y: auto; border: 1.5px solid var(--border); }
   .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
-  .pal-btn { padding: 10px; border-radius: 8px; border: 1px solid var(--border); font-weight: 700; cursor: pointer; background: #fff; }
+  .pal-btn { padding: 10px; border-radius: 8px; border: 1.5px solid var(--border); font-weight: 700; cursor: pointer; background: #fff; }
   .pal-btn.answered { background: var(--green-bg); border-color: var(--green); color: var(--green); }
   .pal-btn.marked { background: #fef3c7; border-color: #d97706; color: #b45309; }
-  .pal-btn.current { outline: 2px solid var(--dark); }
+  .pal-btn.current { outline: 2px solid var(--primary); }
+
+  /* REVIEW CARDS */
   .review-card { border-left: 4px solid var(--border); }
   .review-card.correct { border-left-color: var(--green); }
   .review-card.wrong { border-left-color: var(--red); }
-  .exp-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 12px; }
-  .exp-box textarea { min-height: 65px; margin-bottom: 6px; font-family: inherit; }
+  .exp-box { background: #f8faf9; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 12px; }
+  .exp-box textarea { min-height: 65px; margin-bottom: 6px; font-family: inherit; background: #fff; }
 
   /* CHAT SECTION STYLES */
   .chat-auth-box { max-width: 420px; margin: 10px auto; }
   .chat-layout {
     display: grid; grid-template-columns: 240px 1fr; height: 540px;
-    border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff;
+    border: 1.5px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff;
   }
-  .chat-sidebar { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-width: 0; }
-  .chat-side-top { padding: 10px; border-bottom: 1px solid var(--border); }
-  .chat-side-top input { margin-bottom: 0; padding: 8px 10px; font-size: 13px; }
+  .chat-sidebar { border-right: 1.5px solid var(--border); display: flex; flex-direction: column; min-width: 0; background: #fbfdfc; }
+  .chat-side-top { padding: 10px; border-bottom: 1.5px solid var(--border); }
+  .chat-side-top input { margin-bottom: 0; padding: 8px 10px; font-size: 13px; background: #fff; }
   .chat-users { flex: 1; overflow-y: auto; }
   .chat-user-row {
     display: flex; align-items: center; gap: 8px; padding: 10px;
-    border-bottom: 1px solid #f1f5f9; cursor: pointer;
+    border-bottom: 1px solid #edf2ef; cursor: pointer;
   }
-  .chat-user-row:hover, .chat-user-row.active { background: var(--blue-light); }
+  .chat-user-row:hover, .chat-user-row.active { background: var(--primary-light); }
   .chat-avatar {
-    width: 34px; height: 34px; border-radius: 50%; background: #dbeafe; color: var(--blue);
+    width: 34px; height: 34px; border-radius: 50%; background: var(--primary-light); color: var(--primary);
+    border: 1px solid var(--primary-border);
     display: grid; place-items: center; font-weight: 700; font-size: 12px; flex-shrink: 0;
   }
   .chat-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-  .chat-head { padding: 12px; border-bottom: 1px solid var(--border); font-weight: 700; display: flex; align-items: center; gap: 10px; }
-  .chat-msgs { flex: 1; overflow-y: auto; padding: 14px; background: #f8faff; display: flex; flex-direction: column; gap: 10px; }
+  .chat-head { padding: 12px; border-bottom: 1.5px solid var(--border); font-weight: 700; display: flex; align-items: center; gap: 10px; background: #fbfdfc; }
+  .chat-msgs { flex: 1; overflow-y: auto; padding: 14px; background: #f6f9f7; display: flex; flex-direction: column; gap: 10px; }
   .chat-bubble {
-    max-width: 78%; padding: 9px 12px; background: #e6edfa; border-radius: 12px;
+    max-width: 78%; padding: 9px 12px; background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
     align-self: flex-start; font-size: 14px; overflow-wrap: anywhere; white-space: pre-wrap;
   }
-  .chat-bubble.mine { background: #d8e8ff; align-self: flex-end; }
+  .chat-bubble.mine { background: var(--primary-light); border-color: var(--primary-border); align-self: flex-end; }
   .chat-bubble small { display: block; text-align: right; color: var(--muted); font-size: 10px; margin-top: 4px; }
-  .chat-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); }
+  .chat-form { display: flex; gap: 8px; padding: 10px; border-top: 1.5px solid var(--border); background: #fff; }
   .chat-form input { margin-bottom: 0; padding: 10px; }
   #toastStatus {
     position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
@@ -223,8 +344,8 @@
 
 <div class="header">
   <div onclick="window.app.showScreen('homeScreen')" style="cursor:pointer;">
-    <h1>⚡ Topic-Wise Mock Test</h1>
-    <p>Coded under 617 project...</p>
+    <h1>🌿 Topic-Wise Mock Test</h1>
+    <p>Calm, focused practice • 1/3 negative marking</p>
   </div>
   <div class="header-right">
     <span class="live-pill" id="trafficPill" onclick="window.app.openOnlineModal()" style="cursor:pointer;" title="Click to see online users">0 Visits • <span class="live-dot">●</span> 0 Online</span>
@@ -235,7 +356,17 @@
 <div class="container">
 
   <div id="homeScreen">
-    <div class="grid-3" style="margin-bottom: 14px;">
+    <!-- QUOTE OF THE DAY -->
+    <div class="quote-card">
+      <div style="min-width:0;">
+        <div class="quote-tag">✨ Quote of the Day</div>
+        <div class="quote-text" id="qotdText">"Consistency over intensity builds calm mastery."</div>
+        <div class="quote-author" id="qotdAuthor">— 617 Study Circle</div>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="window.app.openQuoteModal()">✏️ Change</button>
+    </div>
+
+    <div class="grid-3" style="margin-bottom: 10px;">
       <button class="btn btn-primary" onclick="window.app.showScreen('addScreen')">+ Upload MCQs</button>
       <button class="btn btn-outline" onclick="window.app.refreshAll()">🔄 Refresh</button>
       <button class="btn btn-blue" onclick="window.app.openChatScreen()">💬 Chat</button>
@@ -250,6 +381,56 @@
       </button>
     </div>
 
+    <!-- CLEAN COLLAPSIBLE DROPDOWN FOR FEATURES GUIDE -->
+    <details class="guide-dropdown" id="featuresDropdown">
+      <summary class="guide-dropdown-summary">
+        <div>
+          <div class="guide-summary-title">📌 Website Mein Kya-Kya Kar Sakte Hain?</div>
+          <div class="guide-summary-sub">Step-by-step guide dekhne ke liye tap karein</div>
+        </div>
+        <span class="guide-chevron">Guide</span>
+      </summary>
+
+      <div class="guide-dropdown-content">
+        <div class="guide-list">
+          <button type="button" class="guide-btn" data-guide="a" onclick="window.app.showFeatureGuide('a')">
+            <span><b>a)</b> Khudse Question / MCQ Add Karna</span>
+            <span>Steps →</span>
+          </button>
+          <button type="button" class="guide-btn" data-guide="b" onclick="window.app.showFeatureGuide('b')">
+            <span><b>b)</b> Library Dekhna</span>
+            <span>Steps →</span>
+          </button>
+          <button type="button" class="guide-btn" data-guide="c" onclick="window.app.showFeatureGuide('c')">
+            <span><b>c)</b> Chat Karna</span>
+            <span>Steps →</span>
+          </button>
+          <button type="button" class="guide-btn" data-guide="d" onclick="window.app.showFeatureGuide('d')">
+            <span><b>d)</b> Website Mein Kya Alag Kar Sakta — Suggestion Box</span>
+            <span>Steps →</span>
+          </button>
+          <button type="button" class="guide-btn" data-guide="e" onclick="window.app.showFeatureGuide('e')">
+            <span><b>e)</b> Mnemonics Banana</span>
+            <span>Steps →</span>
+          </button>
+          <button type="button" class="guide-btn" data-guide="f" onclick="window.app.showFeatureGuide('f')">
+            <span><b>f)</b> Khudka Answer Add Karna / Attempt Karna</span>
+            <span>Steps →</span>
+          </button>
+          <button type="button" class="guide-btn" data-guide="g" onclick="window.app.showFeatureGuide('g')">
+            <span><b>g)</b> Sirf Baar-Baar Wrong Hone Wale Questions Ka Mock</span>
+            <span>Steps →</span>
+          </button>
+          <button type="button" class="guide-btn" data-guide="h" onclick="window.app.showFeatureGuide('h')">
+            <span><b>h)</b> Khudka Notes Bhejna Library Mein</span>
+            <span>Steps →</span>
+          </button>
+        </div>
+
+        <div id="featureGuideDetail" class="guide-detail-box hidden"></div>
+      </div>
+    </details>
+
     <div class="card">
       <label>Filter by Subject</label>
       <select id="subjectFilter" onchange="window.app.renderTopics()">
@@ -257,55 +438,12 @@
       </select>
       <div id="topicsList"><p style="text-align:center; color:var(--muted);">Loading topics...</p></div>
     </div>
-
-    <!-- FEATURES & STEP-BY-STEP GUIDE -->
-    <div class="card">
-      <h3 style="margin:0 0 4px;">📌 Website Mein Kya-Kya Kar Sakte Hain? (Features)</h3>
-      <p style="margin:0 0 10px; font-size:12px; color:var(--muted);">Kisi bhi option par click karein aur uska step-by-step tarika dekhein:</p>
-
-      <div class="guide-list">
-        <button type="button" class="guide-btn" data-guide="a" onclick="window.app.showFeatureGuide('a')">
-          <span><b>a)</b> Khudse Question / MCQ Add Karna</span>
-          <span>Steps →</span>
-        </button>
-        <button type="button" class="guide-btn" data-guide="b" onclick="window.app.showFeatureGuide('b')">
-          <span><b>b)</b> Library Dekhna</span>
-          <span>Steps →</span>
-        </button>
-        <button type="button" class="guide-btn" data-guide="c" onclick="window.app.showFeatureGuide('c')">
-          <span><b>c)</b> Chat Karna</span>
-          <span>Steps →</span>
-        </button>
-        <button type="button" class="guide-btn" data-guide="d" onclick="window.app.showFeatureGuide('d')">
-          <span><b>d)</b> Website Mein Kya Alag Kar Sakta — Suggestion Box</span>
-          <span>Steps →</span>
-        </button>
-        <button type="button" class="guide-btn" data-guide="e" onclick="window.app.showFeatureGuide('e')">
-          <span><b>e)</b> Mnemonics Banana</span>
-          <span>Steps →</span>
-        </button>
-        <button type="button" class="guide-btn" data-guide="f" onclick="window.app.showFeatureGuide('f')">
-          <span><b>f)</b> Khudka Answer Add Karna / Attempt Karna</span>
-          <span>Steps →</span>
-        </button>
-        <button type="button" class="guide-btn" data-guide="g" onclick="window.app.showFeatureGuide('g')">
-          <span><b>g)</b> Sirf Baar-Baar Wrong Hone Wale Questions Ka Mock</span>
-          <span>Steps →</span>
-        </button>
-        <button type="button" class="guide-btn" data-guide="h" onclick="window.app.showFeatureGuide('h')">
-          <span><b>h)</b> Khudka Notes Bhejna Library Mein</span>
-          <span>Steps →</span>
-        </button>
-      </div>
-
-      <div id="featureGuideDetail" class="guide-detail-box hidden"></div>
-    </div>
   </div>
 
   <div id="addScreen" class="hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="margin:0;">Upload Questions to Topic</h3>
+        <h3 style="margin:0; color:var(--dark);">Upload Questions to Topic</h3>
         <button class="btn btn-outline btn-sm" onclick="window.app.showScreen('homeScreen')">← Back</button>
       </div>
 
@@ -344,8 +482,11 @@ Answer: B
         <button class="btn btn-soft btn-sm" onclick="window.app.syncCurrentTopic(true)">🔄 Sync Latest Qs</button>
       </div>
 
-      <div style="font-size:12px; color:var(--primary); font-weight:700;" id="tdSubject">SUBJECT</div>
-      <h2 style="margin:4px 0 8px;" id="tdTopic">Topic Name</h2>
+      <div class="topic-top-row">
+        <div style="font-size:12px; color:var(--primary); font-weight:700;" id="tdSubject">SUBJECT</div>
+        <span class="my-acc-chip" id="tdMyAccuracy">My Accuracy: —</span>
+      </div>
+      <h2 style="margin:2px 0 8px; color:var(--dark);" id="tdTopic">Topic Name</h2>
       <p style="color:var(--muted); font-size:13px; margin-bottom:16px;" id="tdStats">Loading topic questions...</p>
 
       <div class="grid-2" style="margin-bottom:12px;">
@@ -365,6 +506,15 @@ Answer: B
       <button class="btn btn-primary btn-block" id="btnFullMock" style="margin-bottom:10px;" onclick="window.app.startMock(false)">▶ Start Full Topic Mock</button>
       <button class="btn btn-danger btn-block" id="btnWrongMock" style="margin-bottom:10px;" onclick="window.app.startMock(true)">🎯 Start Wrong Questions Mock (0)</button>
       <button class="btn btn-outline btn-block" onclick="window.app.prefillAddTopic()">+ Add More Questions to This Topic</button>
+
+      <!-- TOPIC LEADERBOARD (TOP 5 BY ACCURACY %) -->
+      <div class="lb-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <b style="font-size:13.5px; color:var(--dark);">🏆 Top 5 Leaderboard (By Accuracy %)</b>
+          <span style="font-size:11px; color:var(--muted);">Negative: -1/3</span>
+        </div>
+        <div id="topicLeaderboardList"><p style="font-size:12px; color:var(--muted); margin:0;">Loading leaderboard...</p></div>
+      </div>
     </div>
   </div>
 
@@ -411,12 +561,12 @@ Answer: B
 
   <div id="reviewScreen" class="hidden">
     <div class="card" style="text-align:center;">
-      <h2 style="margin:0 0 6px;">Mock Test Completed</h2>
-      <p style="color:var(--muted); margin:0 0 14px;" id="scoreSummary"></p>
+      <h2 style="margin:0 0 6px; color:var(--dark);">Mock Test Completed</h2>
+      <p style="color:var(--muted); margin:0 0 12px;" id="scoreSummary"></p>
       <div class="grid-3" style="margin-bottom:14px;">
         <div style="background:var(--green-bg); color:var(--green); padding:10px; border-radius:10px; font-weight:700;" id="resCorrect">Correct: 0</div>
         <div style="background:var(--red-bg); color:var(--red); padding:10px; border-radius:10px; font-weight:700;" id="resWrong">Wrong: 0</div>
-        <div style="background:#f1f5f9; color:var(--muted); padding:10px; border-radius:10px; font-weight:700;" id="resSkipped">Skipped: 0</div>
+        <div style="background:var(--accent-light); color:var(--muted); padding:10px; border-radius:10px; font-weight:700;" id="resSkipped">Skipped: 0</div>
       </div>
       <button class="btn btn-dark btn-block" onclick="window.app.showScreen('homeScreen')">Back to Topics</button>
     </div>
@@ -435,13 +585,13 @@ Answer: B
       </div>
 
       <div id="chatAuthBox" class="chat-auth-box">
-        <h3 style="margin:0 0 4px; color:var(--blue);">💬 Chatting Login / Signup</h3>
+        <h3 style="margin:0 0 4px; color:var(--primary);">💬 Chatting Login / Signup</h3>
         <p style="margin:0 0 14px; font-size:13px; color:var(--muted);">Name, Email aur Password se login ya signup karein.</p>
         <input id="chatName" placeholder="Your Name (Signup only)" maxlength="30">
         <input id="chatEmail" type="email" placeholder="Email Address">
         <input id="chatPassword" type="password" placeholder="Password">
         <div class="grid-2">
-          <button class="btn btn-blue" onclick="window.app.chatLogin()">Login</button>
+          <button class="btn btn-primary" onclick="window.app.chatLogin()">Login</button>
           <button class="btn btn-outline" onclick="window.app.chatSignup()">Signup</button>
         </div>
       </div>
@@ -470,11 +620,30 @@ Answer: B
 
 </div>
 
+<!-- QUOTE OF THE DAY MODAL -->
+<div id="quoteModal" class="modal hidden" onclick="if(event.target === this) window.app.closeQuoteModal()">
+  <div class="modal-content" style="max-width: 420px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:16px; color:var(--dark);">✨ Change Quote of the Day</h3>
+      <button class="btn btn-outline btn-sm" onclick="window.app.closeQuoteModal()">✕</button>
+    </div>
+    <p style="margin:0 0 12px; font-size:12px; color:var(--muted);">Koi bhi naya quote aur naam likh kar sabke liye update kar sakta hai.</p>
+
+    <label>Quote *</label>
+    <textarea id="inpQuoteText" style="min-height:95px; font-family:inherit;" placeholder="Apna quote likhein..."></textarea>
+
+    <label>Author / Name (Optional)</label>
+    <input type="text" id="inpQuoteAuthor" placeholder="e.g., Aapka Naam" maxlength="50">
+
+    <button class="btn btn-primary btn-block" id="saveQuoteBtn" onclick="window.app.saveQuoteOfTheDay()">Update Quote</button>
+  </div>
+</div>
+
 <!-- SUGGESTION BOX MODAL -->
 <div id="suggestionModal" class="modal hidden" onclick="if(event.target === this) window.app.closeSuggestionModal()">
   <div class="modal-content" style="max-width: 440px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 style="margin:0; font-size:16px;">💡 Suggestion Box</h3>
+      <h3 style="margin:0; font-size:16px; color:var(--dark);">💡 Suggestion Box</h3>
       <button class="btn btn-outline btn-sm" onclick="window.app.closeSuggestionModal()">✕</button>
     </div>
     <p style="margin:0 0 12px; font-size:12px; color:var(--muted);">Website mein kya naya feature ya badlaav hona chahiye? Apna idea yahan bhejein.</p>
@@ -489,7 +658,7 @@ Answer: B
 
     <div id="adminSuggestionsSection" class="admin-sug-box hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <b style="font-size:13px; color:var(--blue);">📥 Admin Inbox — Submitted Suggestions</b>
+        <b style="font-size:13px; color:var(--primary);">📥 Admin Inbox — Submitted Suggestions</b>
         <button type="button" class="btn btn-outline btn-sm" onclick="window.app.loadAdminSuggestions()">🔄</button>
       </div>
       <div id="adminSuggestionsList"><p style="font-size:12px; color:var(--muted); margin:0;">Loading...</p></div>
@@ -500,7 +669,7 @@ Answer: B
 <div id="paletteModal" class="modal hidden" onclick="if(event.target===this) window.app.closePalette()">
   <div class="modal-content">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3 style="margin:0;">Question Palette</h3>
+      <h3 style="margin:0; color:var(--dark);">Question Palette</h3>
       <button class="btn btn-outline btn-sm" onclick="window.app.closePalette()">✕</button>
     </div>
     <div class="palette-grid" id="paletteGrid"></div>
@@ -510,7 +679,7 @@ Answer: B
 <div id="onlineUsersModal" class="modal hidden" onclick="if(event.target === this) window.app.closeOnlineModal()">
   <div class="modal-content" style="max-width: 380px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="margin:0; font-size:16px;">🟢 Online Users</h3>
+      <h3 style="margin:0; font-size:16px; color:var(--dark);">🟢 Online Users</h3>
       <button class="btn btn-outline btn-sm" onclick="window.app.closeOnlineModal()">✕</button>
     </div>
     <div id="onlineUsersList" style="display:flex; flex-direction:column; gap:8px;">
@@ -551,20 +720,33 @@ Answer: B
   const statsDocRef = doc(db, "site_stats", "global");
   const activeVisitorsCol = collection(db, "active_visitors");
   const suggestionsCol = collection(db, "suggestions");
+  const leaderboardsCol = collection(db, "leaderboards");
+  const quoteDocRef = doc(db, "quote_of_the_day", "current");
 
   const sessionId = "v_" + Math.random().toString(36).slice(2, 11);
+  const localParticipantId = localStorage.getItem("mockParticipantId") || ("u_" + Math.random().toString(36).slice(2, 10));
+  localStorage.setItem("mockParticipantId", localParticipantId);
+
   let totalVisitsCount = 0;
   let onlineCount = 0;
   let onlineUsersList = [];
 
   let personalWrongMap = JSON.parse(localStorage.getItem("myWrongCounts") || "{}");
   let topicCache = JSON.parse(localStorage.getItem("topicQuestionsCache") || "{}");
+  let myTopicAccuracyMap = JSON.parse(localStorage.getItem("myTopicAccuracyMap") || "{}");
+  let currentQuoteData = {
+    text: "Consistency over intensity builds calm mastery.",
+    author: "617 Study Circle"
+  };
 
   function saveWrongMap() {
     localStorage.setItem("myWrongCounts", JSON.stringify(personalWrongMap));
   }
   function saveTopicCache() {
     try { localStorage.setItem("topicQuestionsCache", JSON.stringify(topicCache)); } catch (e) {}
+  }
+  function saveMyAccuracyMap() {
+    localStorage.setItem("myTopicAccuracyMap", JSON.stringify(myTopicAccuracyMap));
   }
 
   function notify(text) {
@@ -577,6 +759,137 @@ Answer: B
 
   const ADMIN_EMAILS = ["jackyjoe661@gmail.com"];
   const isAdmin = () => ADMIN_EMAILS.includes((currentChatUser?.email || "").toLowerCase());
+
+  // ---------------- QUOTE OF THE DAY ----------------
+  function renderQuoteUI() {
+    document.getElementById("qotdText").innerText = `"${currentQuoteData.text}"`;
+    document.getElementById("qotdAuthor").innerText = `— ${currentQuoteData.author || "Anonymous"}`;
+  }
+
+  async function loadQuoteOfTheDay() {
+    try {
+      const snap = await getDoc(quoteDocRef);
+      if (snap.exists()) {
+        const d = snap.data();
+        if (d.text) {
+          currentQuoteData = {
+            text: d.text,
+            author: d.author || "Anonymous"
+          };
+          renderQuoteUI();
+        }
+      }
+    } catch (e) {}
+  }
+
+  function openQuoteModal() {
+    document.getElementById("inpQuoteText").value = currentQuoteData.text || "";
+    document.getElementById("inpQuoteAuthor").value = currentQuoteData.author || "";
+    document.getElementById("quoteModal").classList.remove("hidden");
+    setTimeout(() => document.getElementById("inpQuoteText")?.focus(), 50);
+  }
+
+  function closeQuoteModal() {
+    document.getElementById("quoteModal").classList.add("hidden");
+  }
+
+  async function saveQuoteOfTheDay() {
+    const text = document.getElementById("inpQuoteText").value.trim();
+    const author = document.getElementById("inpQuoteAuthor").value.trim() ||
+      currentChatProfile?.displayName || currentChatUser?.email || "Anonymous";
+    if (!text) return alert("Kripya quote likhein.");
+
+    const btn = document.getElementById("saveQuoteBtn");
+    btn.disabled = true;
+    btn.innerText = "Updating...";
+    try {
+      await setDoc(quoteDocRef, {
+        text,
+        author,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      currentQuoteData = { text, author };
+      renderQuoteUI();
+      closeQuoteModal();
+      notify("Quote of the Day update ho gaya!");
+    } catch (err) {
+      alert("Quote update nahi ho paya: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Update Quote";
+    }
+  }
+
+  // ---------------- TOPIC ACCURACY & TOP 5 LEADERBOARD ----------------
+  function getMyAccuracyText(topicKey) {
+    const val = myTopicAccuracyMap[topicKey];
+    if (val === undefined || val === null || isNaN(Number(val))) return "My Accuracy: —";
+    return `My Accuracy: ${Number(val).toFixed(1)}%`;
+  }
+
+  async function loadTopicLeaderboard(topicKey) {
+    const box = document.getElementById("topicLeaderboardList");
+    box.innerHTML = `<p style="font-size:12px; color:var(--muted); margin:0;">Loading leaderboard...</p>`;
+    try {
+      const q = query(leaderboardsCol, where("topicKey", "==", topicKey));
+      const snap = await getDocs(q);
+      const entries = snap.docs.map(d => d.data());
+      entries.sort((a, b) => (b.accuracy || 0) - (a.accuracy || 0) || (b.netScore || 0) - (a.netScore || 0));
+      const top5 = entries.slice(0, 5);
+
+      if (top5.length === 0) {
+        box.innerHTML = `<p style="font-size:12px; color:var(--muted); margin:0;">Abhi is topic par koi attempt nahi hua. Test dekar Top 5 mein aayein!</p>`;
+        return;
+      }
+
+      box.innerHTML = top5.map((row, idx) => {
+        const accNum = Number(row.accuracy || 0).toFixed(1);
+        return `
+          <div class="lb-row">
+            <div class="lb-left">
+              <div class="lb-rank ${idx === 0 ? "top1" : ""}">${idx + 1}</div>
+              <div class="lb-name">${row.name || "Learner"}</div>
+            </div>
+            <div class="lb-acc">${accNum}%</div>
+          </div>
+        `;
+      }).join("");
+    } catch (err) {
+      box.innerHTML = `<p style="font-size:12px; color:var(--muted); margin:0;">Leaderboard unavailable right now.</p>`;
+    }
+  }
+
+  async function recordLeaderboardScore(topicKey, subject, topic, accuracyPct, netScore) {
+    myTopicAccuracyMap[topicKey] = Number(accuracyPct.toFixed(1));
+    saveMyAccuracyMap();
+    document.getElementById("tdMyAccuracy").innerText = getMyAccuracyText(topicKey);
+
+    const participantName = currentChatProfile?.displayName ||
+      (currentChatUser?.email ? currentChatUser.email.split("@")[0] : null) ||
+      ("Learner " + localParticipantId.slice(-4));
+    const actorKey = currentChatUser?.uid || localParticipantId;
+    const docId = `${topicKey}__${actorKey}`;
+
+    try {
+      const ref = doc(leaderboardsCol, docId);
+      const existing = await getDoc(ref);
+      const prevBest = existing.exists() ? Number(existing.data().accuracy || -999) : -999;
+
+      if (accuracyPct >= prevBest) {
+        await setDoc(ref, {
+          topicKey,
+          subject,
+          topic,
+          actorKey,
+          name: participantName,
+          accuracy: Number(accuracyPct.toFixed(1)),
+          netScore: Number(netScore.toFixed(2)),
+          updatedAt: Date.now()
+        }, { merge: true });
+      }
+      await loadTopicLeaderboard(topicKey);
+    } catch (e) {}
+  }
 
   // ---------------- FEATURE STEP-BY-STEP GUIDES ----------------
   const AI_STRICT_PROMPT = `Jo topic ya uploaded photo/notes diya gaya hai, us par exam-level MCQs generate karo.
@@ -706,6 +1019,8 @@ Answer: [A/B/C/D]
     const info = FEATURE_GUIDES[key];
     if (!info) return;
 
+    document.getElementById("featuresDropdown").open = true;
+
     document.querySelectorAll(".guide-btn").forEach(btn => {
       btn.classList.toggle("active", btn.getAttribute("data-guide") === key);
     });
@@ -713,8 +1028,8 @@ Answer: [A/B/C/D]
     const promptHtml = info.copyPrompt ? `
       <div class="prompt-copy-card">
         <div class="prompt-copy-head">
-          <b style="font-size:12px; color:var(--blue);">📋 ChatGPT / Gemini Strict Format Prompt (Photo + Topic ke saath use karein)</b>
-          <button type="button" class="btn btn-blue btn-sm" onclick="window.app.copyStrictPrompt()">📋 Copy Prompt</button>
+          <b style="font-size:12px; color:var(--primary);">📋 ChatGPT / Gemini Strict Format Prompt (Photo + Topic ke saath use karein)</b>
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.app.copyStrictPrompt()">📋 Copy Prompt</button>
         </div>
         <pre class="prompt-copy-pre">${info.copyPrompt}</pre>
       </div>
@@ -900,14 +1215,14 @@ Answer: [A/B/C/D]
       const safeName = String(name || "Visitor");
       const initial = safeName.trim().charAt(0).toUpperCase() || "V";
       return `
-        <div style="display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; background:#f8fafc;">
-          <div style="width:30px; height:30px; border-radius:50%; background:var(--blue-light); color:var(--blue); display:grid; place-items:center; font-weight:700; font-size:13px; flex-shrink:0;">
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 10px; border:1.5px solid var(--border); border-radius:10px; background:#fbfdfc;">
+          <div style="width:30px; height:30px; border-radius:50%; background:var(--primary-light); color:var(--primary); border:1px solid var(--primary-border); display:grid; place-items:center; font-weight:700; font-size:13px; flex-shrink:0;">
             ${initial}
           </div>
           <div style="font-size:14px; font-weight:600; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
             ${safeName}
           </div>
-          <span style="margin-left:auto; width:8px; height:8px; border-radius:50%; background:var(--green); flex-shrink:0;"></span>
+          <span style="margin-left:auto; width:8px; height:8px; border-radius:50%; background:var(--primary); flex-shrink:0;"></span>
         </div>
       `;
     }).join("");
@@ -956,7 +1271,7 @@ Answer: [A/B/C/D]
   }
 
   async function refreshAll() {
-    await loadTopicsIndex();
+    await Promise.all([loadTopicsIndex(), loadQuoteOfTheDay()]);
     try {
       const statSnap = await getDoc(statsDocRef);
       if (statSnap.exists()) totalVisitsCount = statSnap.data().totalVisits || 0;
@@ -979,8 +1294,11 @@ Answer: [A/B/C/D]
     list.innerHTML = filtered.map(item => `
       <div class="topic-item">
         <div>
-          <div style="font-size:11px; color:var(--primary); font-weight:700;">${item.subject}</div>
-          <div class="topic-title">${item.topic}</div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:11px; color:var(--primary); font-weight:700;">${item.subject}</span>
+            <span class="my-acc-chip">${getMyAccuracyText(item.id)}</span>
+          </div>
+          <div class="topic-title" style="margin-top:3px;">${item.topic}</div>
           <div class="topic-meta">${item.count || 0} Questions</div>
         </div>
         <button class="btn btn-dark btn-sm" onclick="window.app.openTopic('${item.id}', '${item.subject.replace(/'/g, "\\'")}', '${item.topic.replace(/'/g, "\\'")}')">Open →</button>
@@ -1002,13 +1320,14 @@ Answer: [A/B/C/D]
     selectedTopic = topic;
 
     document.getElementById('tdSubject').innerText = subject.toUpperCase();
+    document.getElementById('tdMyAccuracy').innerText = getMyAccuracyText(topicKey);
     document.getElementById('tdTopic').innerText = topic;
     document.getElementById('tdStats').innerText = "Loading questions...";
     document.getElementById('btnFullMock').disabled = true;
     document.getElementById('btnWrongMock').disabled = true;
 
     showScreen('topicDetailScreen');
-    await syncCurrentTopic(false);
+    await Promise.all([syncCurrentTopic(false), loadTopicLeaderboard(topicKey)]);
   }
 
   async function syncCurrentTopic(forceCloud) {
@@ -1081,7 +1400,7 @@ Answer: [A/B/C/D]
     const lines = raw.split(/\r?\n/);
     const parsed = [];
     let currentQ = null;
-    let mode = "question"; // "question" | "options" | "explanation"
+    let mode = "question";
     let inBracketExp = false;
 
     function pushIfValid(qObj) {
@@ -1301,7 +1620,7 @@ Answer: [A/B/C/D]
   function jumpTo(i) { currentIdx = i; renderQuestion(); closePalette(); }
 
   function submitTest(auto) {
-    if (!auto && !confirm("Test submit karein?")) return;
+    if (!auto && !confirm("Test submit karein? (Negative marking: -1/3 per wrong answer)")) return;
     clearInterval(timerInterval);
 
     let correct = 0, wrong = 0, skipped = 0;
@@ -1318,7 +1637,16 @@ Answer: [A/B/C/D]
     });
     saveWrongMap();
 
-    document.getElementById('scoreSummary').innerText = `${selectedSubject} • ${selectedTopic}`;
+    // Default 1/3 negative marking
+    const netScore = correct - (wrong / 3);
+    const totalQs = testQueue.length || 1;
+    const rawAccuracy = (netScore / totalQs) * 100;
+    const accuracyPct = Math.max(0, Math.min(100, rawAccuracy));
+
+    recordLeaderboardScore(selectedTopicKey, selectedSubject, selectedTopic, accuracyPct, netScore);
+
+    document.getElementById('scoreSummary').innerText =
+      `${selectedSubject} • ${selectedTopic} | Net Score: ${netScore.toFixed(2)}/${totalQs} | Accuracy: ${accuracyPct.toFixed(1)}% (-1/3 neg)`;
     document.getElementById('resCorrect').innerText = `Correct: ${correct}`;
     document.getElementById('resWrong').innerText = `Wrong: ${wrong}`;
     document.getElementById('resSkipped').innerText = `Skipped: ${skipped}`;
@@ -1344,13 +1672,13 @@ Answer: [A/B/C/D]
           <div style="font-size:13px; margin-bottom:4px;">Your Answer: <b>${userText}</b></div>
           <div style="font-size:13px; color:var(--green);">Correct Answer: <b>${rightText}</b></div>
           ${explanationText ? `
-            <div style="margin-top:10px; padding:8px 10px; background:#f9fafb; border-left:3px solid #16a34a; border-radius:4px; font-size:13px; white-space:pre-wrap;">
+            <div style="margin-top:10px; padding:8px 10px; background:#f8faf9; border-left:3px solid var(--primary); border-radius:4px; font-size:13px; white-space:pre-wrap;">
               <b>Explanation:</b><br>${explanationText}
             </div>
           ` : ""}
           ${savedMnemonic ? `
-            <div style="margin-top:10px; padding:8px 10px; background:#eff5ff; border-left:3px solid #2563eb; border-radius:4px; font-size:13px; white-space:pre-wrap;">
-              <div style="font-weight:700; margin-bottom:4px; color:#2563eb;">💡 Saved Mnemonic</div>
+            <div style="margin-top:10px; padding:8px 10px; background:var(--primary-light); border-left:3px solid var(--primary); border-radius:4px; font-size:13px; white-space:pre-wrap;">
+              <div style="font-weight:700; margin-bottom:4px; color:var(--primary);">💡 Saved Mnemonic</div>
               <div>${savedMnemonic}</div>
             </div>
           ` : ""}
@@ -1711,10 +2039,13 @@ Answer: [A/B/C/D]
     openChatScreen, chatSignup, chatLogin, chatLogout, renderChatUsers,
     openOnlineModal, closeOnlineModal,
     openSuggestionModal, closeSuggestionModal, submitSuggestion, loadAdminSuggestions, deleteSuggestion,
+    openQuoteModal, closeQuoteModal, saveQuoteOfTheDay,
     showFeatureGuide, copyStrictPrompt,
     deleteQuestion, deleteTopic, deleteSubject
   };
 
+  renderQuoteUI();
+  loadQuoteOfTheDay();
   loadTopicsIndex();
   initVisitsAndPresence();
 </script>
