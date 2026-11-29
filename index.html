@@ -137,6 +137,22 @@
     font-family: monospace; font-size: 12px; line-height: 1.45; white-space: pre-wrap; overflow-x: auto;
   }
 
+  /* ADMIN SUGGESTIONS INBOX */
+  .admin-sug-box {
+    margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .sug-item {
+    padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+    background: #f8fafc; margin-bottom: 8px;
+  }
+  .sug-item-head {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 4px; font-size: 12px;
+  }
+  .sug-item-body {
+    font-size: 13px; color: var(--text); white-space: pre-wrap; line-height: 1.45;
+  }
+
   .option-btn {
     width: 100%; text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
     padding: 12px 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 14px;
@@ -148,7 +164,7 @@
   }
   .option-btn.selected .opt-letter { background: var(--primary); color: #fff; }
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
-  .modal-content { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 440px; max-height: 80vh; overflow-y: auto; }
+  .modal-content { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 440px; max-height: 82vh; overflow-y: auto; }
   .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
   .pal-btn { padding: 10px; border-radius: 8px; border: 1px solid var(--border); font-weight: 700; cursor: pointer; background: #fff; }
   .pal-btn.answered { background: var(--green-bg); border-color: var(--green); color: var(--green); }
@@ -456,7 +472,7 @@ Answer: B
 
 <!-- SUGGESTION BOX MODAL -->
 <div id="suggestionModal" class="modal hidden" onclick="if(event.target === this) window.app.closeSuggestionModal()">
-  <div class="modal-content" style="max-width: 420px;">
+  <div class="modal-content" style="max-width: 440px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
       <h3 style="margin:0; font-size:16px;">💡 Suggestion Box</h3>
       <button class="btn btn-outline btn-sm" onclick="window.app.closeSuggestionModal()">✕</button>
@@ -467,9 +483,17 @@ Answer: B
     <input type="text" id="sugName" placeholder="e.g., Rahul / Anonymous" maxlength="50">
 
     <label>Aapka Suggestion / Feature Idea *</label>
-    <textarea id="sugText" style="min-height:110px; font-family:inherit;" placeholder="Likhein ki website mein kya alag ya naya hona chahiye..."></textarea>
+    <textarea id="sugText" style="min-height:100px; font-family:inherit;" placeholder="Likhein ki website mein kya alag ya naya hona chahiye..."></textarea>
 
     <button class="btn btn-primary btn-block" id="sugSubmitBtn" onclick="window.app.submitSuggestion()">Submit Suggestion</button>
+
+    <div id="adminSuggestionsSection" class="admin-sug-box hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <b style="font-size:13px; color:var(--blue);">📥 Admin Inbox — Submitted Suggestions</b>
+        <button type="button" class="btn btn-outline btn-sm" onclick="window.app.loadAdminSuggestions()">🔄</button>
+      </div>
+      <div id="adminSuggestionsList"><p style="font-size:12px; color:var(--muted); margin:0;">Loading...</p></div>
+    </div>
   </div>
 </div>
 
@@ -551,6 +575,9 @@ Answer: B
     notify.timer = setTimeout(() => { box.style.display = "none"; }, 3200);
   }
 
+  const ADMIN_EMAILS = ["jackyjoe661@gmail.com"];
+  const isAdmin = () => ADMIN_EMAILS.includes((currentChatUser?.email || "").toLowerCase());
+
   // ---------------- FEATURE STEP-BY-STEP GUIDES ----------------
   const AI_STRICT_PROMPT = `Jo topic ya uploaded photo/notes diya gaya hai, us par exam-level MCQs generate karo.
 Koi intro, greeting, explanation se pehle ki baat, ya outro mat likhna. Sirf niche diye gaye strict format mein direct questions output karo:
@@ -620,7 +647,7 @@ Answer: [A/B/C/D]
       ]
     },
     f: {
-      title: "f) Khudka Answer Add Karne / Attempt Karne Ke Steps",
+      title: "f) Khudka Answer Add Karna / Attempt Karna Ke Steps",
       steps: [
         "Home screen se kisi topic par click karke <b>Open →</b> dabayein.",
         "Time limit aur order (Shuffle / Serial) set karke <b>▶ Start Full Topic Mock</b> dabayein.",
@@ -703,9 +730,64 @@ Answer: [A/B/C/D]
     box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  // ---------------- SUGGESTION BOX LOGIC ----------------
+  // ---------------- SUGGESTION BOX + ADMIN VIEW LOGIC ----------------
+  function syncAdminSuggestionUI() {
+    const sec = document.getElementById("adminSuggestionsSection");
+    if (!sec) return;
+    if (isAdmin()) {
+      sec.classList.remove("hidden");
+      loadAdminSuggestions();
+    } else {
+      sec.classList.add("hidden");
+    }
+  }
+
+  async function loadAdminSuggestions() {
+    if (!isAdmin()) return;
+    const listBox = document.getElementById("adminSuggestionsList");
+    listBox.innerHTML = `<p style="font-size:12px; color:var(--muted); margin:0;">Loading suggestions...</p>`;
+    try {
+      const snap = await getDocs(query(suggestionsCol, orderBy("createdAt", "desc")));
+      if (snap.empty) {
+        listBox.innerHTML = `<p style="font-size:12px; color:var(--muted); margin:0;">Abhi koi suggestion nahi aaya hai.</p>`;
+        return;
+      }
+      listBox.innerHTML = snap.docs.map(d => {
+        const item = d.data();
+        const dt = item.createdAt?.toDate?.();
+        const timeStr = dt ? dt.toLocaleString([], { dateStyle: "short", timeStyle: "short" }) : "";
+        return `
+          <div class="sug-item">
+            <div class="sug-item-head">
+              <b>${item.name || "Anonymous"}</b>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="color:var(--muted); font-size:11px;">${timeStr}</span>
+                <button type="button" class="btn btn-danger btn-sm" style="padding:2px 7px; font-size:11px;" onclick="window.app.deleteSuggestion('${d.id}')">🗑</button>
+              </div>
+            </div>
+            <div class="sug-item-body">${item.suggestion || ""}</div>
+          </div>
+        `;
+      }).join("");
+    } catch (err) {
+      listBox.innerHTML = `<p style="font-size:12px; color:var(--red); margin:0;">Load error: ${err.message}</p>`;
+    }
+  }
+
+  async function deleteSuggestion(id) {
+    if (!isAdmin() || !confirm("Is suggestion ko delete karein?")) return;
+    try {
+      await deleteDoc(doc(db, "suggestions", id));
+      notify("Suggestion deleted!");
+      await loadAdminSuggestions();
+    } catch (err) {
+      alert("Delete error: " + err.message);
+    }
+  }
+
   function openSuggestionModal() {
     document.getElementById("suggestionModal").classList.remove("hidden");
+    syncAdminSuggestionUI();
     setTimeout(() => document.getElementById("sugText")?.focus(), 50);
   }
 
@@ -736,8 +818,12 @@ Answer: [A/B/C/D]
       });
       textInput.value = "";
       nameInput.value = "";
-      closeSuggestionModal();
       notify("Aapka suggestion submit ho gaya! Dhanyawad 💡");
+      if (isAdmin()) {
+        await loadAdminSuggestions();
+      } else {
+        closeSuggestionModal();
+      }
     } catch (err) {
       alert("Suggestion save nahi ho paya: " + err.message);
     } finally {
@@ -1330,6 +1416,7 @@ Answer: [A/B/C/D]
       document.getElementById("myChatLabel").innerText =
         (currentChatProfile?.displayName || "User") + " (" + currentChatUser.email + ")";
     }
+    syncAdminSuggestionUI();
   }
 
   async function chatSignup() {
@@ -1535,9 +1622,6 @@ Answer: [A/B/C/D]
     input.focus();
   }
 
-  const ADMIN_EMAILS = ["jackyjoe661@gmail.com"];
-  const isAdmin = () => ADMIN_EMAILS.includes((currentChatUser?.email || "").toLowerCase());
-
   async function deleteDocsByQuery(qRef) {
     const snap = await getDocs(qRef);
     let docs = snap.docs;
@@ -1626,7 +1710,7 @@ Answer: [A/B/C/D]
     closePalette, jumpTo, submitTest, saveExplanation,
     openChatScreen, chatSignup, chatLogin, chatLogout, renderChatUsers,
     openOnlineModal, closeOnlineModal,
-    openSuggestionModal, closeSuggestionModal, submitSuggestion,
+    openSuggestionModal, closeSuggestionModal, submitSuggestion, loadAdminSuggestions, deleteSuggestion,
     showFeatureGuide, copyStrictPrompt,
     deleteQuestion, deleteTopic, deleteSubject
   };
