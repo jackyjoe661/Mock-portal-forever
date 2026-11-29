@@ -89,6 +89,23 @@
   .exp-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 12px; }
   .exp-box textarea { min-height: 65px; margin-bottom: 6px; font-family: inherit; }
 
+  /* AI PROGRESS BAR */
+  .ai-progress-wrap {
+    margin-top: 10px; padding: 10px; background: #f8fafc;
+    border: 1px solid var(--border); border-radius: 10px;
+  }
+  .ai-progress-top {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 6px;
+  }
+  .ai-bar-track {
+    height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden;
+  }
+  .ai-bar-fill {
+    height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--primary));
+    transition: width 0.25s ease;
+  }
+
   /* CHAT SECTION STYLES */
   .chat-auth-box { max-width: 420px; margin: 10px auto; }
   .chat-layout {
@@ -194,7 +211,9 @@ B) He asked whether he can come in.
 C) He asked if he might come in.
 D) He told if he could come in.
 Answer: C
-Explanation: 'May' changes to 'might' in indirect speech."></textarea>
+Explanation: 'May' changes to 'might' in indirect speech.
+* Reporting verb past tense mein ho to modal 'may' aksar 'might' mein badalta hai.
+* Direct se indirect narration banate waqt pronoun aur tense rules check karein."></textarea>
 
       <button class="btn btn-primary btn-block" id="saveBtn" onclick="window.app.savePastedQuestions()">Save & Publish Forever</button>
     </div>
@@ -624,12 +643,18 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
       if (!line) continue;
       const optMatch = line.match(/^([A-Da-d])[\)\.\:]\s*(.+)/);
       const ansMatch = line.match(/^(?:Answer|Ans)[\:\-\s]+([A-Da-d])/i);
-      const expMatch = line.match(/^(?:Explanation|Exp|Note|Info)[\:\-\s]+(.+)/i);
+      const expMatch = line.match(/^(?:Explanation|Exp|Note|Info)[\:\-\s]*(.*)/i);
+      const bulletMatch = line.match(/^(?:•|\*|\-|\–)\s+(.+)/);
 
       if (ansMatch && currentQ) {
         currentQ.answer = ansMatch[1].toUpperCase().charCodeAt(0) - 65;
       } else if (expMatch && currentQ) {
-        currentQ.explanation = expMatch[1].trim();
+        if (expMatch[1].trim()) {
+          currentQ.explanation = expMatch[1].trim();
+        }
+      } else if (bulletMatch && currentQ && currentQ.answer !== null) {
+        const bText = "• " + bulletMatch[1].trim();
+        currentQ.explanation = currentQ.explanation ? (currentQ.explanation + "\n" + bText) : bText;
       } else if (optMatch && currentQ) {
         currentQ.options[optMatch[1].toUpperCase().charCodeAt(0) - 65] = optMatch[2].trim();
       } else {
@@ -809,9 +834,14 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
         .trim();
 
       const fullExpText = ((q.explanation || "").trim() || (expInQMatch ? expInQMatch[1].trim() : ""));
-      const expLines = fullExpText ? fullExpText.split(/\r?\n/) : [];
-      const mainExplanation = expLines.length > 0 ? expLines[0].trim() : "";
-      const othersSharedInfo = expLines.length > 1 ? expLines.slice(1).join("\n").trim() : "";
+      const expLines = fullExpText
+        ? fullExpText.split(/\r?\n/).map(l => l.trim()).filter(Boolean)
+        : [];
+
+      const mainExplanation = expLines.length > 0 ? expLines[0].replace(/^(?:•|\*|\-)\s*/, "").trim() : "";
+      const bulletLines = expLines.length > 1
+        ? expLines.slice(1).map(l => l.replace(/^(?:•|\*|\-)\s*/, "").trim()).filter(Boolean)
+        : [];
 
       return `
         <div class="card review-card ${statusClass}">
@@ -827,10 +857,12 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
               <b>Explanation:</b><br>${mainExplanation}
             </div>
           ` : ""}
-          ${othersSharedInfo ? `
-            <div style="margin-top:10px; padding:8px; background:#f8fafc; border-left:3px solid #2563eb; border-radius:4px; font-size:13px; white-space:pre-wrap;">
+          ${bulletLines.length > 0 ? `
+            <div style="margin-top:10px; padding:8px 10px; background:#f8fafc; border-left:3px solid #2563eb; border-radius:4px; font-size:13px;">
               <div style="font-weight:700; margin-bottom:4px;">Others Shared Info</div>
-              <div>${othersSharedInfo}</div>
+              <ul style="margin:4px 0 0; padding-left:18px; display:flex; flex-direction:column; gap:4px;">
+                ${bulletLines.map(b => `<li>${b}</li>`).join("")}
+              </ul>
             </div>
           ` : ""}
           <div class="exp-box">
@@ -1212,6 +1244,41 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
 
 <script>
 (function () {
+  let progressTimer = null;
+
+  function setAiProgress(pct, label, visible = true) {
+    const wrap = document.getElementById("aiProgressWrap");
+    const fill = document.getElementById("aiProgressFill");
+    const text = document.getElementById("aiProgressText");
+    const pctEl = document.getElementById("aiProgressPct");
+    if (!wrap || !fill || !text || !pctEl) return;
+
+    wrap.style.display = visible ? "block" : "none";
+    const clamped = Math.max(0, Math.min(100, pct));
+    fill.style.width = clamped + "%";
+    text.innerText = label || "Processing...";
+    pctEl.innerText = Math.round(clamped) + "%";
+  }
+
+  function startSmoothProgress(startPct, maxPct, label) {
+    stopSmoothProgress();
+    let current = startPct;
+    setAiProgress(current, label, true);
+    progressTimer = setInterval(() => {
+      if (current < maxPct) {
+        current += (maxPct - current) * 0.14;
+        setAiProgress(current, label, true);
+      }
+    }, 350);
+  }
+
+  function stopSmoothProgress() {
+    if (progressTimer) {
+      clearInterval(progressTimer);
+      progressTimer = null;
+    }
+  }
+
   function mountAiMcqBox() {
     if (document.getElementById("aiMcqBox")) return;
 
@@ -1236,10 +1303,28 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
     box.innerHTML = `
       <div style="font-weight:700; margin-bottom:8px;">AI Image se MCQ Banayein</div>
       <input type="password" id="aiApiKey" placeholder="Gemini API Key (browser mein save rahegi)" style="width:100%; margin-bottom:8px;">
-      <input type="file" id="aiPicInput" accept="image/*" style="margin-bottom:8px;">
+      <div style="display:grid; grid-template-columns:1fr 130px; gap:8px; align-items:end; margin-bottom:8px;">
+        <div>
+          <label style="margin-bottom:4px;">Image Chunein</label>
+          <input type="file" id="aiPicInput" accept="image/*" style="margin-bottom:0; padding:7px;">
+        </div>
+        <div>
+          <label style="margin-bottom:4px;">Kitne MCQs?</label>
+          <input type="number" id="aiMcqCount" value="5" min="1" max="30" placeholder="5" style="margin-bottom:0; padding:8px;">
+        </div>
+      </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-dark btn-sm" id="btnGenAiMcq">Generate MCQs</button>
         <button type="button" class="btn btn-primary btn-sm" id="btnAddToSite" style="display:none;">Add to Website?</button>
+      </div>
+      <div id="aiProgressWrap" class="ai-progress-wrap" style="display:none;">
+        <div class="ai-progress-top">
+          <span id="aiProgressText">MCQs ban rahe hain...</span>
+          <span id="aiProgressPct">0%</span>
+        </div>
+        <div class="ai-bar-track">
+          <div id="aiProgressFill" class="ai-bar-fill"></div>
+        </div>
       </div>
     `;
 
@@ -1249,6 +1334,16 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
     if (savedKey) {
       document.getElementById("aiApiKey").value = savedKey;
     }
+
+    const savedCount = localStorage.getItem("gemini_mcq_count");
+    if (savedCount) {
+      document.getElementById("aiMcqCount").value = savedCount;
+    }
+
+    document.getElementById("aiMcqCount").addEventListener("change", (e) => {
+      const val = parseInt(e.target.value, 10);
+      if (val > 0) localStorage.setItem("gemini_mcq_count", String(val));
+    });
 
     document.getElementById("btnGenAiMcq").addEventListener("click", async () => {
       if (window.app && typeof window.app.generateFromPic === "function") {
@@ -1271,47 +1366,108 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
     if (typeof window.app.generateFromPic !== "function") {
       window.app.generateFromPic = async function () {
         const keyInput = document.getElementById("aiApiKey");
+        const countInput = document.getElementById("aiMcqCount");
+        const genBtn = document.getElementById("btnGenAiMcq");
+
         const apiKey = (keyInput?.value || localStorage.getItem("gemini_mcq_key") || "").trim();
         const file = document.getElementById("aiPicInput")?.files?.[0];
 
         if (!apiKey) return alert("Pehle Gemini API key daalein.");
         if (!file) return alert("Koi pic select karein.");
 
+        const defaultCount = countInput?.value || localStorage.getItem("gemini_mcq_count") || "5";
+        const askedCountStr = prompt("Kitne MCQs chahiye?", defaultCount);
+        if (askedCountStr === null) return;
+        const mcqCount = Math.max(1, Math.min(30, parseInt(askedCountStr, 10) || parseInt(defaultCount, 10) || 5));
+
+        if (countInput) countInput.value = String(mcqCount);
         localStorage.setItem("gemini_mcq_key", apiKey);
+        localStorage.setItem("gemini_mcq_count", String(mcqCount));
 
-        const base64Data = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-
-        const prompt = `Read this image and create multiple choice questions strictly in this format:\n\nQ1. Question text?\nA) Option A\nB) Option B\nC) Option C\nD) Option D\nAnswer: A\nExplanation: Short clear explanation.\n\nOutput ONLY formatted questions.`;
+        if (genBtn) genBtn.disabled = true;
 
         try {
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{
-                  parts: [
-                    { text: prompt },
-                    { inlineData: { mimeType: file.type || "image/jpeg", data: base64Data } }
-                  ]
-                }]
-              })
-            }
-          );
+          setAiProgress(12, "Image padhi ja rahi hai...", true);
+          const base64Data = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
 
-          const data = await res.json();
-          if (!res.ok) {
-            return alert("API Error: " + (data?.error?.message || res.status));
+          const promptText = `Read this image carefully and create exactly ${mcqCount} multiple choice questions strictly in this format:
+
+Q1. Question text?
+A) Option A
+B) Option B
+C) Option C
+D) Option D
+Answer: A
+Explanation: Short clear explanation.
+* Key exam fact or concept from web/Testbook-style study notes (1 line)
+* Another related concept or exam tip (1 line)
+
+Rules:
+1. Create exactly ${mcqCount} questions based on the image and related topic concepts.
+2. In Explanation:, write a clear 1-2 line explanation followed by 2-3 short bullet points starting with "* " containing accurate exam facts/concepts (such as Testbook-style key takeaways or related concepts).
+3. Output ONLY formatted questions with no intro or outro text.`;
+
+          startSmoothProgress(25, 88, `Gemini se ${mcqCount} MCQs aur bullet explanations khoje ja rahe hain...`);
+
+          const requestBody = {
+            contents: [{
+              parts: [
+                { text: promptText },
+                { inlineData: { mimeType: file.type || "image/jpeg", data: base64Data } }
+              ]
+            }],
+            tools: [{ google_search: {} }]
+          };
+
+          let res = null;
+          let data = null;
+
+          for (let attempt = 1; attempt <= 3; attempt++) {
+            res = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(requestBody)
+              }
+            );
+            data = await res.json();
+
+            const errMsg = String(data?.error?.message || "");
+            // Agar google_search tool kisi plan/model endpoint par unsupported aaye to bina tool ke retry
+            if (!res.ok && attempt === 1 && errMsg.toLowerCase().includes("google_search")) {
+              delete requestBody.tools;
+              continue;
+            }
+
+            if (res.ok || !errMsg.toLowerCase().includes("high demand") || attempt === 3) {
+              break;
+            }
+
+            setAiProgress(35, `Server busy hai, retry ${attempt}/3...`, true);
+            await new Promise(r => setTimeout(r, 1500 * attempt));
           }
 
-          const outText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
-          if (!outText) return alert("MCQs nahi ban paaye, dobara try karein.");
+          stopSmoothProgress();
+
+          if (!res || !res.ok) {
+            setAiProgress(0, "Error aaya", false);
+            return alert("API Error: " + (data?.error?.message || res?.status || "Unknown error"));
+          }
+
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          const outText = parts.map(p => p?.text || "").join("\n").trim();
+          if (!outText) {
+            setAiProgress(0, "MCQs nahi ban paaye", false);
+            return alert("MCQs nahi ban paaye, dobara try karein.");
+          }
+
+          setAiProgress(100, `${mcqCount} MCQs taiyar hain!`, true);
 
           const rawBox = document.getElementById("inpRawText");
           if (rawBox) rawBox.value = outText;
@@ -1319,9 +1475,13 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
           const addBtn = document.getElementById("btnAddToSite");
           if (addBtn) addBtn.style.display = "inline-block";
 
-          alert("MCQs taiyar hain! Ab 'Add to Website?' par click karein.");
+          alert(`${mcqCount} MCQs taiyar hain! Ab 'Add to Website?' par click karein.`);
         } catch (err) {
+          stopSmoothProgress();
+          setAiProgress(0, "Error aaya", false);
           alert("Error: " + (err?.message || err));
+        } finally {
+          if (genBtn) genBtn.disabled = false;
         }
       };
     }
@@ -1356,6 +1516,7 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
 
         const addBtn = document.getElementById("btnAddToSite");
         if (addBtn) addBtn.style.display = "none";
+        setAiProgress(0, "", false);
       };
     }
 
