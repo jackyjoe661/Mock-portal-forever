@@ -187,7 +187,7 @@
         </div>
       </div>
 
-      <label>Paste Questions (Explanation: se agle question ki numbering tak sab explanation hoga)</label>
+      <label>Paste Questions (Explanation: se agle Q1 / Q2 / Question 2 numbering tak sab explanation hoga)</label>
       <textarea id="inpRawText" placeholder="Q1. He said, &quot;May I come in?&quot;
 A) He asked if he may come in.
 B) He asked whether he can come in.
@@ -195,7 +195,7 @@ C) He asked if he might come in.
 D) He told if he could come in.
 Answer: C
 Explanation: 'May' changes to 'might' in indirect speech.
-- Reporting verb past tense mein ho to 'may' aksar 'might' banta hai.
+1. Reporting verb past tense mein ho to 'may' aksar 'might' banta hai.
 
 Q2. Next question here..."></textarea>
 
@@ -623,9 +623,9 @@ Q2. Next question here..."></textarea>
     showScreen('addScreen');
   }
 
-  // Question numbering line check (e.g., Q1., Q2:, Question 3., 4., 5))
+  // Sirf Question / Q ke saath numbering (e.g., Q1., Q2:, Question 2.) ko next question maana jayega[span_5](start_span)[span_5](end_span)
   function isNextQuestionNumbering(line) {
-    return /^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:]|\d{1,3}[\)\.\:])\s+/i.test(line.trim());
+    return /^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:])\s+/i.test(line.trim());
   }
 
   // Purane ya raw question text se Explanation alag nikalne ka helper
@@ -673,7 +673,7 @@ Q2. Next question here..."></textarea>
       if (currentQ && mode === "explanation") {
         if (isNextQuestionNumbering(line)) {
           pushIfValid(currentQ);
-          const qBody = line.replace(/^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:]|\d{1,3}[\)\.\:])\s*/i, "").trim();
+          const qBody = line.replace(/^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:])\s*/i, "").trim();
           currentQ = {
             topicKey, subject, topic,
             question: qBody,
@@ -707,7 +707,7 @@ Q2. Next question here..."></textarea>
 
       if (isNextQuestionNumbering(line) && (!currentQ || (currentQ.options.length >= 2 && currentQ.answer !== null))) {
         pushIfValid(currentQ);
-        const qBody = line.replace(/^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:]|\d{1,3}[\)\.\:])\s*/i, "").trim();
+        const qBody = line.replace(/^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:])\s*/i, "").trim();
         currentQ = {
           topicKey, subject, topic,
           question: qBody,
