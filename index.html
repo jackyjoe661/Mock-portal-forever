@@ -227,17 +227,16 @@
         </div>
       </div>
 
-      <label>Paste Questions (Explanation ko [ ... ] bracket ke andar likhein)</label>
-      <textarea id="inpRawText" placeholder="Q1. He said, &quot;May I come in?&quot;
-A) He asked if he may come in.
-B) He asked whether he can come in.
-C) He asked if he might come in.
-D) He told if he could come in.
-Answer: C
-Explanation: ['May' changes to 'might' in indirect speech.
-• Reporting verb past tense mein ho to 'may' aksar 'might' banta hai.]
-
-Q2. Next question here..."></textarea>
+      <label>Paste Questions ([Explanation: ... ] bracket format supported)</label>
+      <textarea id="inpRawText" placeholder="Q102. What is India's score listed for the Sustainable Development Goals (SDG) 2026 index?
+A) 53.1
+B) 68.3
+C) 0.551
+D) 0.685
+Answer: B
+[Explanation:
+• The chart shows 94th (Score - 68.3) for India in the SDG 2026 index.
+• Issued by SDSN.]"></textarea>
 
       <button class="btn btn-primary btn-block" id="saveBtn" onclick="window.app.savePastedQuestions()">Save & Publish Forever</button>
     </div>
@@ -670,8 +669,8 @@ Q2. Next question here..."></textarea>
 
   function cleanSquareBracketText(rawExp) {
     let s = String(rawExp || "").trim();
-    if (s.startsWith("[")) s = s.slice(1);
-    if (s.endsWith("]")) s = s.slice(0, -1);
+    if (s.startsWith("[")) s = s.slice(1).trim();
+    if (s.endsWith("]")) s = s.slice(0, -1).trim();
     return s.trim();
   }
 
@@ -679,7 +678,7 @@ Q2. Next question here..."></textarea>
     const rawQ = String(q.question || "");
     const savedExp = cleanSquareBracketText(q.explanation || "");
 
-    const expSplitMatch = rawQ.match(/Explanation\s*:\s*([\s\S]*)$/i);
+    const expSplitMatch = rawQ.match(/\[?\s*Explanation\s*:\s*([\s\S]*)$/i);
     const inlineExp = expSplitMatch ? cleanSquareBracketText(expSplitMatch[1]) : "";
 
     let stemPart = expSplitMatch ? rawQ.slice(0, expSplitMatch.index).trim() : rawQ.trim();
@@ -769,7 +768,7 @@ Q2. Next question here..."></textarea>
 
       const optMatch = line.match(/^([A-Da-d])[\)\.\:]\s*(.+)/);
       const ansMatch = line.match(/^(?:Answer|Ans)[\:\-\s]+([A-Da-d])/i);
-      const expMatch = line.match(/^(?:Explanation|Exp|Note|Info)[\:\-\s]*(.*)/i);
+      const expMatch = line.match(/^(\[?\s*(?:Explanation|Exp|Note|Info)[\:\-\s]*)(.*)/i);
 
       if (optMatch && currentQ && currentQ.answer === null) {
         currentQ.options[optMatch[1].toUpperCase().charCodeAt(0) - 65] = optMatch[2].trim();
@@ -778,19 +777,14 @@ Q2. Next question here..."></textarea>
         currentQ.answer = ansMatch[1].toUpperCase().charCodeAt(0) - 65;
         mode = "after_answer";
       } else if (expMatch && currentQ) {
-        const afterExp = expMatch[1].trim();
-        const startsWithOpenBracket = afterExp.startsWith("[");
+        const prefixHasOpenBracket = expMatch[1].includes("[");
+        const afterExp = expMatch[2].trim();
         const endsWithCloseBracket = afterExp.endsWith("]");
 
         mode = "explanation";
-        if (startsWithOpenBracket) {
-          const cleaned = cleanSquareBracketText(afterExp);
-          if (cleaned) currentQ.explanation = cleaned;
-          inBracketExp = !endsWithCloseBracket;
-        } else {
-          inBracketExp = false;
-          if (afterExp) currentQ.explanation = afterExp;
-        }
+        const cleaned = cleanSquareBracketText(afterExp);
+        if (cleaned) currentQ.explanation = cleaned;
+        inBracketExp = prefixHasOpenBracket && !endsWithCloseBracket;
       } else if (currentQ) {
         if (mode === "question") {
           currentQ.question += "\n" + line;
