@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Topic-Wise Mock Test</title>
+<title>Topic-Wise Mock Test + Chat</title>
 <style>
   :root {
     --bg: #f8f9fa; --card: #ffffff; --text: #1e293b; --muted: #64748b;
     --primary: #ea580c; --primary-light: #fff7ed; --dark: #0f172a;
     --border: #e2e8f0; --green: #16a34a; --green-bg: #dcfce7;
     --red: #dc2626; --red-bg: #fee2e2;
+    --blue: #2563eb; --blue-light: #eff5ff;
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
@@ -26,7 +27,7 @@
   }
   .live-dot { color: var(--green); }
   .badge { background: var(--primary-light); color: var(--primary); padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; border: 1px solid #fed7aa; white-space: nowrap; }
-  .container { max-width: 680px; margin: 16px auto; padding: 0 14px; }
+  .container { max-width: 760px; margin: 16px auto; padding: 0 14px; }
   .card { background: var(--card); border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid var(--border); margin-bottom: 14px; }
   .btn {
     border: none; border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 600;
@@ -34,6 +35,7 @@
   }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-primary { background: var(--primary); color: #fff; }
+  .btn-blue { background: var(--blue); color: #fff; }
   .btn-dark { background: var(--dark); color: #fff; }
   .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
   .btn-soft { background: var(--primary-light); color: var(--primary); border: 1px solid #fed7aa; }
@@ -86,6 +88,48 @@
   .review-card.wrong { border-left-color: var(--red); }
   .exp-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 12px; }
   .exp-box textarea { min-height: 65px; margin-bottom: 6px; font-family: inherit; }
+
+  /* CHAT SECTION STYLES */
+  .chat-auth-box { max-width: 420px; margin: 10px auto; }
+  .chat-layout {
+    display: grid; grid-template-columns: 240px 1fr; height: 540px;
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff;
+  }
+  .chat-sidebar { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-width: 0; }
+  .chat-side-top { padding: 10px; border-bottom: 1px solid var(--border); }
+  .chat-side-top input { margin-bottom: 0; padding: 8px 10px; font-size: 13px; }
+  .chat-users { flex: 1; overflow-y: auto; }
+  .chat-user-row {
+    display: flex; align-items: center; gap: 8px; padding: 10px;
+    border-bottom: 1px solid #f1f5f9; cursor: pointer;
+  }
+  .chat-user-row:hover, .chat-user-row.active { background: var(--blue-light); }
+  .chat-avatar {
+    width: 34px; height: 34px; border-radius: 50%; background: #dbeafe; color: var(--blue);
+    display: grid; place-items: center; font-weight: 700; font-size: 12px; flex-shrink: 0;
+  }
+  .chat-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .chat-head { padding: 12px; border-bottom: 1px solid var(--border); font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .chat-msgs { flex: 1; overflow-y: auto; padding: 14px; background: #f8faff; display: flex; flex-direction: column; gap: 10px; }
+  .chat-bubble {
+    max-width: 78%; padding: 9px 12px; background: #e6edfa; border-radius: 12px;
+    align-self: flex-start; font-size: 14px; overflow-wrap: anywhere; white-space: pre-wrap;
+  }
+  .chat-bubble.mine { background: #d8e8ff; align-self: flex-end; }
+  .chat-bubble small { display: block; text-align: right; color: var(--muted); font-size: 10px; margin-top: 4px; }
+  .chat-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); }
+  .chat-form input { margin-bottom: 0; padding: 10px; }
+  #toastStatus {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: var(--dark); color: #fff; padding: 10px 16px; border-radius: 10px;
+    display: none; z-index: 60; max-width: 90%; font-size: 13px;
+  }
+  @media(max-width:650px) {
+    .chat-layout { grid-template-columns: 110px 1fr; height: 480px; }
+    .chat-user-row { flex-direction: column; text-align: center; padding: 8px 4px; gap: 4px; }
+    .chat-user-email { display: none; }
+    .chat-user-name { font-size: 11px; }
+  }
 </style>
 </head>
 <body>
@@ -93,7 +137,7 @@
 <div class="header">
   <div onclick="window.app.showScreen('homeScreen')" style="cursor:pointer;">
     <h1>⚡ Topic-Wise Mock Test</h1>
-    <p>Coded by Jyoti deepak bhosale</p>
+    <p>Smart Cloud Sync • Zero Quota Waste</p>
   </div>
   <div class="header-right">
     <span class="live-pill" id="trafficPill">0 Visits • <span class="live-dot">●</span> 0 Online</span>
@@ -104,9 +148,10 @@
 <div class="container">
 
   <div id="homeScreen">
-    <div class="grid-2" style="margin-bottom: 14px;">
+    <div class="grid-3" style="margin-bottom: 14px;">
       <button class="btn btn-primary" onclick="window.app.showScreen('addScreen')">+ Upload MCQs</button>
-      <button class="btn btn-outline" onclick="window.app.refreshAll()">🔄 Refresh List</button>
+      <button class="btn btn-outline" onclick="window.app.refreshAll()">🔄 Refresh</button>
+      <button class="btn btn-blue" onclick="window.app.openChatScreen()">💬 Chat</button>
     </div>
 
     <div class="card">
@@ -236,6 +281,51 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
     <div id="reviewList"></div>
   </div>
 
+  <!-- CHAT SCREEN -->
+  <div id="chatScreen" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="window.app.showScreen('homeScreen')">← Back to Mock</button>
+        <div id="chatUserBar" class="hidden" style="display:flex; align-items:center; gap:8px;">
+          <span id="myChatLabel" style="font-size:12px; color:var(--muted); font-weight:600;"></span>
+          <button class="btn btn-dark btn-sm" onclick="window.app.chatLogout()">Logout</button>
+        </div>
+      </div>
+
+      <div id="chatAuthBox" class="chat-auth-box">
+        <h3 style="margin:0 0 4px; color:var(--blue);">💬 Chatting Login / Signup</h3>
+        <p style="margin:0 0 14px; font-size:13px; color:var(--muted);">Name, Email aur Password se login ya signup karein.</p>
+        <input id="chatName" placeholder="Your Name (Signup only)" maxlength="30">
+        <input id="chatEmail" type="email" placeholder="Email Address">
+        <input id="chatPassword" type="password" placeholder="Password">
+        <div class="grid-2">
+          <button class="btn btn-blue" onclick="window.app.chatLogin()">Login</button>
+          <button class="btn btn-outline" onclick="window.app.chatSignup()">Signup</button>
+        </div>
+      </div>
+
+      <div id="chatMainApp" class="hidden">
+        <div class="chat-layout">
+          <div class="chat-sidebar">
+            <div class="chat-side-top">
+              <input id="chatSearch" placeholder="Search people..." oninput="window.app.renderChatUsers()">
+            </div>
+            <div class="chat-users" id="chatUsersList">
+              <div style="text-align:center; color:var(--muted); padding:16px; font-size:13px;">Loading users...</div>
+            </div>
+          </div>
+
+          <div class="chat-main" id="chatConversationPane">
+            <div style="margin:auto; text-align:center; color:var(--muted); padding:20px;">
+              <div style="font-size:40px;">💬</div>
+              <p style="margin:8px 0 0; font-size:14px;">Select a person to start chatting.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <div id="paletteModal" class="modal hidden" onclick="if(event.target===this) window.app.closePalette()">
@@ -248,12 +338,18 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
   </div>
 </div>
 
+<div id="toastStatus"></div>
+
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+  import {
+    getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+    onAuthStateChanged, signOut
+  } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
   import {
     getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
-    query, where, writeBatch, increment
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    addDoc, query, where, orderBy, onSnapshot, serverTimestamp, writeBatch, increment
+  } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCk3JMP-Qefjq9n0zUbmbD3EUBuV9vIBLE",
@@ -266,7 +362,9 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
   };
 
   const fbApp = initializeApp(firebaseConfig);
+  const auth = getAuth(fbApp);
   const db = getFirestore(fbApp);
+
   const topicsCol = collection(db, "topics_index");
   const mcqsCol = collection(db, "mcqs");
   const statsDocRef = doc(db, "site_stats", "global");
@@ -284,6 +382,14 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
   }
   function saveTopicCache() {
     try { localStorage.setItem("topicQuestionsCache", JSON.stringify(topicCache)); } catch (e) {}
+  }
+
+  function notify(text) {
+    const box = document.getElementById("toastStatus");
+    box.innerText = text;
+    box.style.display = "block";
+    clearTimeout(notify.timer);
+    notify.timer = setTimeout(() => { box.style.display = "none"; }, 3200);
   }
 
   function renderTrafficPill() {
@@ -401,7 +507,7 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
   }
 
   function showScreen(id) {
-    ['homeScreen', 'addScreen', 'topicDetailScreen', 'testScreen', 'reviewScreen'].forEach(s => {
+    ['homeScreen', 'addScreen', 'topicDetailScreen', 'testScreen', 'reviewScreen', 'chatScreen'].forEach(s => {
       document.getElementById(s).classList.add('hidden');
     });
     document.getElementById(id).classList.remove('hidden');
@@ -671,11 +777,253 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
     alert("Explanation sabke liye save ho gaya!");
   }
 
+  // ---------------- CHAT LOGIC ----------------
+  let currentChatUser = null;
+  let currentChatProfile = null;
+  let chatUsersList = [];
+  let stopChatMessages = null;
+
+  function chatErrorMsg(error) {
+    const map = {
+      "auth/email-already-in-use": "Email already registered. Please login.",
+      "auth/invalid-email": "Invalid email address.",
+      "auth/weak-password": "Password must contain at least 6 characters.",
+      "auth/invalid-credential": "Incorrect email or password.",
+      "permission-denied": "Database permission denied. Check Firestore Rules."
+    };
+    return map[error.code] || error.message;
+  }
+
+  function initials(name) {
+    return (name || "?").trim().split(/\s+/).slice(0, 2).map(x => x[0]).join("").toUpperCase();
+  }
+
+  function openChatScreen() {
+    showScreen("chatScreen");
+    syncChatAuthUI();
+  }
+
+  function syncChatAuthUI() {
+    if (!currentChatUser) {
+      document.getElementById("chatAuthBox").classList.remove("hidden");
+      document.getElementById("chatMainApp").classList.add("hidden");
+      document.getElementById("chatUserBar").classList.add("hidden");
+    } else {
+      document.getElementById("chatAuthBox").classList.add("hidden");
+      document.getElementById("chatMainApp").classList.remove("hidden");
+      document.getElementById("chatUserBar").classList.remove("hidden");
+      document.getElementById("myChatLabel").innerText =
+        (currentChatProfile?.displayName || "User") + " (" + currentChatUser.email + ")";
+    }
+  }
+
+  async function chatSignup() {
+    const name = document.getElementById("chatName").value.trim();
+    const email = document.getElementById("chatEmail").value.trim().toLowerCase();
+    const password = document.getElementById("chatPassword").value;
+    if (!name) return notify("Enter your name.");
+    try {
+      const result = await createUserWithEmailAndPassword(auth, email, password);
+      await setDoc(doc(db, "users", result.user.uid), {
+        uid: result.user.uid,
+        displayName: name,
+        email: email,
+        authtokenId: password,
+        createdAt: serverTimestamp()
+      });
+      notify("Account created successfully!");
+    } catch (error) {
+      notify(chatErrorMsg(error));
+    }
+  }
+
+  async function chatLogin() {
+    const email = document.getElementById("chatEmail").value.trim().toLowerCase();
+    const password = document.getElementById("chatPassword").value;
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+      notify(chatErrorMsg(error));
+    }
+  }
+
+  async function chatLogout() {
+    if (stopChatMessages) stopChatMessages();
+    await signOut(auth);
+  }
+
+  onAuthStateChanged(auth, async user => {
+    currentChatUser = user;
+    if (stopChatMessages) {
+      stopChatMessages();
+      stopChatMessages = null;
+    }
+
+    if (!user) {
+      currentChatProfile = null;
+      document.getElementById("chatConversationPane").innerHTML =
+        `<div style="margin:auto; text-align:center; color:var(--muted); padding:20px;"><p>Select a person to start chatting.</p></div>`;
+      syncChatAuthUI();
+      return;
+    }
+
+    try {
+      const userRef = doc(db, "users", user.uid);
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) {
+        const fallback = (user.email || "user").split("@")[0];
+        await setDoc(userRef, {
+          uid: user.uid,
+          displayName: fallback,
+          email: (user.email || "").toLowerCase(),
+          createdAt: serverTimestamp()
+        });
+        currentChatProfile = { uid: user.uid, displayName: fallback, email: user.email || "" };
+      } else {
+        currentChatProfile = snap.data();
+      }
+      syncChatAuthUI();
+      await loadChatUsers();
+    } catch (error) {
+      notify(chatErrorMsg(error));
+    }
+  });
+
+  async function loadChatUsers() {
+    if (!currentChatUser) return;
+    try {
+      const snap = await getDocs(collection(db, "users"));
+      chatUsersList = snap.docs.map(d => d.data()).filter(u => u.uid !== currentChatUser.uid);
+      renderChatUsers();
+    } catch (error) {
+      notify(chatErrorMsg(error));
+    }
+  }
+
+  function renderChatUsers() {
+    const search = (document.getElementById("chatSearch")?.value || "").toLowerCase();
+    const box = document.getElementById("chatUsersList");
+    box.innerHTML = "";
+
+    const filtered = chatUsersList.filter(u =>
+      (u.displayName || "").toLowerCase().includes(search) ||
+      (u.email || "").toLowerCase().includes(search)
+    );
+
+    if (filtered.length === 0) {
+      box.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px; font-size:12px;">No users found.</div>`;
+      return;
+    }
+
+    filtered.forEach(user => {
+      const row = document.createElement("div");
+      row.className = "chat-user-row";
+      row.innerHTML = `
+        <div class="chat-avatar">${initials(user.displayName)}</div>
+        <div style="min-width:0;">
+          <div class="chat-user-name" style="font-weight:700; font-size:13px;">${user.displayName || "User"}</div>
+          <div class="chat-user-email" style="font-size:11px; color:var(--muted); overflow-wrap:anywhere;">${user.email || ""}</div>
+        </div>
+      `;
+      row.onclick = () => openDirectChat(user);
+      box.append(row);
+    });
+  }
+
+  function getChatId(uid1, uid2) {
+    return [uid1, uid2].sort().join("_");
+  }
+
+  async function openDirectChat(user) {
+    if (!currentChatUser) return;
+    const chatId = getChatId(currentChatUser.uid, user.uid);
+    try {
+      const chatRef = doc(db, "chats", chatId);
+      const chatSnap = await getDoc(chatRef);
+      if (!chatSnap.exists()) {
+        await setDoc(chatRef, {
+          members: [currentChatUser.uid, user.uid],
+          createdAt: serverTimestamp(),
+          lastMessage: ""
+        });
+      }
+      showDirectChatPane(user, chatId);
+    } catch (error) {
+      notify(chatErrorMsg(error));
+    }
+  }
+
+  function showDirectChatPane(user, chatId) {
+    const pane = document.getElementById("chatConversationPane");
+    pane.innerHTML = `
+      <div class="chat-head">
+        <div class="chat-avatar">${initials(user.displayName)}</div>
+        <div>${user.displayName || "User"}</div>
+      </div>
+      <div class="chat-msgs" id="directMsgList"></div>
+      <form class="chat-form" id="directChatForm">
+        <input id="directMsgInput" placeholder="Type a message..." maxlength="4000">
+        <button class="btn btn-blue btn-sm" type="submit" id="directSendBtn">Send</button>
+      </form>
+    `;
+
+    if (stopChatMessages) stopChatMessages();
+    const messagesRef = collection(db, "chats", chatId, "messages");
+    const q = query(messagesRef, orderBy("createdAt", "asc"));
+    const msgList = document.getElementById("directMsgList");
+
+    stopChatMessages = onSnapshot(q, snapshot => {
+      msgList.innerHTML = "";
+      if (snapshot.empty) {
+        msgList.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px; font-size:13px;">Say hello 👋</div>`;
+      }
+      snapshot.forEach(docSnap => {
+        const m = docSnap.data();
+        const bubble = document.createElement("div");
+        bubble.className = "chat-bubble" + (m.senderId === currentChatUser.uid ? " mine" : "");
+        const date = m.createdAt?.toDate?.();
+        const timeStr = date ? date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Sending...";
+        bubble.innerHTML = `<div>${m.text}</div><small>${timeStr}</small>`;
+        msgList.append(bubble);
+      });
+      msgList.scrollTop = msgList.scrollHeight;
+    }, error => notify(chatErrorMsg(error)));
+
+    const form = document.getElementById("directChatForm");
+    const input = document.getElementById("directMsgInput");
+    const sendBtn = document.getElementById("directSendBtn");
+
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      sendBtn.disabled = true;
+      try {
+        await addDoc(messagesRef, {
+          text,
+          senderId: currentChatUser.uid,
+          createdAt: serverTimestamp()
+        });
+        await updateDoc(doc(db, "chats", chatId), {
+          lastMessage: text,
+          updatedAt: serverTimestamp()
+        });
+        input.value = "";
+      } catch (error) {
+        notify(chatErrorMsg(error));
+      } finally {
+        sendBtn.disabled = false;
+      }
+    };
+    input.focus();
+  }
+
   window.app = {
     showScreen, loadTopicsIndex, refreshAll, renderTopics, openTopic, syncCurrentTopic,
     prefillAddTopic, savePastedQuestions, startMock, togglePause, selectOption,
     clearResponse, toggleMark, prevQuestion, nextQuestion, openPalette,
-    closePalette, jumpTo, submitTest, saveExplanation
+    closePalette, jumpTo, submitTest, saveExplanation,
+    openChatScreen, chatSignup, chatLogin, chatLogout, renderChatUsers
   };
 
   loadTopicsIndex();
