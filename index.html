@@ -206,7 +206,7 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
         <button class="btn btn-outline btn-sm" onclick="window.app.showScreen('homeScreen')">← All Topics</button>
         <button class="btn btn-soft btn-sm" onclick="window.app.syncCurrentTopic(true)">🔄 Sync Latest Qs</button>
       </div>
-      
+
       <div style="font-size:12px; color:var(--primary); font-weight:700;" id="tdSubject">SUBJECT</div>
       <h2 style="margin:4px 0 8px;" id="tdTopic">Topic Name</h2>
       <p style="color:var(--muted); font-size:13px; margin-bottom:16px;" id="tdStats">Loading topic questions...</p>
@@ -730,15 +730,15 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
     document.getElementById('qCounter').innerText = `QUESTION ${currentIdx + 1} OF ${testQueue.length}`;
     document.getElementById('qWrongCount').innerText = `(Wrong in previous mocks: ${wCount})`;
     document.getElementById('progressFill').style.width = `${((currentIdx + 1) / testQueue.length) * 100}%`;
-      const rawQ = q.question || "";
-  const qMatch = rawQ.match(/Question\s*:\s*([\s\S]*?)(?=\n\s*Options\s*:|$)/i);
-  let cleanQ = qMatch ? qMatch[1] : rawQ;
-  cleanQ = cleanQ
-    .replace(/Explanation\s*:\s*[\s\S]*?(?=\n\s*(?:Question\s*:|Q(?:uestion)?\s*\d+|(?:\d{1,3}[\)\.\:]))|$)/gi, "")
-    .replace(/^\s*Options\s*:\s*$/gim, "")
-    .trim();
-  document.getElementById('qText').innerText = cleanQ;
 
+    const rawQ = q.question || "";
+    const qMatch = rawQ.match(/Question\s*:\s*([\s\S]*?)(?=\n\s*Options\s*:|$)/i);
+    let cleanQ = qMatch ? qMatch[1] : rawQ;
+    cleanQ = cleanQ
+      .replace(/Explanation\s*:\s*[\s\S]*?(?=\n\s*(?:Question\s*:|Q(?:uestion)?\s*\d+|(?:\d{1,3}[\)\.\:]))|$)/gi, "")
+      .replace(/^\s*Options\s*:\s*$/gim, "")
+      .trim();
+    document.getElementById('qText').innerText = cleanQ;
 
     const letters = ['A', 'B', 'C', 'D'];
     document.getElementById('optionsContainer').innerHTML = q.options.map((opt, idx) => `
@@ -791,57 +791,56 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
     document.getElementById('resWrong').innerText = `Wrong: ${wrong}`;
     document.getElementById('resSkipped').innerText = `Skipped: ${skipped}`;
 
-            document.getElementById('reviewList').innerHTML = testQueue.map((q, i) => {
-          const ans = userAnswers[i];
-          const isCorrect = ans === q.answer;
-          const isSkipped = ans === undefined;
-          const statusClass = isSkipped ? '' : (isCorrect ? 'correct' : 'wrong');
-          const userText = isSkipped ? 'Not Attempted' : `${letters[ans]}) ${q.options[ans]}`;
-          const rightText = `${letters[q.answer]}) ${q.options[q.answer]}`;
+    document.getElementById('reviewList').innerHTML = testQueue.map((q, i) => {
+      const ans = userAnswers[i];
+      const isCorrect = ans === q.answer;
+      const isSkipped = ans === undefined;
+      const statusClass = isSkipped ? '' : (isCorrect ? 'correct' : 'wrong');
+      const userText = isSkipped ? 'Not Attempted' : `${letters[ans]}) ${q.options[ans]}`;
+      const rightText = `${letters[q.answer]}) ${q.options[q.answer]}`;
 
-          const rawQ = q.question || "";
-          const qMatch = rawQ.match(/Question\s*:\s*([\s\S]*?)(?=\n\s*Options\s*:|$)/i);
-          const expInQMatch = rawQ.match(/Explanation\s*:\s*([\s\S]*?)(?=\n\s*(?:Question\s*:|Options\s*:)|$)/i);
+      const rawQ = q.question || "";
+      const qMatch = rawQ.match(/Question\s*:\s*([\s\S]*?)(?=\n\s*Options\s*:|$)/i);
+      const expInQMatch = rawQ.match(/Explanation\s*:\s*([\s\S]*?)(?=\n\s*(?:Question\s*:|Options\s*:)|$)/i);
 
-          const cleanQuestion = (qMatch ? qMatch[1] : rawQ)
-            .replace(/Explanation\s*:\s*[\s\S]*?(?=\n\s*(?:Question\s*:|Options\s*:|Q(?:uestion)?\s*\d+|(?:\d{1,3}[\)\.\:]))|$)/gi, "")
-            .replace(/^\s*Options\s*:\s*$/gim, "")
-            .trim();
+      const cleanQuestion = (qMatch ? qMatch[1] : rawQ)
+        .replace(/Explanation\s*:\s*[\s\S]*?(?=\n\s*(?:Question\s*:|Options\s*:|Q(?:uestion)?\s*\d+|(?:\d{1,3}[\)\.\:]))|$)/gi, "")
+        .replace(/^\s*Options\s*:\s*$/gim, "")
+        .trim();
 
-          const fullExpText = ((q.explanation || "").trim() || (expInQMatch ? expInQMatch[1].trim() : ""));
-          const expLines = fullExpText ? fullExpText.split(/\r?\n/) : [];
-          const mainExplanation = expLines.length > 0 ? expLines[0].trim() : "";
-          const othersSharedInfo = expLines.length > 1 ? expLines.slice(1).join("\n").trim() : "";
+      const fullExpText = ((q.explanation || "").trim() || (expInQMatch ? expInQMatch[1].trim() : ""));
+      const expLines = fullExpText ? fullExpText.split(/\r?\n/) : [];
+      const mainExplanation = expLines.length > 0 ? expLines[0].trim() : "";
+      const othersSharedInfo = expLines.length > 1 ? expLines.slice(1).join("\n").trim() : "";
 
-          return `
-            <div class="card review-card ${statusClass}">
-              <div class="q-meta">
-                <span>Q${i + 1}.</span>
-                <span class="wrong-tag">(Wrong in previous mocks: ${personalWrongMap[q.id] || 0})</span>
-              </div>
-              <div style="font-weight:600; margin-bottom:10px; white-space:pre-wrap;">${cleanQuestion}</div>
-              <div style="font-size:13px; margin-bottom:4px;">Your Answer: <b>${userText}</b></div>
-              <div style="font-size:13px; color:var(--green);">Correct Answer: <b>${rightText}</b></div>
-              ${mainExplanation ? `
-                <div style="margin-top:10px; padding:8px; background:#f9fafb; border-left:3px solid #16a34a; border-radius:4px; font-size:13px; white-space:pre-wrap;">
-                  <b>Explanation:</b><br>${mainExplanation}
-                </div>
-              ` : ""}
-              ${othersSharedInfo ? `
-                <div style="margin-top:10px; padding:8px; background:#f8fafc; border-left:3px solid #2563eb; border-radius:4px; font-size:13px; white-space:pre-wrap;">
-                  <div style="font-weight:700; margin-bottom:4px;">Others Shared Info</div>
-                  <div>${othersSharedInfo}</div>
-                </div>
-              ` : ""}
-              <div class="exp-box">
-                <label>Explanation / Extra Info (Saved for Everyone)</label>
-                <textarea id="exp_${q.id}" placeholder="Yahan explanation ya extra notes likhein...">${q.explanation || ''}</textarea>
-                <button class="btn btn-dark btn-sm" onclick="window.app.saveExplanation('${q.id}')">Save Info</button>
-              </div>
+      return `
+        <div class="card review-card ${statusClass}">
+          <div class="q-meta">
+            <span>Q${i + 1}.</span>
+            <span class="wrong-tag">(Wrong in previous mocks: ${personalWrongMap[q.id] || 0})</span>
+          </div>
+          <div style="font-weight:600; margin-bottom:10px; white-space:pre-wrap;">${cleanQuestion}</div>
+          <div style="font-size:13px; margin-bottom:4px;">Your Answer: <b>${userText}</b></div>
+          <div style="font-size:13px; color:var(--green);">Correct Answer: <b>${rightText}</b></div>
+          ${mainExplanation ? `
+            <div style="margin-top:10px; padding:8px; background:#f9fafb; border-left:3px solid #16a34a; border-radius:4px; font-size:13px; white-space:pre-wrap;">
+              <b>Explanation:</b><br>${mainExplanation}
             </div>
-          `;
-        }).join('');
-
+          ` : ""}
+          ${othersSharedInfo ? `
+            <div style="margin-top:10px; padding:8px; background:#f8fafc; border-left:3px solid #2563eb; border-radius:4px; font-size:13px; white-space:pre-wrap;">
+              <div style="font-weight:700; margin-bottom:4px;">Others Shared Info</div>
+              <div>${othersSharedInfo}</div>
+            </div>
+          ` : ""}
+          <div class="exp-box">
+            <label>Explanation / Extra Info (Saved for Everyone)</label>
+            <textarea id="exp_${q.id}" placeholder="Yahan explanation ya extra notes likhein...">${q.explanation || ''}</textarea>
+            <button class="btn btn-dark btn-sm" onclick="window.app.saveExplanation('${q.id}')">Save Info</button>
+          </div>
+        </div>
+      `;
+    }).join('');
 
     showScreen('reviewScreen');
   }
@@ -1100,7 +1099,8 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
     };
     input.focus();
   }
-  const ADMIN_EMAILS = ["jackyjoe661@gmail.com"]; // Apni email yahan likhein
+
+  const ADMIN_EMAILS = ["jackyjoe661@gmail.com"];
   const isAdmin = () => ADMIN_EMAILS.includes((currentChatUser?.email || "").toLowerCase());
 
   async function deleteDocsByQuery(qRef) {
@@ -1183,7 +1183,7 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
       }
     });
   };
-      
+
   window.app = {
     showScreen, loadTopicsIndex, refreshAll, renderTopics, openTopic, syncCurrentTopic,
     prefillAddTopic, savePastedQuestions, startMock, togglePause, selectOption,
@@ -1191,8 +1191,7 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
     closePalette, jumpTo, submitTest, saveExplanation,
     openChatScreen, chatSignup, chatLogin, chatLogout, renderChatUsers,
     openOnlineModal, closeOnlineModal,
-        deleteQuestion, deleteTopic, deleteSubject,
-  
+    deleteQuestion, deleteTopic, deleteSubject
   };
 
   loadTopicsIndex();
@@ -1210,13 +1209,22 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
     </div>
   </div>
 </div>
+
 <script>
 (function () {
   function mountAiMcqBox() {
     if (document.getElementById("aiMcqBox")) return;
 
+    const publishBtn =
+      document.getElementById("saveBtn") ||
+      Array.from(document.querySelectorAll("button")).find((b) =>
+        (b.textContent || "").toLowerCase().includes("save & publish")
+      );
+
     const anchor =
-      document.getElementById("saveBtn")?.closest("div") ||
+      publishBtn?.closest(".card") ||
+      publishBtn?.parentElement ||
+      document.getElementById("inpRawText")?.closest(".card") ||
       document.getElementById("inpRawText")?.parentElement;
 
     if (!anchor) return;
@@ -1245,6 +1253,8 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
     document.getElementById("btnGenAiMcq").addEventListener("click", async () => {
       if (window.app && typeof window.app.generateFromPic === "function") {
         await window.app.generateFromPic();
+      } else {
+        alert("App abhi load ho raha hai, ek second baad try karein.");
       }
     });
 
@@ -1278,8 +1288,7 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
 
         const prompt = `Read this image and create multiple choice questions strictly in this format:\n\nQ1. Question text?\nA) Option A\nB) Option B\nC) Option C\nD) Option D\nAnswer: A\nExplanation: Short clear explanation.\n\nOutput ONLY formatted questions.`;
 
-
-                try {
+        try {
           const res = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
             {
@@ -1314,7 +1323,9 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
         } catch (err) {
           alert("Error: " + (err?.message || err));
         }
-      
+      };
+    }
+
     if (typeof window.app.confirmAddGeneratedToSite !== "function") {
       window.app.confirmAddGeneratedToSite = async function () {
         const rawText = document.getElementById("inpRawText")?.value.trim() || "";
@@ -1358,7 +1369,7 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
         mountAiMcqBox();
         if (attachAiMethods()) clearInterval(timer);
       }, 200);
-      setTimeout(() => clearInterval(timer), 10000);
+      setTimeout(() => clearInterval(timer), 15000);
     }
   }
 
@@ -1369,6 +1380,6 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
   }
 })();
 </script>
-  
+
 </body>
 </html>
