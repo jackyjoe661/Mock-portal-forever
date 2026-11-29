@@ -106,6 +106,37 @@
     padding-top: 9px;
   }
 
+  /* FEATURES GUIDE STYLES */
+  .guide-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .guide-btn {
+    width: 100%; text-align: left; padding: 11px 13px; border-radius: 10px;
+    border: 1px solid var(--border); background: #f8fafc; color: var(--text);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .guide-btn:hover, .guide-btn.active {
+    background: var(--blue-light); border-color: #93c5fd; color: var(--blue);
+  }
+  .guide-detail-box {
+    margin-top: 12px; padding: 14px; border-radius: 12px;
+    background: #f8fafc; border: 1px solid #cbd5e1; font-size: 13px; line-height: 1.55;
+  }
+  .guide-detail-box h4 { margin: 0 0 8px; color: var(--dark); font-size: 15px; }
+  .guide-detail-box ol { margin: 0 0 10px; padding-left: 18px; }
+  .guide-detail-box li { margin-bottom: 6px; }
+  .prompt-copy-card {
+    margin-top: 10px; padding: 12px; border-radius: 10px;
+    background: #ffffff; border: 1px solid #bfdbfe;
+  }
+  .prompt-copy-head {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .prompt-copy-pre {
+    margin: 0; padding: 10px; border-radius: 8px; background: #0f172a; color: #f8fafc;
+    font-family: monospace; font-size: 12px; line-height: 1.45; white-space: pre-wrap; overflow-x: auto;
+  }
+
   .option-btn {
     width: 100%; text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
     padding: 12px 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 14px;
@@ -194,9 +225,14 @@
       <button class="btn btn-blue" onclick="window.app.openChatScreen()">💬 Chat</button>
     </div>
 
-    <a class="btn btn-soft btn-block" href="https://t.me/library617" target="_blank" style="text-decoration:none; margin-bottom: 14px;">
-      📚 Library
-    </a>
+    <div class="grid-2" style="margin-bottom: 14px;">
+      <a class="btn btn-soft" href="https://t.me/library617" target="_blank" style="text-decoration:none;">
+        📚 Library
+      </a>
+      <button class="btn btn-outline" onclick="window.app.openSuggestionModal()">
+        💡 Suggestion Box
+      </button>
+    </div>
 
     <div class="card">
       <label>Filter by Subject</label>
@@ -204,6 +240,49 @@
         <option value="ALL">All Subjects</option>
       </select>
       <div id="topicsList"><p style="text-align:center; color:var(--muted);">Loading topics...</p></div>
+    </div>
+
+    <!-- FEATURES & STEP-BY-STEP GUIDE -->
+    <div class="card">
+      <h3 style="margin:0 0 4px;">📌 Website Mein Kya-Kya Kar Sakte Hain? (Features)</h3>
+      <p style="margin:0 0 10px; font-size:12px; color:var(--muted);">Kisi bhi option par click karein aur uska step-by-step tarika dekhein:</p>
+
+      <div class="guide-list">
+        <button type="button" class="guide-btn" data-guide="a" onclick="window.app.showFeatureGuide('a')">
+          <span><b>a)</b> Khudse Question / MCQ Add Karna</span>
+          <span>Steps →</span>
+        </button>
+        <button type="button" class="guide-btn" data-guide="b" onclick="window.app.showFeatureGuide('b')">
+          <span><b>b)</b> Library Dekhna</span>
+          <span>Steps →</span>
+        </button>
+        <button type="button" class="guide-btn" data-guide="c" onclick="window.app.showFeatureGuide('c')">
+          <span><b>c)</b> Chat Karna</span>
+          <span>Steps →</span>
+        </button>
+        <button type="button" class="guide-btn" data-guide="d" onclick="window.app.showFeatureGuide('d')">
+          <span><b>d)</b> Website Mein Kya Alag Kar Sakta — Suggestion Box</span>
+          <span>Steps →</span>
+        </button>
+        <button type="button" class="guide-btn" data-guide="e" onclick="window.app.showFeatureGuide('e')">
+          <span><b>e)</b> Mnemonics Banana</span>
+          <span>Steps →</span>
+        </button>
+        <button type="button" class="guide-btn" data-guide="f" onclick="window.app.showFeatureGuide('f')">
+          <span><b>f)</b> Khudka Answer Add Karna / Attempt Karna</span>
+          <span>Steps →</span>
+        </button>
+        <button type="button" class="guide-btn" data-guide="g" onclick="window.app.showFeatureGuide('g')">
+          <span><b>g)</b> Sirf Baar-Baar Wrong Hone Wale Questions Ka Mock</span>
+          <span>Steps →</span>
+        </button>
+        <button type="button" class="guide-btn" data-guide="h" onclick="window.app.showFeatureGuide('h')">
+          <span><b>h)</b> Khudka Notes Bhejna Library Mein</span>
+          <span>Steps →</span>
+        </button>
+      </div>
+
+      <div id="featureGuideDetail" class="guide-detail-box hidden"></div>
     </div>
   </div>
 
@@ -375,6 +454,25 @@ Answer: B
 
 </div>
 
+<!-- SUGGESTION BOX MODAL -->
+<div id="suggestionModal" class="modal hidden" onclick="if(event.target === this) window.app.closeSuggestionModal()">
+  <div class="modal-content" style="max-width: 420px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:16px;">💡 Suggestion Box</h3>
+      <button class="btn btn-outline btn-sm" onclick="window.app.closeSuggestionModal()">✕</button>
+    </div>
+    <p style="margin:0 0 12px; font-size:12px; color:var(--muted);">Website mein kya naya feature ya badlaav hona chahiye? Apna idea yahan bhejein.</p>
+
+    <label>Aapka Naam (Optional)</label>
+    <input type="text" id="sugName" placeholder="e.g., Rahul / Anonymous" maxlength="50">
+
+    <label>Aapka Suggestion / Feature Idea *</label>
+    <textarea id="sugText" style="min-height:110px; font-family:inherit;" placeholder="Likhein ki website mein kya alag ya naya hona chahiye..."></textarea>
+
+    <button class="btn btn-primary btn-block" id="sugSubmitBtn" onclick="window.app.submitSuggestion()">Submit Suggestion</button>
+  </div>
+</div>
+
 <div id="paletteModal" class="modal hidden" onclick="if(event.target===this) window.app.closePalette()">
   <div class="modal-content">
     <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -428,6 +526,7 @@ Answer: B
   const mcqsCol = collection(db, "mcqs");
   const statsDocRef = doc(db, "site_stats", "global");
   const activeVisitorsCol = collection(db, "active_visitors");
+  const suggestionsCol = collection(db, "suggestions");
 
   const sessionId = "v_" + Math.random().toString(36).slice(2, 11);
   let totalVisitsCount = 0;
@@ -450,6 +549,201 @@ Answer: B
     box.style.display = "block";
     clearTimeout(notify.timer);
     notify.timer = setTimeout(() => { box.style.display = "none"; }, 3200);
+  }
+
+  // ---------------- FEATURE STEP-BY-STEP GUIDES ----------------
+  const AI_STRICT_PROMPT = `Jo topic ya uploaded photo/notes diya gaya hai, us par exam-level MCQs generate karo.
+Koi intro, greeting, explanation se pehle ki baat, ya outro mat likhna. Sirf niche diye gaye strict format mein direct questions output karo:
+
+Q1. [Question text yahan]
+A) [Option A]
+B) [Option B]
+C) [Option C]
+D) [Option D]
+Answer: [A/B/C/D]
+[Explanation:
+• [Short & clear explanation point 1]
+• [Short & clear explanation point 2]]
+
+Q2. [Next question yahan]
+A) [Option A]
+B) [Option B]
+C) [Option C]
+D) [Option D]
+Answer: [A/B/C/D]
+[Explanation:
+• [Short & clear explanation]]`;
+
+  const FEATURE_GUIDES = {
+    a: {
+      title: "a) Khudse Question / MCQ Add Karne Ke Steps",
+      steps: [
+        "Neeche diya gaya <b>Copy Prompt</b> button dabayein aur <b>ChatGPT / Gemini</b> mein paste karein.",
+        "ChatGPT / Gemini mein apna <b>Topic ka naam</b> likhein ya jo cheez/page padh rahe hain uski <b>photo/image upload</b> karein—AI bina kisi intro ya outro ke strict format mein questions dega.",
+        "AI se aaye questions ko copy karein, website par <b>+ Upload MCQs</b> kholein, <b>Subject Name</b> aur <b>Topic Name</b> bharein, aur text box mein paste karein.",
+        "<b>Save & Publish Forever</b> dabayein—questions turant save ho jayenge."
+      ],
+      copyPrompt: AI_STRICT_PROMPT
+    },
+    b: {
+      title: "b) Library Dekhne Ke Steps",
+      steps: [
+        "Home screen par <b>📚 Library</b> button par tap karein.",
+        "Yeh aapko Telegram Library channel (<b>@library617</b>) par le jayega.",
+        "Wahan aap available study material aur PDFs/notes browse aur download kar sakte hain."
+      ]
+    },
+    c: {
+      title: "c) Chat Karne Ke Steps",
+      steps: [
+        "Home screen par <b>💬 Chat</b> button par click karein.",
+        "Pehli baar aaye hain to Name, Email aur Password daal kar <b>Signup</b> karein; pehle se account hai to Email aur Password se <b>Login</b> karein.",
+        "Left sidebar mein se kisi user ko select karein ya search karke dhoondein.",
+        "Neeche message box mein likh kar <b>Send</b> dabayein."
+      ]
+    },
+    d: {
+      title: "d) Website Mein Kya Alag Kar Sakta — Suggestion Box Ke Steps",
+      steps: [
+        "Home screen par <b>💡 Suggestion Box</b> button par click karein.",
+        "Apna naam (optional) aur apna suggestion/idea likhein ki website mein kya naya ya alag hona chahiye.",
+        "<b>Submit Suggestion</b> dabayein—aapka feedback save ho jayega."
+      ]
+    },
+    e: {
+      title: "e) Mnemonics Banana Aur Dekhne Ke Steps",
+      steps: [
+        "Kisi bhi topic ka mock test start karein aur test submit karein.",
+        "<b>Mock Test Completed</b> (Review) screen par har question ke neeche <b>Create / Edit Mnemonic</b> box dikhega.",
+        "Apna yaad rakhne ka mnemonic/trick likh kar <b>Save Mnemonic</b> dabayein.",
+        "Agli baar jab koi mock test dega, to question ke paas <b>💡 Mnemonics</b> dropdown mein wo mnemonic dikhega."
+      ]
+    },
+    f: {
+      title: "f) Khudka Answer Add Karne / Attempt Karne Ke Steps",
+      steps: [
+        "Home screen se kisi topic par click karke <b>Open →</b> dabayein.",
+        "Time limit aur order (Shuffle / Serial) set karke <b>▶ Start Full Topic Mock</b> dabayein.",
+        "Har question ke liye apna option <b>A, B, C, ya D</b> select karein aur <b>Save & Next →</b> se aage badhein.",
+        "Aakhir mein <b>Submit Test ✓</b> dabayein—aapka score aur har question ka Your Answer / Correct Answer review screen par dikhega."
+      ]
+    },
+    g: {
+      title: "g) Sirf Baar-Baar Wrong Hone Wale Questions Ka Mock Dene Ke Steps",
+      steps: [
+        "Jab aap kisi mock test mein koi question galat karte hain, to wo automatically aapke wrong questions count mein add ho jata hai.",
+        "Topic detail page par <b>🎯 Start Wrong Questions Mock</b> button dekhein (isme wrong questions ki count dikhti hai).",
+        "Us button par click karke sirf wahi questions practice karein jo aapke galat hue hain."
+      ]
+    },
+    h: {
+      title: "h) Khudka Notes Bhejne Ke Steps (Library Mein)",
+      steps: [
+        "Apne notes ko clean PDF ya document/text format mein ready rakhein (upar topic/subject naam likh dein).",
+        "Home screen se <b>📚 Library</b> (<b>@library617</b>) open karein.",
+        "Channel par diye gaye contact / group / admin ke through apne notes share karein taaki library mein add kiye ja sakein."
+      ]
+    }
+  };
+
+  function copyStrictPrompt() {
+    const promptText = AI_STRICT_PROMPT;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(promptText).then(() => {
+        notify("Strict format prompt copy ho gaya! Ab ChatGPT/Gemini mein paste karein.");
+      }).catch(() => {
+        fallbackCopyText(promptText);
+      });
+    } else {
+      fallbackCopyText(promptText);
+    }
+  }
+
+  function fallbackCopyText(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      notify("Strict format prompt copy ho gaya! Ab ChatGPT/Gemini mein paste karein.");
+    } catch (e) {
+      alert("Copy nahi ho paya, box se manually copy kar lein.");
+    }
+    document.body.removeChild(ta);
+  }
+
+  function showFeatureGuide(key) {
+    const info = FEATURE_GUIDES[key];
+    if (!info) return;
+
+    document.querySelectorAll(".guide-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-guide") === key);
+    });
+
+    const promptHtml = info.copyPrompt ? `
+      <div class="prompt-copy-card">
+        <div class="prompt-copy-head">
+          <b style="font-size:12px; color:var(--blue);">📋 ChatGPT / Gemini Strict Format Prompt (Photo + Topic ke saath use karein)</b>
+          <button type="button" class="btn btn-blue btn-sm" onclick="window.app.copyStrictPrompt()">📋 Copy Prompt</button>
+        </div>
+        <pre class="prompt-copy-pre">${info.copyPrompt}</pre>
+      </div>
+    ` : "";
+
+    const box = document.getElementById("featureGuideDetail");
+    box.classList.remove("hidden");
+    box.innerHTML = `
+      <h4>${info.title}</h4>
+      <ol>${info.steps.map(st => `<li>${st}</li>`).join("")}</ol>
+      ${promptHtml}
+    `;
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  // ---------------- SUGGESTION BOX LOGIC ----------------
+  function openSuggestionModal() {
+    document.getElementById("suggestionModal").classList.remove("hidden");
+    setTimeout(() => document.getElementById("sugText")?.focus(), 50);
+  }
+
+  function closeSuggestionModal() {
+    document.getElementById("suggestionModal").classList.add("hidden");
+  }
+
+  async function submitSuggestion() {
+    const nameInput = document.getElementById("sugName");
+    const textInput = document.getElementById("sugText");
+    const btn = document.getElementById("sugSubmitBtn");
+
+    const suggestion = textInput.value.trim();
+    if (!suggestion) {
+      return alert("Kripya apna suggestion likhein.");
+    }
+
+    const name = nameInput.value.trim() || currentChatProfile?.displayName || currentChatUser?.email || "Anonymous";
+
+    btn.disabled = true;
+    btn.innerText = "Submitting...";
+    try {
+      await addDoc(suggestionsCol, {
+        name,
+        suggestion,
+        userId: currentChatUser?.uid || null,
+        createdAt: serverTimestamp()
+      });
+      textInput.value = "";
+      nameInput.value = "";
+      closeSuggestionModal();
+      notify("Aapka suggestion submit ho gaya! Dhanyawad 💡");
+    } catch (err) {
+      alert("Suggestion save nahi ho paya: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Submit Suggestion";
+    }
   }
 
   function renderTrafficPill() {
@@ -1332,6 +1626,8 @@ Answer: B
     closePalette, jumpTo, submitTest, saveExplanation,
     openChatScreen, chatSignup, chatLogin, chatLogout, renderChatUsers,
     openOnlineModal, closeOnlineModal,
+    openSuggestionModal, closeSuggestionModal, submitSuggestion,
+    showFeatureGuide, copyStrictPrompt,
     deleteQuestion, deleteTopic, deleteSubject
   };
 
