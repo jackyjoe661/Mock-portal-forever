@@ -1066,7 +1066,90 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
     };
     input.focus();
   }
+  const ADMIN_EMAILS = ["aapki-email@example.com"]; // Apni email yahan likhein
+  const isAdmin = () => ADMIN_EMAILS.includes((currentChatUser?.email || "").toLowerCase());
 
+  async function deleteDocsByQuery(qRef) {
+    const snap = await getDocs(qRef);
+    let docs = snap.docs;
+    for (let i = 0; i < docs.length; i += 450) {
+      const batch = writeBatch(db);
+      docs.slice(i, i + 450).forEach(d => batch.delete(d.ref));
+      await batch.commit();
+    }
+    return docs.length;
+  }
+
+  async function deleteQuestion(id) {
+    if (!isAdmin() || !confirm("Is question ko delete karein?")) return;
+    await deleteDoc(doc(db, "mcqs", id));
+    if (selectedTopicKey) await setDoc(doc(topicsCol, selectedTopicKey), { count: increment(-1), updatedAt: Date.now() }, { merge: true });
+    currentTopicQuestions = currentTopicQuestions.filter(x => x.id !== id);
+    if (selectedTopicKey) { topicCache[selectedTopicKey] = currentTopicQuestions; saveTopicCache(); }
+    const i = testQueue.findIndex(x => x.id === id);
+    if (i !== -1) { testQueue.splice(i, 1); if (currentIdx >= testQueue.length) currentIdx = Math.max(0, testQueue.length - 1); }
+    await loadTopicsIndex();
+    notify("Question deleted!");
+    testQueue.length ? renderQuestion() : (clearInterval(timerInterval), showScreen('homeScreen'));
+  }
+
+  async function deleteTopic(topicKey, topicName) {
+    if (!isAdmin() || !confirm(`Topic "${topicName}" aur uske sabhi questions delete karein?`)) return;
+    await deleteDocsByQuery(query(mcqsCol, where("topicKey", "==", topicKey)));
+    await deleteDoc(doc(topicsCol, topicKey));
+    delete topicCache[topicKey];
+    saveTopicCache();
+    await loadTopicsIndex();
+    showScreen('homeScreen');
+    notify("Topic deleted!");
+  }
+
+  async function deleteSubject(subjectName) {
+    if (!isAdmin() || !confirm(`Subject "${subjectName}" aur uske sabhi topics/questions delete karein?`)) return;
+    await deleteDocsByQuery(query(mcqsCol, where("subject", "==", subjectName)));
+    await deleteDocsByQuery(query(topicsCol, where("subject", "==", subjectName)));
+    Object.keys(topicCache).forEach(k => { if (k.startsWith(subjectName.trim().toLowerCase() + "___")) delete topicCache[k]; });
+    saveTopicCache();
+    await loadTopicsIndex();
+    showScreen('homeScreen');
+    notify("Subject deleted!");
+  }
+
+  const _origRenderQuestion = renderQuestion;
+  renderQuestion = function () {
+    _origRenderQuestion();
+    const q = testQueue[currentIdx];
+    if (q && isAdmin()) {
+      document.getElementById('qWrongCount').insertAdjacentHTML('beforeend',
+        `<button type="button" class="btn btn-danger btn-sm" style="padding:2px 8px;font-size:11px;margin-left:6px" onclick="window.app.deleteQuestion('${q.id}')">🗑 Delete</button>`
+      );
+    }
+  };
+
+  const _origRenderTopics = renderTopics;
+  renderTopics = function () {
+    _origRenderTopics();
+    if (!isAdmin()) return;
+    const filter = document.getElementById('subjectFilter').value;
+    const list = document.getElementById('topicsList');
+    if (filter !== 'ALL') {
+      list.insertAdjacentHTML('afterbegin',
+        `<div style="margin-bottom:10px;text-align:right;"><button type="button" class="btn btn-danger btn-sm" onclick="window.app.deleteSubject('${filter.replace(/'/g, "\\'")}')">🗑 Delete Subject "${filter}"</button></div>`
+      );
+    }
+    list.querySelectorAll('.topic-item').forEach((row, idx) => {
+      const filtered = filter === 'ALL' ? topicsListData : topicsListData.filter(t => t.subject === filter);
+      const item = filtered[idx];
+      if (!item) return;
+      const openBtn = row.querySelector('button');
+      if (openBtn) {
+        openBtn.insertAdjacentHTML('beforebegin',
+          `<button type="button" class="btn btn-danger btn-sm" style="margin-right:6px" onclick="window.app.deleteTopic('${item.id}', '${item.topic.replace(/'/g, "\\'")}')">🗑</button>`
+        );
+      }
+    });
+  };
+      
   window.app = {
     showScreen, loadTopicsIndex, refreshAll, renderTopics, openTopic, syncCurrentTopic,
     prefillAddTopic, savePastedQuestions, startMock, togglePause, selectOption,
@@ -1074,6 +1157,8 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
     closePalette, jumpTo, submitTest, saveExplanation,
     openChatScreen, chatSignup, chatLogin, chatLogout, renderChatUsers,
     openOnlineModal, closeOnlineModal
+        deleteQuestion, deleteTopic, deleteSubject
+  
   };
 
   loadTopicsIndex();
