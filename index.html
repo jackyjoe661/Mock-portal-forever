@@ -140,7 +140,7 @@
     <p>Coded under 617 project...</p>
   </div>
   <div class="header-right">
-    <span class="live-pill" id="trafficPill">0 Visits • <span class="live-dot">●</span> 0 Online</span>
+    <span class="live-pill" id="trafficPill" onclick="window.app.openOnlineModal()" style="cursor:pointer;" title="Click to see online users">0 Visits • <span class="live-dot">●</span> 0 Online</span>
     <span class="badge" id="totalStatsBadge">Loading...</span>
   </div>
 </div>
@@ -153,14 +153,10 @@
       <button class="btn btn-outline" onclick="window.app.refreshAll()">🔄 Refresh</button>
       <button class="btn btn-blue" onclick="window.app.openChatScreen()">💬 Chat</button>
     </div>
-        
 
-      <!-- YAHAN ADD KAREIN -->
-      <a class="btn btn-soft btn-block" href="https://t.me/library617" target="_blank" style="text-decoration:none; margin-bottom: 14px;">
-        📚 Library
-      </a>
-
-    
+    <a class="btn btn-soft btn-block" href="https://t.me/library617" target="_blank" style="text-decoration:none; margin-bottom: 14px;">
+      📚 Library
+    </a>
 
     <div class="card">
       <label>Filter by Subject</label>
@@ -359,16 +355,15 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
     addDoc, query, where, orderBy, onSnapshot, serverTimestamp, writeBatch, increment
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyCk3JWP-Qefjq9n0zUbmbD3EUBuV9vIblE",
-  authDomain: "chatting-63dc5.firebaseapp.com",
-  projectId: "chatting-63dc5",
-  storageBucket: "chatting-63dc5.firebasestorage.app",
-  messagingSenderId: "617324902409",
-  appId: "1:617324902409:web:feabcffce6e20bfdd3e0d8",
-  measurementId: "G-3DH3LGSXW6"
-};
+  const firebaseConfig = {
+    apiKey: "AIzaSyCk3JWP-Qefjq9n0zUbmbD3EUBuV9vIblE",
+    authDomain: "chatting-63dc5.firebaseapp.com",
+    projectId: "chatting-63dc5",
+    storageBucket: "chatting-63dc5.firebasestorage.app",
+    messagingSenderId: "617324902409",
+    appId: "1:617324902409:web:feabcffce6e20bfdd3e0d8",
+    measurementId: "G-3DH3LGSXW6"
+  };
 
   const fbApp = initializeApp(firebaseConfig);
   const auth = getAuth(fbApp);
@@ -382,6 +377,7 @@ const firebaseConfig = {
   const sessionId = "v_" + Math.random().toString(36).slice(2, 11);
   let totalVisitsCount = 0;
   let onlineCount = 0;
+  let onlineUsersList = [];
 
   let personalWrongMap = JSON.parse(localStorage.getItem("myWrongCounts") || "{}");
   let topicCache = JSON.parse(localStorage.getItem("topicQuestionsCache") || "{}");
@@ -406,6 +402,22 @@ const firebaseConfig = {
       `${totalVisitsCount} Visits • <span class="live-dot">●</span> ${onlineCount} Online`;
   }
 
+  function updateOnlineFromSnap(snap, cutoff) {
+    const activeNames = [];
+    snap.forEach(d => {
+      const data = d.data();
+      if ((data.lastSeen || 0) >= cutoff) {
+        activeNames.push(data.name || ("Visitor " + d.id.slice(-4)));
+      }
+    });
+    onlineUsersList = activeNames;
+    onlineCount = activeNames.length;
+    renderTrafficPill();
+    if (!document.getElementById("onlineUsersModal")?.classList.contains("hidden")) {
+      renderOnlineUsersList();
+    }
+  }
+
   async function initVisitsAndPresence() {
     try {
       if (!localStorage.getItem("hasVisitedMockSite")) {
@@ -418,15 +430,11 @@ const firebaseConfig = {
 
     async function pingPresence() {
       try {
-        await setDoc(doc(activeVisitorsCol, sessionId), { lastSeen: Date.now() });
+        const visitorName = currentChatProfile?.displayName || currentChatUser?.email || ("Visitor " + sessionId.slice(-4));
+        await setDoc(doc(activeVisitorsCol, sessionId), { lastSeen: Date.now(), name: visitorName }, { merge: true });
         const snap = await getDocs(activeVisitorsCol);
         const cutoff = Date.now() - 90 * 1000;
-        let active = 0;
-        snap.forEach(d => {
-          if ((d.data().lastSeen || 0) >= cutoff) active++;
-        });
-        onlineCount = active;
-        renderTrafficPill();
+        updateOnlineFromSnap(snap, cutoff);
       } catch (e) {}
     }
 
@@ -435,6 +443,39 @@ const firebaseConfig = {
     window.addEventListener("beforeunload", () => {
       deleteDoc(doc(activeVisitorsCol, sessionId)).catch(() => {});
     });
+  }
+
+  function openOnlineModal() {
+    document.getElementById("onlineUsersModal").classList.remove("hidden");
+    renderOnlineUsersList();
+  }
+
+  function closeOnlineModal() {
+    document.getElementById("onlineUsersModal").classList.add("hidden");
+  }
+
+  function renderOnlineUsersList() {
+    const box = document.getElementById("onlineUsersList");
+    if (!onlineUsersList || onlineUsersList.length === 0) {
+      box.innerHTML = `<p style="color:var(--muted); font-size:13px; margin:0;">Abhi koi user online nahi dikh raha.</p>`;
+      return;
+    }
+
+    box.innerHTML = onlineUsersList.map(name => {
+      const safeName = String(name || "Visitor");
+      const initial = safeName.trim().charAt(0).toUpperCase() || "V";
+      return `
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; background:#f8fafc;">
+          <div style="width:30px; height:30px; border-radius:50%; background:var(--blue-light); color:var(--blue); display:grid; place-items:center; font-weight:700; font-size:13px; flex-shrink:0;">
+            ${initial}
+          </div>
+          <div style="font-size:14px; font-weight:600; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            ${safeName}
+          </div>
+          <span style="margin-left:auto; width:8px; height:8px; border-radius:50%; background:var(--green); flex-shrink:0;"></span>
+        </div>
+      `;
+    }).join("");
   }
 
   let topicsListData = [];
@@ -486,10 +527,7 @@ const firebaseConfig = {
       if (statSnap.exists()) totalVisitsCount = statSnap.data().totalVisits || 0;
       const snap = await getDocs(activeVisitorsCol);
       const cutoff = Date.now() - 90 * 1000;
-      let active = 0;
-      snap.forEach(d => { if ((d.data().lastSeen || 0) >= cutoff) active++; });
-      onlineCount = active;
-      renderTrafficPill();
+      updateOnlineFromSnap(snap, cutoff);
     } catch (e) {}
   }
 
@@ -891,6 +929,8 @@ const firebaseConfig = {
       } else {
         currentChatProfile = snap.data();
       }
+      const visitorName = currentChatProfile?.displayName || currentChatUser?.email || ("Visitor " + sessionId.slice(-4));
+      await setDoc(doc(activeVisitorsCol, sessionId), { lastSeen: Date.now(), name: visitorName }, { merge: true });
       syncChatAuthUI();
       await loadChatUsers();
     } catch (error) {
@@ -1032,11 +1072,25 @@ const firebaseConfig = {
     prefillAddTopic, savePastedQuestions, startMock, togglePause, selectOption,
     clearResponse, toggleMark, prevQuestion, nextQuestion, openPalette,
     closePalette, jumpTo, submitTest, saveExplanation,
-    openChatScreen, chatSignup, chatLogin, chatLogout, renderChatUsers
+    openChatScreen, chatSignup, chatLogin, chatLogout, renderChatUsers,
+    openOnlineModal, closeOnlineModal
   };
 
   loadTopicsIndex();
   initVisitsAndPresence();
 </script>
+
+<div id="onlineUsersModal" class="modal hidden" onclick="if(event.target === this) window.app.closeOnlineModal()">
+  <div class="modal-content" style="max-width: 380px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:16px;">🟢 Online Users</h3>
+      <button class="btn btn-outline btn-sm" onclick="window.app.closeOnlineModal()">✕</button>
+    </div>
+    <div id="onlineUsersList" style="display:flex; flex-direction:column; gap:8px;">
+      <p style="color:var(--muted); font-size:13px; margin:0;">Loading online users...</p>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
