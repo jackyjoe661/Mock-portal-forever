@@ -623,7 +623,7 @@ Q2. Next question here..."></textarea>
     showScreen('addScreen');
   }
 
-  // Sirf Question / Q ke saath numbering (e.g., Q1., Q2:, Question 2.) ko next question maana jayega[span_5](start_span)[span_5](end_span)
+  // Sirf Question / Q ke saath numbering (e.g., Q1., Q2:, Question 2.) ko next question maana jayega
   function isNextQuestionNumbering(line) {
     return /^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:])\s+/i.test(line.trim());
   }
@@ -669,24 +669,23 @@ Q2. Next question here..."></textarea>
     for (let rawLine of lines) {
       const line = rawLine.trim();
 
-      // Explanation: shuru hone ke baad agle question ki numbering milne tak sab explanation mein aayega
-      if (currentQ && mode === "explanation") {
-        if (isNextQuestionNumbering(line)) {
-          pushIfValid(currentQ);
-          const qBody = line.replace(/^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:])\s*/i, "").trim();
-          currentQ = {
-            topicKey, subject, topic,
-            question: qBody,
-            options: [],
-            answer: null,
-            explanation: "",
-            sharedInfo: "",
-            createdAt: Date.now()
-          };
-          mode = "question";
-          continue;
-        }
+      if (isNextQuestionNumbering(line)) {
+        pushIfValid(currentQ);
+        const qBody = line.replace(/^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:])\s*/i, "").trim();
+        currentQ = {
+          topicKey, subject, topic,
+          question: qBody,
+          options: [],
+          answer: null,
+          explanation: "",
+          sharedInfo: "",
+          createdAt: Date.now()
+        };
+        mode = "question";
+        continue;
+      }
 
+      if (currentQ && mode === "explanation") {
         if (!line) {
           if (currentQ.explanation && !currentQ.explanation.endsWith("\n")) {
             currentQ.explanation += "\n";
@@ -705,20 +704,7 @@ Q2. Next question here..."></textarea>
       const ansMatch = line.match(/^(?:Answer|Ans)[\:\-\s]+([A-Da-d])/i);
       const expMatch = line.match(/^(?:Explanation|Exp|Note|Info)[\:\-\s]*(.*)/i);
 
-      if (isNextQuestionNumbering(line) && (!currentQ || (currentQ.options.length >= 2 && currentQ.answer !== null))) {
-        pushIfValid(currentQ);
-        const qBody = line.replace(/^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:])\s*/i, "").trim();
-        currentQ = {
-          topicKey, subject, topic,
-          question: qBody,
-          options: [],
-          answer: null,
-          explanation: "",
-          sharedInfo: "",
-          createdAt: Date.now()
-        };
-        mode = "question";
-      } else if (optMatch && currentQ && currentQ.answer === null) {
+      if (optMatch && currentQ && currentQ.answer === null) {
         currentQ.options[optMatch[1].toUpperCase().charCodeAt(0) - 65] = optMatch[2].trim();
         mode = "options";
       } else if (ansMatch && currentQ) {
