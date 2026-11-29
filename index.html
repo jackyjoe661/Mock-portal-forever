@@ -63,9 +63,49 @@
   .timer-box span { font-size: 18px; font-weight: 800; color: var(--primary); }
   .progress-track { height: 5px; background: #e2e8f0; border-radius: 5px; margin: 12px 0; overflow: hidden; }
   .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: 0.2s; }
-  .q-meta { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .q-meta { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
   .wrong-tag { color: var(--red); background: var(--red-bg); padding: 2px 8px; border-radius: 6px; font-size: 11px; }
-  .q-text { font-size: 16px; line-height: 1.5; margin-bottom: 16px; white-space: pre-wrap; font-weight: 500; }
+  .q-text { font-size: 16px; line-height: 1.5; margin-bottom: 14px; white-space: pre-wrap; font-weight: 500; }
+
+  /* MNEMONICS DROPDOWN IN TEST SCREEN */
+  .mnemonic-dropdown {
+    margin-bottom: 14px;
+    border: 1px solid #bfdbfe;
+    background: var(--blue-light);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .mnemonic-dropdown summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--blue);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+  }
+  .mnemonic-dropdown summary::-webkit-details-marker { display: none; }
+  .mnemonic-dropdown summary::after {
+    content: "▾";
+    font-size: 13px;
+    transition: transform 0.2s ease;
+  }
+  .mnemonic-dropdown[open] summary::after {
+    transform: rotate(180deg);
+  }
+  .mnemonic-body {
+    padding: 0 12px 11px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text);
+    white-space: pre-wrap;
+    border-top: 1px dashed #bfdbfe;
+    padding-top: 9px;
+  }
+
   .option-btn {
     width: 100%; text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
     padding: 12px 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 14px;
@@ -187,15 +227,15 @@
         </div>
       </div>
 
-      <label>Paste Questions (Explanation: se agle Q1 / Q2 / Question 2 numbering tak sab explanation hoga)</label>
+      <label>Paste Questions (Explanation ko [ ... ] bracket ke andar likhein)</label>
       <textarea id="inpRawText" placeholder="Q1. He said, &quot;May I come in?&quot;
 A) He asked if he may come in.
 B) He asked whether he can come in.
 C) He asked if he might come in.
 D) He told if he could come in.
 Answer: C
-Explanation: 'May' changes to 'might' in indirect speech.
-1. Reporting verb past tense mein ho to 'may' aksar 'might' banta hai.
+Explanation: ['May' changes to 'might' in indirect speech.
+• Reporting verb past tense mein ho to 'may' aksar 'might' banta hai.]
 
 Q2. Next question here..."></textarea>
 
@@ -259,6 +299,7 @@ Q2. Next question here..."></textarea>
 
       <div id="questionArea">
         <div class="q-text" id="qText">Question text</div>
+        <div id="mnemonicDropdownContainer"></div>
         <div id="optionsContainer"></div>
       </div>
     </div>
@@ -623,18 +664,23 @@ Q2. Next question here..."></textarea>
     showScreen('addScreen');
   }
 
-  // Sirf Question / Q ke saath numbering (e.g., Q1., Q2:, Question 2.) ko next question maana jayega
   function isNextQuestionNumbering(line) {
     return /^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:])\s+/i.test(line.trim());
   }
 
-  // Purane ya raw question text se Explanation alag nikalne ka helper
+  function cleanSquareBracketText(rawExp) {
+    let s = String(rawExp || "").trim();
+    if (s.startsWith("[")) s = s.slice(1);
+    if (s.endsWith("]")) s = s.slice(0, -1);
+    return s.trim();
+  }
+
   function extractQuestionAndExplanation(q) {
     const rawQ = String(q.question || "");
-    const savedExp = String(q.explanation || "").trim();
+    const savedExp = cleanSquareBracketText(q.explanation || "");
 
     const expSplitMatch = rawQ.match(/Explanation\s*:\s*([\s\S]*)$/i);
-    const inlineExp = expSplitMatch ? expSplitMatch[1].trim() : "";
+    const inlineExp = expSplitMatch ? cleanSquareBracketText(expSplitMatch[1]) : "";
 
     let stemPart = expSplitMatch ? rawQ.slice(0, expSplitMatch.index).trim() : rawQ.trim();
     const qMatch = stemPart.match(/Question\s*:\s*([\s\S]*?)(?=\n\s*Options\s*:|$)/i);
@@ -657,11 +703,12 @@ Q2. Next question here..."></textarea>
     const parsed = [];
     let currentQ = null;
     let mode = "question"; // "question" | "options" | "explanation"
+    let inBracketExp = false;
 
     function pushIfValid(qObj) {
       if (qObj && qObj.options.length >= 2 && qObj.answer !== null) {
         qObj.question = qObj.question.trim();
-        qObj.explanation = qObj.explanation.trim();
+        qObj.explanation = cleanSquareBracketText(qObj.explanation);
         parsed.push(qObj);
       }
     }
@@ -671,6 +718,7 @@ Q2. Next question here..."></textarea>
 
       if (isNextQuestionNumbering(line)) {
         pushIfValid(currentQ);
+        inBracketExp = false;
         const qBody = line.replace(/^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:])\s*/i, "").trim();
         currentQ = {
           topicKey, subject, topic,
@@ -682,6 +730,25 @@ Q2. Next question here..."></textarea>
           createdAt: Date.now()
         };
         mode = "question";
+        continue;
+      }
+
+      if (currentQ && inBracketExp) {
+        const hasCloseBracket = line.endsWith("]");
+        const lineWithoutClose = hasCloseBracket ? line.slice(0, -1).trim() : line;
+
+        if (lineWithoutClose) {
+          currentQ.explanation = currentQ.explanation
+            ? (currentQ.explanation + "\n" + lineWithoutClose)
+            : lineWithoutClose;
+        } else if (!hasCloseBracket && currentQ.explanation && !currentQ.explanation.endsWith("\n")) {
+          currentQ.explanation += "\n";
+        }
+
+        if (hasCloseBracket) {
+          inBracketExp = false;
+          mode = "after_explanation";
+        }
         continue;
       }
 
@@ -711,10 +778,18 @@ Q2. Next question here..."></textarea>
         currentQ.answer = ansMatch[1].toUpperCase().charCodeAt(0) - 65;
         mode = "after_answer";
       } else if (expMatch && currentQ) {
+        const afterExp = expMatch[1].trim();
+        const startsWithOpenBracket = afterExp.startsWith("[");
+        const endsWithCloseBracket = afterExp.endsWith("]");
+
         mode = "explanation";
-        const firstLineExp = expMatch[1].trim();
-        if (firstLineExp) {
-          currentQ.explanation = firstLineExp;
+        if (startsWithOpenBracket) {
+          const cleaned = cleanSquareBracketText(afterExp);
+          if (cleaned) currentQ.explanation = cleaned;
+          inBracketExp = !endsWithCloseBracket;
+        } else {
+          inBracketExp = false;
+          if (afterExp) currentQ.explanation = afterExp;
         }
       } else if (currentQ) {
         if (mode === "question") {
@@ -810,6 +885,19 @@ Q2. Next question here..."></textarea>
     const { questionText } = extractQuestionAndExplanation(q);
     document.getElementById('qText').innerText = questionText;
 
+    const mnemonicText = (q.sharedInfo || "").trim();
+    const mnemonicBox = document.getElementById('mnemonicDropdownContainer');
+    if (mnemonicText) {
+      mnemonicBox.innerHTML = `
+        <details class="mnemonic-dropdown">
+          <summary>💡 Mnemonics</summary>
+          <div class="mnemonic-body">${mnemonicText}</div>
+        </details>
+      `;
+    } else {
+      mnemonicBox.innerHTML = "";
+    }
+
     const letters = ['A', 'B', 'C', 'D'];
     document.getElementById('optionsContainer').innerHTML = q.options.map((opt, idx) => `
       <div class="option-btn ${userAnswers[currentIdx] === idx ? 'selected' : ''}" onclick="window.app.selectOption(${idx})">
@@ -870,7 +958,7 @@ Q2. Next question here..."></textarea>
       const rightText = `${letters[q.answer]}) ${q.options[q.answer]}`;
 
       const { questionText, explanationText } = extractQuestionAndExplanation(q);
-      const othersSharedInfo = (q.sharedInfo || "").trim();
+      const savedMnemonic = (q.sharedInfo || "").trim();
 
       return `
         <div class="card review-card ${statusClass}">
@@ -886,16 +974,16 @@ Q2. Next question here..."></textarea>
               <b>Explanation:</b><br>${explanationText}
             </div>
           ` : ""}
-          ${othersSharedInfo ? `
-            <div style="margin-top:10px; padding:8px 10px; background:#f8fafc; border-left:3px solid #2563eb; border-radius:4px; font-size:13px; white-space:pre-wrap;">
-              <div style="font-weight:700; margin-bottom:4px;">Others Shared Info</div>
-              <div>${othersSharedInfo}</div>
+          ${savedMnemonic ? `
+            <div style="margin-top:10px; padding:8px 10px; background:#eff5ff; border-left:3px solid #2563eb; border-radius:4px; font-size:13px; white-space:pre-wrap;">
+              <div style="font-weight:700; margin-bottom:4px; color:#2563eb;">💡 Saved Mnemonic</div>
+              <div>${savedMnemonic}</div>
             </div>
           ` : ""}
           <div class="exp-box">
-            <label>Others Shared Info / Extra Notes (Saved for Everyone)</label>
-            <textarea id="exp_${q.id}" placeholder="Yahan extra info ya notes likhein...">${q.sharedInfo || ''}</textarea>
-            <button class="btn btn-dark btn-sm" onclick="window.app.saveExplanation('${q.id}')">Save Info</button>
+            <label>Create / Edit Mnemonic (Saved for Everyone)</label>
+            <textarea id="exp_${q.id}" placeholder="Yahan apna mnemonic ya yaad rakhne ki trick likhein...">${q.sharedInfo || ''}</textarea>
+            <button class="btn btn-dark btn-sm" onclick="window.app.saveExplanation('${q.id}')">Save Mnemonic</button>
           </div>
         </div>
       `;
@@ -905,7 +993,7 @@ Q2. Next question here..."></textarea>
   }
 
   async function saveExplanation(id) {
-    const text = document.getElementById(`exp_${id}`).value;
+    const text = document.getElementById(`exp_${id}`).value.trim();
     await updateDoc(doc(db, "mcqs", id), { sharedInfo: text });
     const q = currentTopicQuestions.find(item => item.id === id);
     if (q) {
@@ -913,7 +1001,7 @@ Q2. Next question here..."></textarea>
       topicCache[selectedTopicKey] = currentTopicQuestions;
       saveTopicCache();
     }
-    alert("Info sabke liye save ho gayi!");
+    notify("Mnemonic sabke liye save ho gaya!");
   }
 
   // ---------------- CHAT LOGIC ----------------
