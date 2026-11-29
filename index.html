@@ -15,11 +15,17 @@
   body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
   .header {
     background: var(--card); padding: 14px 18px; border-bottom: 1px solid var(--border);
-    display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; gap: 8px;
   }
   .header h1 { margin: 0; font-size: 18px; }
   .header p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
-  .badge { background: var(--primary-light); color: var(--primary); padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; border: 1px solid #fed7aa; }
+  .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .live-pill {
+    font-size: 10px; font-weight: 700; color: var(--muted); background: #f1f5f9;
+    padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap;
+  }
+  .live-dot { color: var(--green); }
+  .badge { background: var(--primary-light); color: var(--primary); padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; border: 1px solid #fed7aa; white-space: nowrap; }
   .container { max-width: 680px; margin: 16px auto; padding: 0 14px; }
   .card { background: var(--card); border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid var(--border); margin-bottom: 14px; }
   .btn {
@@ -89,7 +95,10 @@
     <h1>⚡ Topic-Wise Mock Test</h1>
     <p>Smart Cloud Sync • Zero Quota Waste</p>
   </div>
-  <span class="badge" id="totalStatsBadge">Loading...</span>
+  <div class="header-right">
+    <span class="live-pill" id="trafficPill">0 Visits • <span class="live-dot">●</span> 0 Online</span>
+    <span class="badge" id="totalStatsBadge">Loading...</span>
+  </div>
 </div>
 
 <div class="container">
@@ -97,7 +106,7 @@
   <div id="homeScreen">
     <div class="grid-2" style="margin-bottom: 14px;">
       <button class="btn btn-primary" onclick="window.app.showScreen('addScreen')">+ Upload MCQs</button>
-      <button class="btn btn-outline" onclick="window.app.loadTopicsIndex(true)">🔄 Refresh List</button>
+      <button class="btn btn-outline" onclick="window.app.refreshAll()">🔄 Refresh List</button>
     </div>
 
     <div class="card">
@@ -242,7 +251,7 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
-    getFirestore, collection, doc, getDocs, setDoc, updateDoc,
+    getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
     query, where, writeBatch, increment
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -260,6 +269,12 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
   const db = getFirestore(fbApp);
   const topicsCol = collection(db, "topics_index");
   const mcqsCol = collection(db, "mcqs");
+  const statsDocRef = doc(db, "site_stats", "global");
+  const activeVisitorsCol = collection(db, "active_visitors");
+
+  const sessionId = "v_" + Math.random().toString(36).slice(2, 11);
+  let totalVisitsCount = 0;
+  let onlineCount = 0;
 
   let personalWrongMap = JSON.parse(localStorage.getItem("myWrongCounts") || "{}");
   let topicCache = JSON.parse(localStorage.getItem("topicQuestionsCache") || "{}");
@@ -269,6 +284,42 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
   }
   function saveTopicCache() {
     try { localStorage.setItem("topicQuestionsCache", JSON.stringify(topicCache)); } catch (e) {}
+  }
+
+  function renderTrafficPill() {
+    document.getElementById("trafficPill").innerHTML =
+      `${totalVisitsCount} Visits • <span class="live-dot">●</span> ${onlineCount} Online`;
+  }
+
+  async function initVisitsAndPresence() {
+    try {
+      if (!localStorage.getItem("hasVisitedMockSite")) {
+        await setDoc(statsDocRef, { totalVisits: increment(1) }, { merge: true });
+        localStorage.setItem("hasVisitedMockSite", "1");
+      }
+      const statSnap = await getDoc(statsDocRef);
+      if (statSnap.exists()) totalVisitsCount = statSnap.data().totalVisits || 0;
+    } catch (e) {}
+
+    async function pingPresence() {
+      try {
+        await setDoc(doc(activeVisitorsCol, sessionId), { lastSeen: Date.now() });
+        const snap = await getDocs(activeVisitorsCol);
+        const cutoff = Date.now() - 90 * 1000;
+        let active = 0;
+        snap.forEach(d => {
+          if ((d.data().lastSeen || 0) >= cutoff) active++;
+        });
+        onlineCount = active;
+        renderTrafficPill();
+      } catch (e) {}
+    }
+
+    await pingPresence();
+    setInterval(pingPresence, 30000);
+    window.addEventListener("beforeunload", () => {
+      deleteDoc(doc(activeVisitorsCol, sessionId)).catch(() => {});
+    });
   }
 
   let topicsListData = [];
@@ -311,6 +362,20 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
     } catch (err) {
       document.getElementById('topicsList').innerHTML = `<p style="color:var(--red); font-size:13px;">Database load error: ${err.message}</p>`;
     }
+  }
+
+  async function refreshAll() {
+    await loadTopicsIndex();
+    try {
+      const statSnap = await getDoc(statsDocRef);
+      if (statSnap.exists()) totalVisitsCount = statSnap.data().totalVisits || 0;
+      const snap = await getDocs(activeVisitorsCol);
+      const cutoff = Date.now() - 90 * 1000;
+      let active = 0;
+      snap.forEach(d => { if ((d.data().lastSeen || 0) >= cutoff) active++; });
+      onlineCount = active;
+      renderTrafficPill();
+    } catch (e) {}
   }
 
   function renderTopics() {
@@ -607,13 +672,14 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
   }
 
   window.app = {
-    showScreen, loadTopicsIndex, renderTopics, openTopic, syncCurrentTopic,
+    showScreen, loadTopicsIndex, refreshAll, renderTopics, openTopic, syncCurrentTopic,
     prefillAddTopic, savePastedQuestions, startMock, togglePause, selectOption,
     clearResponse, toggleMark, prevQuestion, nextQuestion, openPalette,
     closePalette, jumpTo, submitTest, saveExplanation
   };
 
   loadTopicsIndex();
+  initVisitsAndPresence();
 </script>
 </body>
 </html>
