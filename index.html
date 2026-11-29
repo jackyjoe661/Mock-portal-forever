@@ -730,7 +730,15 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
     document.getElementById('qCounter').innerText = `QUESTION ${currentIdx + 1} OF ${testQueue.length}`;
     document.getElementById('qWrongCount').innerText = `(Wrong in previous mocks: ${wCount})`;
     document.getElementById('progressFill').style.width = `${((currentIdx + 1) / testQueue.length) * 100}%`;
-    document.getElementById('qText').innerText = q.question;
+      const rawQ = q.question || "";
+  const qMatch = rawQ.match(/Question\s*:\s*([\s\S]*?)(?=\n\s*Options\s*:|$)/i);
+  let cleanQ = qMatch ? qMatch[1] : rawQ;
+  cleanQ = cleanQ
+    .replace(/Explanation\s*:\s*[\s\S]*?(?=\n\s*(?:Question\s*:|Q(?:uestion)?\s*\d+|(?:\d{1,3}[\)\.\:]))|$)/gi, "")
+    .replace(/^\s*Options\s*:\s*$/gim, "")
+    .trim();
+  document.getElementById('qText').innerText = cleanQ;
+
 
     const letters = ['A', 'B', 'C', 'D'];
     document.getElementById('optionsContainer').innerHTML = q.options.map((opt, idx) => `
