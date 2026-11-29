@@ -791,31 +791,57 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
     document.getElementById('resWrong').innerText = `Wrong: ${wrong}`;
     document.getElementById('resSkipped').innerText = `Skipped: ${skipped}`;
 
-    document.getElementById('reviewList').innerHTML = testQueue.map((q, i) => {
-      const ans = userAnswers[i];
-      const isCorrect = ans === q.answer;
-      const isSkipped = ans === undefined;
-      const statusClass = isSkipped ? '' : (isCorrect ? 'correct' : 'wrong');
-      const userText = isSkipped ? 'Not Attempted' : `${letters[ans]}) ${q.options[ans]}`;
-      const rightText = `${letters[q.answer]}) ${q.options[q.answer]}`;
+            document.getElementById('reviewList').innerHTML = testQueue.map((q, i) => {
+          const ans = userAnswers[i];
+          const isCorrect = ans === q.answer;
+          const isSkipped = ans === undefined;
+          const statusClass = isSkipped ? '' : (isCorrect ? 'correct' : 'wrong');
+          const userText = isSkipped ? 'Not Attempted' : `${letters[ans]}) ${q.options[ans]}`;
+          const rightText = `${letters[q.answer]}) ${q.options[q.answer]}`;
 
-      return `
-        <div class="card review-card ${statusClass}">
-          <div class="q-meta">
-            <span>Q${i + 1}.</span>
-            <span class="wrong-tag">(Wrong in previous mocks: ${personalWrongMap[q.id] || 0})</span>
-          </div>
-          <div style="font-weight:600; margin-bottom:10px; white-space:pre-wrap;">${q.question}</div>
-          <div style="font-size:13px; margin-bottom:4px;">Your Answer: <b>${userText}</b></div>
-          <div style="font-size:13px; color:var(--green);">Correct Answer: <b>${rightText}</b></div>
-          <div class="exp-box">
-            <label>Explanation / Extra Info (Saved for Everyone)</label>
-            <textarea id="exp_${q.id}" placeholder="Yahan explanation ya extra notes likhein...">${q.explanation || ''}</textarea>
-            <button class="btn btn-dark btn-sm" onclick="window.app.saveExplanation('${q.id}')">Save Info</button>
-          </div>
-        </div>
-      `;
-    }).join('');
+          const rawQ = q.question || "";
+          const qMatch = rawQ.match(/Question\s*:\s*([\s\S]*?)(?=\n\s*Options\s*:|$)/i);
+          const expInQMatch = rawQ.match(/Explanation\s*:\s*([\s\S]*?)(?=\n\s*(?:Question\s*:|Options\s*:)|$)/i);
+
+          const cleanQuestion = (qMatch ? qMatch[1] : rawQ)
+            .replace(/Explanation\s*:\s*[\s\S]*?(?=\n\s*(?:Question\s*:|Options\s*:|Q(?:uestion)?\s*\d+|(?:\d{1,3}[\)\.\:]))|$)/gi, "")
+            .replace(/^\s*Options\s*:\s*$/gim, "")
+            .trim();
+
+          const fullExpText = ((q.explanation || "").trim() || (expInQMatch ? expInQMatch[1].trim() : ""));
+          const expLines = fullExpText ? fullExpText.split(/\r?\n/) : [];
+          const mainExplanation = expLines.length > 0 ? expLines[0].trim() : "";
+          const othersSharedInfo = expLines.length > 1 ? expLines.slice(1).join("\n").trim() : "";
+
+          return `
+            <div class="card review-card ${statusClass}">
+              <div class="q-meta">
+                <span>Q${i + 1}.</span>
+                <span class="wrong-tag">(Wrong in previous mocks: ${personalWrongMap[q.id] || 0})</span>
+              </div>
+              <div style="font-weight:600; margin-bottom:10px; white-space:pre-wrap;">${cleanQuestion}</div>
+              <div style="font-size:13px; margin-bottom:4px;">Your Answer: <b>${userText}</b></div>
+              <div style="font-size:13px; color:var(--green);">Correct Answer: <b>${rightText}</b></div>
+              ${mainExplanation ? `
+                <div style="margin-top:10px; padding:8px; background:#f9fafb; border-left:3px solid #16a34a; border-radius:4px; font-size:13px; white-space:pre-wrap;">
+                  <b>Explanation:</b><br>${mainExplanation}
+                </div>
+              ` : ""}
+              ${othersSharedInfo ? `
+                <div style="margin-top:10px; padding:8px; background:#f8fafc; border-left:3px solid #2563eb; border-radius:4px; font-size:13px; white-space:pre-wrap;">
+                  <div style="font-weight:700; margin-bottom:4px;">Others Shared Info</div>
+                  <div>${othersSharedInfo}</div>
+                </div>
+              ` : ""}
+              <div class="exp-box">
+                <label>Explanation / Extra Info (Saved for Everyone)</label>
+                <textarea id="exp_${q.id}" placeholder="Yahan explanation ya extra notes likhein...">${q.explanation || ''}</textarea>
+                <button class="btn btn-dark btn-sm" onclick="window.app.saveExplanation('${q.id}')">Save Info</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
 
     showScreen('reviewScreen');
   }
