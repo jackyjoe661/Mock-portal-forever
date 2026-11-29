@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic-Wise Mock Test</title>
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1e293b; --muted: #64748b;
+    --primary: #ea580c; --primary-light: #fff7ed; --dark: #0f172a;
+    --border: #e2e8f0; --green: #16a34a; --green-bg: #dcfce7;
+    --red: #dc2626; --red-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+  .header {
+    background: var(--card); padding: 14px 18px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10;
+  }
+  .header h1 { margin: 0; font-size: 18px; }
+  .header p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+  .badge { background: var(--primary-light); color: var(--primary); padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; border: 1px solid #fed7aa; }
+  .container { max-width: 680px; margin: 16px auto; padding: 0 14px; }
+  .card { background: var(--card); border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid var(--border); margin-bottom: 14px; }
+  .btn {
+    border: none; border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-dark { background: var(--dark); color: #fff; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-soft { background: var(--primary-light); color: var(--primary); border: 1px solid #fed7aa; }
+  .btn-danger { background: var(--red-bg); color: var(--red); }
+  .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+  .btn-block { width: 100%; }
+  input, select, textarea {
+    width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 10px;
+    font-size: 14px; margin-bottom: 12px; background: #fff;
+  }
+  textarea { min-height: 170px; font-family: monospace; font-size: 13px; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  .hidden { display: none !important; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .topic-item {
+    display: flex; justify-content: space-between; align-items: center; padding: 14px;
+    border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; background: #fff;
+  }
+  .topic-title { font-weight: 700; font-size: 15px; }
+  .topic-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .timer-bar { display: flex; justify-content: space-between; align-items: center; }
+  .timer-box { background: var(--primary-light); padding: 6px 14px; border-radius: 10px; border: 1px solid #fed7aa; text-align: center; }
+  .timer-box small { display: block; font-size: 9px; color: var(--primary); font-weight: 700; }
+  .timer-box span { font-size: 18px; font-weight: 800; color: var(--primary); }
+  .progress-track { height: 5px; background: #e2e8f0; border-radius: 5px; margin: 12px 0; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: 0.2s; }
+  .q-meta { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .wrong-tag { color: var(--red); background: var(--red-bg); padding: 2px 8px; border-radius: 6px; font-size: 11px; }
+  .q-text { font-size: 16px; line-height: 1.5; margin-bottom: 16px; white-space: pre-wrap; font-weight: 500; }
+  .option-btn {
+    width: 100%; text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 14px;
+  }
+  .option-btn.selected { border-color: var(--primary); background: var(--primary-light); font-weight: 600; }
+  .opt-letter {
+    width: 28px; height: 28px; border-radius: 8px; background: #f1f5f9; color: var(--muted);
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;
+  }
+  .option-btn.selected .opt-letter { background: var(--primary); color: #fff; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+  .modal-content { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 440px; max-height: 80vh; overflow-y: auto; }
+  .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+  .pal-btn { padding: 10px; border-radius: 8px; border: 1px solid var(--border); font-weight: 700; cursor: pointer; background: #fff; }
+  .pal-btn.answered { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .pal-btn.marked { background: #fef3c7; border-color: #d97706; color: #b45309; }
+  .pal-btn.current { outline: 2px solid var(--dark); }
+  .review-card { border-left: 4px solid var(--border); }
+  .review-card.correct { border-left-color: var(--green); }
+  .review-card.wrong { border-left-color: var(--red); }
+  .exp-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 12px; }
+  .exp-box textarea { min-height: 65px; margin-bottom: 6px; font-family: inherit; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div onclick="window.app.showScreen('homeScreen')" style="cursor:pointer;">
+    <h1>⚡ Topic-Wise Mock Test</h1>
+    <p>Smart Cloud Sync • Zero Quota Waste</p>
+  </div>
+  <span class="badge" id="totalStatsBadge">Loading...</span>
+</div>
+
+<div class="container">
+
+  <div id="homeScreen">
+    <div class="grid-2" style="margin-bottom: 14px;">
+      <button class="btn btn-primary" onclick="window.app.showScreen('addScreen')">+ Upload MCQs</button>
+      <button class="btn btn-outline" onclick="window.app.loadTopicsIndex(true)">🔄 Refresh List</button>
+    </div>
+
+    <div class="card">
+      <label>Filter by Subject</label>
+      <select id="subjectFilter" onchange="window.app.renderTopics()">
+        <option value="ALL">All Subjects</option>
+      </select>
+      <div id="topicsList"><p style="text-align:center; color:var(--muted);">Loading topics...</p></div>
+    </div>
+  </div>
+
+  <div id="addScreen" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0;">Upload Questions to Topic</h3>
+        <button class="btn btn-outline btn-sm" onclick="window.app.showScreen('homeScreen')">← Back</button>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Subject Name</label>
+          <input type="text" id="inpSubject" placeholder="e.g., English, Polity" list="subjectSuggestions">
+          <datalist id="subjectSuggestions"></datalist>
+        </div>
+        <div>
+          <label>Topic Name</label>
+          <input type="text" id="inpTopic" placeholder="e.g., Narration, Articles" list="topicSuggestions">
+          <datalist id="topicSuggestions"></datalist>
+        </div>
+      </div>
+
+      <label>Paste Questions (Follow Format)</label>
+      <textarea id="inpRawText" placeholder="Q1. He said, &quot;May I come in?&quot;
+A) He asked if he may come in.
+B) He asked whether he can come in.
+C) He asked if he might come in.
+D) He told if he could come in.
+Answer: C
+Explanation: 'May' changes to 'might' in indirect speech."></textarea>
+
+      <button class="btn btn-primary btn-block" id="saveBtn" onclick="window.app.savePastedQuestions()">Save & Publish Forever</button>
+    </div>
+  </div>
+
+  <div id="topicDetailScreen" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <button class="btn btn-outline btn-sm" onclick="window.app.showScreen('homeScreen')">← All Topics</button>
+        <button class="btn btn-soft btn-sm" onclick="window.app.syncCurrentTopic(true)">🔄 Sync Latest Qs</button>
+      </div>
+      
+      <div style="font-size:12px; color:var(--primary); font-weight:700;" id="tdSubject">SUBJECT</div>
+      <h2 style="margin:4px 0 8px;" id="tdTopic">Topic Name</h2>
+      <p style="color:var(--muted); font-size:13px; margin-bottom:16px;" id="tdStats">Loading topic questions...</p>
+
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div>
+          <label>Time Limit (Minutes)</label>
+          <input type="number" id="mockMinutes" value="25" min="1">
+        </div>
+        <div>
+          <label>Question Order</label>
+          <select id="mockOrder">
+            <option value="random">Shuffle Questions</option>
+            <option value="serial">Serial Order</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="btnFullMock" style="margin-bottom:10px;" onclick="window.app.startMock(false)">▶ Start Full Topic Mock</button>
+      <button class="btn btn-danger btn-block" id="btnWrongMock" style="margin-bottom:10px;" onclick="window.app.startMock(true)">🎯 Start Wrong Questions Mock (0)</button>
+      <button class="btn btn-outline btn-block" onclick="window.app.prefillAddTopic()">+ Add More Questions to This Topic</button>
+    </div>
+  </div>
+
+  <div id="testScreen" class="hidden">
+    <div class="card">
+      <div class="timer-bar">
+        <div class="timer-box">
+          <small>TIME LEFT</small>
+          <span id="timerDisplay">25:00</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-soft btn-sm" id="pauseBtn" onclick="window.app.togglePause()">❚❚ Pause</button>
+          <button class="btn btn-dark btn-sm" onclick="window.app.openPalette()">☷ Questions</button>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="q-meta">
+        <span id="qCounter">QUESTION 1 OF 10</span>
+        <span class="wrong-tag" id="qWrongCount">(Wrong in previous mocks: 0)</span>
+      </div>
+
+      <div id="pausedOverlay" class="hidden" style="text-align:center; padding:40px 10px;">
+        <h3>Test Paused</h3>
+        <button class="btn btn-primary" onclick="window.app.togglePause()">Resume Test</button>
+      </div>
+
+      <div id="questionArea">
+        <div class="q-text" id="qText">Question text</div>
+        <div id="optionsContainer"></div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:10px;">
+      <button class="btn btn-outline" onclick="window.app.prevQuestion()">← Previous</button>
+      <button class="btn btn-primary" onclick="window.app.nextQuestion()">Save & Next →</button>
+    </div>
+    <div class="grid-3">
+      <button class="btn btn-outline btn-sm" onclick="window.app.clearResponse()">✕ Clear</button>
+      <button class="btn btn-soft btn-sm" onclick="window.app.toggleMark()">⚑ Mark</button>
+      <button class="btn btn-dark btn-sm" onclick="window.app.submitTest(false)">Submit Test ✓</button>
+    </div>
+  </div>
+
+  <div id="reviewScreen" class="hidden">
+    <div class="card" style="text-align:center;">
+      <h2 style="margin:0 0 6px;">Mock Test Completed</h2>
+      <p style="color:var(--muted); margin:0 0 14px;" id="scoreSummary"></p>
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div style="background:var(--green-bg); color:var(--green); padding:10px; border-radius:10px; font-weight:700;" id="resCorrect">Correct: 0</div>
+        <div style="background:var(--red-bg); color:var(--red); padding:10px; border-radius:10px; font-weight:700;" id="resWrong">Wrong: 0</div>
+        <div style="background:#f1f5f9; color:var(--muted); padding:10px; border-radius:10px; font-weight:700;" id="resSkipped">Skipped: 0</div>
+      </div>
+      <button class="btn btn-dark btn-block" onclick="window.app.showScreen('homeScreen')">Back to Topics</button>
+    </div>
+    <div id="reviewList"></div>
+  </div>
+
+</div>
+
+<div id="paletteModal" class="modal hidden" onclick="if(event.target===this) window.app.closePalette()">
+  <div class="modal-content">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0;">Question Palette</h3>
+      <button class="btn btn-outline btn-sm" onclick="window.app.closePalette()">✕</button>
+    </div>
+    <div class="palette-grid" id="paletteGrid"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore, collection, doc, getDocs, setDoc, updateDoc,
+    query, where, writeBatch, increment
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCk3JMP-Qefjq9n0zUbmbD3EUBuV9vIBLE",
+    authDomain: "chatting-63dc5.firebaseapp.com",
+    projectId: "chatting-63dc5",
+    storageBucket: "chatting-63dc5.firebasestorage.app",
+    messagingSenderId: "617324902409",
+    appId: "1:617324902409:web:f37c4c5381e560cd3e0d8",
+    measurementId: "G-28929YMHLN"
+  };
+
+  const fbApp = initializeApp(firebaseConfig);
+  const db = getFirestore(fbApp);
+  const topicsCol = collection(db, "topics_index");
+  const mcqsCol = collection(db, "mcqs");
+
+  let personalWrongMap = JSON.parse(localStorage.getItem("myWrongCounts") || "{}");
+  let topicCache = JSON.parse(localStorage.getItem("topicQuestionsCache") || "{}");
+
+  function saveWrongMap() {
+    localStorage.setItem("myWrongCounts", JSON.stringify(personalWrongMap));
+  }
+  function saveTopicCache() {
+    try { localStorage.setItem("topicQuestionsCache", JSON.stringify(topicCache)); } catch (e) {}
+  }
+
+  let topicsListData = [];
+  let selectedTopicKey = "";
+  let selectedSubject = "";
+  let selectedTopic = "";
+  let currentTopicQuestions = [];
+  let testQueue = [];
+  let currentIdx = 0;
+  let userAnswers = {};
+  let markedQuestions = {};
+  let timerInterval = null;
+  let secondsLeft = 0;
+  let isPaused = false;
+
+  function makeTopicKey(subject, topic) {
+    return `${subject.trim().toLowerCase()}___${topic.trim().toLowerCase()}`;
+  }
+
+  async function loadTopicsIndex() {
+    try {
+      const snap = await getDocs(topicsCol);
+      topicsListData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      const totalMCQs = topicsListData.reduce((sum, t) => sum + (t.count || 0), 0);
+      document.getElementById('totalStatsBadge').innerText = `${totalMCQs} Total MCQs`;
+
+      const subjects = [...new Set(topicsListData.map(t => t.subject))].sort();
+      const filterSel = document.getElementById('subjectFilter');
+      const prev = filterSel.value;
+      filterSel.innerHTML = `<option value="ALL">All Subjects (${subjects.length})</option>` +
+        subjects.map(s => `<option value="${s}">${s}</option>`).join('');
+      if (subjects.includes(prev)) filterSel.value = prev;
+
+      document.getElementById('subjectSuggestions').innerHTML = subjects.map(s => `<option value="${s}">`).join('');
+      const topics = [...new Set(topicsListData.map(t => t.topic))].sort();
+      document.getElementById('topicSuggestions').innerHTML = topics.map(t => `<option value="${t}">`).join('');
+
+      renderTopics();
+    } catch (err) {
+      document.getElementById('topicsList').innerHTML = `<p style="color:var(--red); font-size:13px;">Database load error: ${err.message}</p>`;
+    }
+  }
+
+  function renderTopics() {
+    const filter = document.getElementById('subjectFilter').value;
+    const filtered = filter === 'ALL' ? topicsListData : topicsListData.filter(t => t.subject === filter);
+    const list = document.getElementById('topicsList');
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px 0;">Abhi koi topic nahi hai. <b>+ Upload MCQs</b> dabakar shuru karein!</p>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(item => `
+      <div class="topic-item">
+        <div>
+          <div style="font-size:11px; color:var(--primary); font-weight:700;">${item.subject}</div>
+          <div class="topic-title">${item.topic}</div>
+          <div class="topic-meta">${item.count || 0} Questions</div>
+        </div>
+        <button class="btn btn-dark btn-sm" onclick="window.app.openTopic('${item.id}', '${item.subject.replace(/'/g, "\\'")}', '${item.topic.replace(/'/g, "\\'")}')">Open →</button>
+      </div>
+    `).join('');
+  }
+
+  function showScreen(id) {
+    ['homeScreen', 'addScreen', 'topicDetailScreen', 'testScreen', 'reviewScreen'].forEach(s => {
+      document.getElementById(s).classList.add('hidden');
+    });
+    document.getElementById(id).classList.remove('hidden');
+    if (id === 'homeScreen') loadTopicsIndex();
+  }
+
+  async function openTopic(topicKey, subject, topic) {
+    selectedTopicKey = topicKey;
+    selectedSubject = subject;
+    selectedTopic = topic;
+
+    document.getElementById('tdSubject').innerText = subject.toUpperCase();
+    document.getElementById('tdTopic').innerText = topic;
+    document.getElementById('tdStats').innerText = "Loading questions...";
+    document.getElementById('btnFullMock').disabled = true;
+    document.getElementById('btnWrongMock').disabled = true;
+
+    showScreen('topicDetailScreen');
+    await syncCurrentTopic(false);
+  }
+
+  async function syncCurrentTopic(forceCloud) {
+    const meta = topicsListData.find(t => t.id === selectedTopicKey);
+    const expectedCount = meta ? (meta.count || 0) : 0;
+    const cached = topicCache[selectedTopicKey];
+
+    if (!forceCloud && cached && cached.length === expectedCount && cached.length > 0) {
+      currentTopicQuestions = cached;
+    } else {
+      document.getElementById('tdStats').innerText = "Downloading questions from cloud...";
+      const q = query(mcqsCol, where("topicKey", "==", selectedTopicKey));
+      const snap = await getDocs(q);
+      currentTopicQuestions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      topicCache[selectedTopicKey] = currentTopicQuestions;
+      saveTopicCache();
+    }
+
+    const wrongQs = currentTopicQuestions.filter(q => (personalWrongMap[q.id] || 0) > 0);
+    document.getElementById('tdStats').innerText = `Total Questions: ${currentTopicQuestions.length} | Marked Wrong by You: ${wrongQs.length}`;
+    document.getElementById('mockMinutes').value = Math.max(1, Math.ceil(currentTopicQuestions.length * 0.8));
+
+    document.getElementById('btnFullMock').disabled = currentTopicQuestions.length === 0;
+    const btnWrong = document.getElementById('btnWrongMock');
+    btnWrong.innerText = `🎯 Start Wrong Questions Mock (${wrongQs.length})`;
+    btnWrong.disabled = wrongQs.length === 0;
+  }
+
+  function prefillAddTopic() {
+    document.getElementById('inpSubject').value = selectedSubject;
+    document.getElementById('inpTopic').value = selectedTopic;
+    showScreen('addScreen');
+  }
+
+  async function savePastedQuestions() {
+    const subject = document.getElementById('inpSubject').value.trim();
+    const topic = document.getElementById('inpTopic').value.trim();
+    const raw = document.getElementById('inpRawText').value.trim();
+    if (!subject || !topic || !raw) return alert("Subject, Topic aur Questions teeno bharein.");
+
+    const topicKey = makeTopicKey(subject, topic);
+    const lines = raw.split(/\r?\n/);
+    const parsed = [];
+    let currentQ = null;
+
+    for (let line of lines) {
+      line = line.trim();
+      if (!line) continue;
+      const optMatch = line.match(/^([A-Da-d])[\)\.\:]\s*(.+)/);
+      const ansMatch = line.match(/^(?:Answer|Ans)[\:\-\s]+([A-Da-d])/i);
+      const expMatch = line.match(/^(?:Explanation|Exp|Note|Info)[\:\-\s]+(.+)/i);
+
+      if (ansMatch && currentQ) {
+        currentQ.answer = ansMatch[1].toUpperCase().charCodeAt(0) - 65;
+      } else if (expMatch && currentQ) {
+        currentQ.explanation = expMatch[1].trim();
+      } else if (optMatch && currentQ) {
+        currentQ.options[optMatch[1].toUpperCase().charCodeAt(0) - 65] = optMatch[2].trim();
+      } else {
+        if (currentQ && currentQ.options.length >= 2 && currentQ.answer !== null) {
+          parsed.push(currentQ);
+          currentQ = null;
+        }
+        if (!currentQ) {
+          currentQ = {
+            topicKey, subject, topic,
+            question: line.replace(/^(?:Q?\d+[\)\.\:]\s*)/i, ''),
+            options: [], answer: null, explanation: "", createdAt: Date.now()
+          };
+        } else if (currentQ.options.length === 0) {
+          currentQ.question += "\n" + line;
+        } else if (currentQ.answer !== null) {
+          currentQ.explanation += (currentQ.explanation ? "\n" : "") + line;
+        }
+      }
+    }
+    if (currentQ && currentQ.options.length >= 2 && currentQ.answer !== null) parsed.push(currentQ);
+    if (parsed.length === 0) return alert("Format samajh nahi aaya. Har question mein A) B) C) D) aur Answer: X likhein.");
+
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+    btn.innerText = "Uploading...";
+
+    for (let i = 0; i < parsed.length; i += 450) {
+      const batch = writeBatch(db);
+      parsed.slice(i, i + 450).forEach(item => {
+        batch.set(doc(mcqsCol), item);
+      });
+      await batch.commit();
+    }
+
+    await setDoc(doc(topicsCol, topicKey), {
+      subject,
+      topic,
+      count: increment(parsed.length),
+      updatedAt: Date.now()
+    }, { merge: true });
+
+    btn.disabled = false;
+    btn.innerText = "Save & Publish Forever";
+    document.getElementById('inpRawText').value = "";
+    alert(`${parsed.length} questions "${topic}" mein hamesha ke liye save ho gaye!`);
+    await loadTopicsIndex();
+    openTopic(topicKey, subject, topic);
+  }
+
+  function startMock(onlyWrong) {
+    let pool = [...currentTopicQuestions];
+    if (onlyWrong) pool = pool.filter(q => (personalWrongMap[q.id] || 0) > 0);
+    if (pool.length === 0) return;
+
+    if (document.getElementById('mockOrder').value === 'random') {
+      pool.sort(() => Math.random() - 0.5);
+    }
+
+    testQueue = pool;
+    currentIdx = 0;
+    userAnswers = {};
+    markedQuestions = {};
+    isPaused = false;
+
+    const mins = parseInt(document.getElementById('mockMinutes').value) || 15;
+    secondsLeft = mins * 60;
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      if (!isPaused) {
+        secondsLeft--;
+        updateTimerUI();
+        if (secondsLeft <= 0) submitTest(true);
+      }
+    }, 1000);
+
+    updateTimerUI();
+    renderQuestion();
+    showScreen('testScreen');
+  }
+
+  function updateTimerUI() {
+    const m = Math.floor(secondsLeft / 60).toString().padStart(2, '0');
+    const s = (secondsLeft % 60).toString().padStart(2, '0');
+    document.getElementById('timerDisplay').innerText = `${m}:${s}`;
+  }
+
+  function togglePause() {
+    isPaused = !isPaused;
+    document.getElementById('pauseBtn').innerText = isPaused ? "▶ Resume" : "❚❚ Pause";
+    document.getElementById('pausedOverlay').classList.toggle('hidden', !isPaused);
+    document.getElementById('questionArea').classList.toggle('hidden', isPaused);
+  }
+
+  function renderQuestion() {
+    const q = testQueue[currentIdx];
+    const wCount = personalWrongMap[q.id] || 0;
+    document.getElementById('qCounter').innerText = `QUESTION ${currentIdx + 1} OF ${testQueue.length}`;
+    document.getElementById('qWrongCount').innerText = `(Wrong in previous mocks: ${wCount})`;
+    document.getElementById('progressFill').style.width = `${((currentIdx + 1) / testQueue.length) * 100}%`;
+    document.getElementById('qText').innerText = q.question;
+
+    const letters = ['A', 'B', 'C', 'D'];
+    document.getElementById('optionsContainer').innerHTML = q.options.map((opt, idx) => `
+      <div class="option-btn ${userAnswers[currentIdx] === idx ? 'selected' : ''}" onclick="window.app.selectOption(${idx})">
+        <div class="opt-letter">${letters[idx]}</div>
+        <div>${opt}</div>
+      </div>
+    `).join('');
+  }
+
+  function selectOption(idx) { userAnswers[currentIdx] = idx; renderQuestion(); }
+  function clearResponse() { delete userAnswers[currentIdx]; renderQuestion(); }
+  function toggleMark() { markedQuestions[currentIdx] = !markedQuestions[currentIdx]; alert(markedQuestions[currentIdx] ? "Marked." : "Unmarked."); }
+  function prevQuestion() { if (currentIdx > 0) { currentIdx--; renderQuestion(); } }
+  function nextQuestion() { if (currentIdx < testQueue.length - 1) { currentIdx++; renderQuestion(); } else openPalette(); }
+
+  function openPalette() {
+    document.getElementById('paletteGrid').innerHTML = testQueue.map((_, i) => {
+      let cls = 'pal-btn';
+      if (userAnswers[i] !== undefined) cls += ' answered';
+      if (markedQuestions[i]) cls += ' marked';
+      if (i === currentIdx) cls += ' current';
+      return `<button class="${cls}" onclick="window.app.jumpTo(${i})">${i + 1}</button>`;
+    }).join('');
+    document.getElementById('paletteModal').classList.remove('hidden');
+  }
+  function closePalette() { document.getElementById('paletteModal').classList.add('hidden'); }
+  function jumpTo(i) { currentIdx = i; renderQuestion(); closePalette(); }
+
+  function submitTest(auto) {
+    if (!auto && !confirm("Test submit karein?")) return;
+    clearInterval(timerInterval);
+
+    let correct = 0, wrong = 0, skipped = 0;
+    const letters = ['A', 'B', 'C', 'D'];
+
+    testQueue.forEach((q, i) => {
+      const ans = userAnswers[i];
+      if (ans === undefined) skipped++;
+      else if (ans === q.answer) correct++;
+      else {
+        wrong++;
+        personalWrongMap[q.id] = (personalWrongMap[q.id] || 0) + 1;
+      }
+    });
+    saveWrongMap();
+
+    document.getElementById('scoreSummary').innerText = `${selectedSubject} • ${selectedTopic}`;
+    document.getElementById('resCorrect').innerText = `Correct: ${correct}`;
+    document.getElementById('resWrong').innerText = `Wrong: ${wrong}`;
+    document.getElementById('resSkipped').innerText = `Skipped: ${skipped}`;
+
+    document.getElementById('reviewList').innerHTML = testQueue.map((q, i) => {
+      const ans = userAnswers[i];
+      const isCorrect = ans === q.answer;
+      const isSkipped = ans === undefined;
+      const statusClass = isSkipped ? '' : (isCorrect ? 'correct' : 'wrong');
+      const userText = isSkipped ? 'Not Attempted' : `${letters[ans]}) ${q.options[ans]}`;
+      const rightText = `${letters[q.answer]}) ${q.options[q.answer]}`;
+
+      return `
+        <div class="card review-card ${statusClass}">
+          <div class="q-meta">
+            <span>Q${i + 1}.</span>
+            <span class="wrong-tag">(Wrong in previous mocks: ${personalWrongMap[q.id] || 0})</span>
+          </div>
+          <div style="font-weight:600; margin-bottom:10px; white-space:pre-wrap;">${q.question}</div>
+          <div style="font-size:13px; margin-bottom:4px;">Your Answer: <b>${userText}</b></div>
+          <div style="font-size:13px; color:var(--green);">Correct Answer: <b>${rightText}</b></div>
+          <div class="exp-box">
+            <label>Explanation / Extra Info (Saved for Everyone)</label>
+            <textarea id="exp_${q.id}" placeholder="Yahan explanation ya extra notes likhein...">${q.explanation || ''}</textarea>
+            <button class="btn btn-dark btn-sm" onclick="window.app.saveExplanation('${q.id}')">Save Info</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    showScreen('reviewScreen');
+  }
+
+  async function saveExplanation(id) {
+    const text = document.getElementById(`exp_${id}`).value;
+    await updateDoc(doc(db, "mcqs", id), { explanation: text });
+    const q = currentTopicQuestions.find(item => item.id === id);
+    if (q) {
+      q.explanation = text;
+      topicCache[selectedTopicKey] = currentTopicQuestions;
+      saveTopicCache();
+    }
+    alert("Explanation sabke liye save ho gaya!");
+  }
+
+  window.app = {
+    showScreen, loadTopicsIndex, renderTopics, openTopic, syncCurrentTopic,
+    prefillAddTopic, savePastedQuestions, startMock, togglePause, selectOption,
+    clearResponse, toggleMark, prevQuestion, nextQuestion, openPalette,
+    closePalette, jumpTo, submitTest, saveExplanation
+  };
+
+  loadTopicsIndex();
+</script>
+</body>
+</html>
