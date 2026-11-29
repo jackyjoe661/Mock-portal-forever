@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Topic-Wise Mock Test + Chat</title>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
   :root {
     --bg: #f8f9fa; --card: #ffffff; --text: #1e293b; --muted: #64748b;
@@ -47,7 +46,7 @@
     width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 10px;
     font-size: 14px; margin-bottom: 12px; background: #fff;
   }
-  textarea { min-height: 170px; font-family: monospace; font-size: 13px; }
+  textarea { min-height: 180px; font-family: monospace; font-size: 13px; }
   label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
   .hidden { display: none !important; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -89,26 +88,6 @@
   .review-card.wrong { border-left-color: var(--red); }
   .exp-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 12px; }
   .exp-box textarea { min-height: 65px; margin-bottom: 6px; font-family: inherit; }
-
-  /* AI PROGRESS BAR & OCR BOX */
-  .ai-progress-wrap {
-    margin-top: 10px; padding: 10px; background: #f8fafc;
-    border: 1px solid var(--border); border-radius: 10px;
-  }
-  .ai-progress-top {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 6px; gap: 8px;
-  }
-  .ai-bar-track {
-    height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden;
-  }
-  .ai-bar-fill {
-    height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--primary));
-    transition: width 0.25s ease;
-  }
-  .ocr-text-box {
-    min-height: 95px; font-size: 12px; font-family: monospace; margin-top: 8px; margin-bottom: 8px;
-  }
 
   /* CHAT SECTION STYLES */
   .chat-auth-box { max-width: 420px; margin: 10px auto; }
@@ -215,9 +194,7 @@ B) He asked whether he can come in.
 C) He asked if he might come in.
 D) He told if he could come in.
 Answer: C
-Explanation: 'May' changes to 'might' in indirect speech.
-* Reporting verb past tense mein ho to modal 'may' aksar 'might' mein badalta hai.
-* Direct se indirect narration banate waqt pronoun aur tense rules check karein."></textarea>
+Explanation: 'May' changes to 'might' in indirect speech."></textarea>
 
       <button class="btn btn-primary btn-block" id="saveBtn" onclick="window.app.savePastedQuestions()">Save & Publish Forever</button>
     </div>
@@ -362,6 +339,18 @@ Explanation: 'May' changes to 'might' in indirect speech.
       <button class="btn btn-outline btn-sm" onclick="window.app.closePalette()">✕</button>
     </div>
     <div class="palette-grid" id="paletteGrid"></div>
+  </div>
+</div>
+
+<div id="onlineUsersModal" class="modal hidden" onclick="if(event.target === this) window.app.closeOnlineModal()">
+  <div class="modal-content" style="max-width: 380px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:16px;">🟢 Online Users</h3>
+      <button class="btn btn-outline btn-sm" onclick="window.app.closeOnlineModal()">✕</button>
+    </div>
+    <div id="onlineUsersList" style="display:flex; flex-direction:column; gap:8px;">
+      <p style="color:var(--muted); font-size:13px; margin:0;">Loading online users...</p>
+    </div>
   </div>
 </div>
 
@@ -648,7 +637,6 @@ Explanation: 'May' changes to 'might' in indirect speech.
       const optMatch = line.match(/^([A-Da-d])[\)\.\:]\s*(.+)/);
       const ansMatch = line.match(/^(?:Answer|Ans)[\:\-\s]+([A-Da-d])/i);
       const expMatch = line.match(/^(?:Explanation|Exp|Note|Info)[\:\-\s]*(.*)/i);
-      const bulletMatch = line.match(/^(?:•|\*|\-|\–)\s+(.+)/);
 
       if (ansMatch && currentQ) {
         currentQ.answer = ansMatch[1].toUpperCase().charCodeAt(0) - 65;
@@ -656,9 +644,6 @@ Explanation: 'May' changes to 'might' in indirect speech.
         if (expMatch[1].trim()) {
           currentQ.explanation = expMatch[1].trim();
         }
-      } else if (bulletMatch && currentQ && currentQ.answer !== null) {
-        const bText = "• " + bulletMatch[1].trim();
-        currentQ.explanation = currentQ.explanation ? (currentQ.explanation + "\n" + bText) : bText;
       } else if (optMatch && currentQ) {
         currentQ.options[optMatch[1].toUpperCase().charCodeAt(0) - 65] = optMatch[2].trim();
       } else {
@@ -838,14 +823,9 @@ Explanation: 'May' changes to 'might' in indirect speech.
         .trim();
 
       const fullExpText = ((q.explanation || "").trim() || (expInQMatch ? expInQMatch[1].trim() : ""));
-      const expLines = fullExpText
-        ? fullExpText.split(/\r?\n/).map(l => l.trim()).filter(Boolean)
-        : [];
-
-      const mainExplanation = expLines.length > 0 ? expLines[0].replace(/^(?:•|\*|\-)\s*/, "").trim() : "";
-      const bulletLines = expLines.length > 1
-        ? expLines.slice(1).map(l => l.replace(/^(?:•|\*|\-)\s*/, "").trim()).filter(Boolean)
-        : [];
+      const expLines = fullExpText ? fullExpText.split(/\r?\n/) : [];
+      const mainExplanation = expLines.length > 0 ? expLines[0].trim() : "";
+      const othersSharedInfo = expLines.length > 1 ? expLines.slice(1).join("\n").trim() : "";
 
       return `
         <div class="card review-card ${statusClass}">
@@ -861,12 +841,10 @@ Explanation: 'May' changes to 'might' in indirect speech.
               <b>Explanation:</b><br>${mainExplanation}
             </div>
           ` : ""}
-          ${bulletLines.length > 0 ? `
-            <div style="margin-top:10px; padding:8px 10px; background:#f8fafc; border-left:3px solid #2563eb; border-radius:4px; font-size:13px;">
+          ${othersSharedInfo ? `
+            <div style="margin-top:10px; padding:8px; background:#f8fafc; border-left:3px solid #2563eb; border-radius:4px; font-size:13px; white-space:pre-wrap;">
               <div style="font-weight:700; margin-bottom:4px;">Others Shared Info</div>
-              <ul style="margin:4px 0 0; padding-left:18px; display:flex; flex-direction:column; gap:4px;">
-                ${bulletLines.map(b => `<li>${b}</li>`).join("")}
-              </ul>
+              <div>${othersSharedInfo}</div>
             </div>
           ` : ""}
           <div class="exp-box">
@@ -1232,486 +1210,6 @@ Explanation: 'May' changes to 'might' in indirect speech.
 
   loadTopicsIndex();
   initVisitsAndPresence();
-</script>
-
-<div id="onlineUsersModal" class="modal hidden" onclick="if(event.target === this) window.app.closeOnlineModal()">
-  <div class="modal-content" style="max-width: 380px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="margin:0; font-size:16px;">🟢 Online Users</h3>
-      <button class="btn btn-outline btn-sm" onclick="window.app.closeOnlineModal()">✕</button>
-    </div>
-    <div id="onlineUsersList" style="display:flex; flex-direction:column; gap:8px;">
-      <p style="color:var(--muted); font-size:13px; margin:0;">Loading online users...</p>
-    </div>
-  </div>
-</div>
-
-<script>
-(function () {
-  let progressTimer = null;
-  let lastProgressPct = 0;
-
-  function setAiProgress(pct, label, visible = true) {
-    const wrap = document.getElementById("aiProgressWrap");
-    const fill = document.getElementById("aiProgressFill");
-    const text = document.getElementById("aiProgressText");
-    const pctEl = document.getElementById("aiProgressPct");
-    if (!wrap || !fill || !text || !pctEl) return;
-
-    wrap.style.display = visible ? "block" : "none";
-    if (typeof pct === "number") {
-      lastProgressPct = Math.max(0, Math.min(100, pct));
-    }
-    fill.style.width = lastProgressPct + "%";
-    if (label) text.innerText = label;
-    pctEl.innerText = Math.round(lastProgressPct) + "%";
-  }
-
-  function startSmoothProgress(startPct, maxPct, label) {
-    stopSmoothProgress();
-    let current = startPct;
-    setAiProgress(current, label, true);
-    progressTimer = setInterval(() => {
-      if (current < maxPct) {
-        current += (maxPct - current) * 0.14;
-        setAiProgress(current, label, true);
-      }
-    }, 350);
-  }
-
-  function stopSmoothProgress() {
-    if (progressTimer) {
-      clearInterval(progressTimer);
-      progressTimer = null;
-    }
-  }
-
-  function parseApiKeys(rawKeys) {
-    return String(rawKeys || "")
-      .split(/[\s,;\n]+/)
-      .map(k => k.trim())
-      .filter(Boolean);
-  }
-
-  function renumberQuestions(rawText) {
-    let qNum = 0;
-    return String(rawText || "")
-      .split(/\r?\n/)
-      .map(line => {
-        const trimmed = line.trim();
-        if (/^Q\d+[\.\:\)]/i.test(trimmed)) {
-          qNum += 1;
-          return trimmed.replace(/^Q\d+[\.\:\)]/i, `Q${qNum}.`);
-        }
-        return line;
-      })
-      .join("\n");
-  }
-
-  function mountAiMcqBox() {
-    if (document.getElementById("aiMcqBox")) return;
-
-    const publishBtn =
-      document.getElementById("saveBtn") ||
-      Array.from(document.querySelectorAll("button")).find((b) =>
-        (b.textContent || "").toLowerCase().includes("save & publish")
-      );
-
-    const anchor =
-      publishBtn?.closest(".card") ||
-      publishBtn?.parentElement ||
-      document.getElementById("inpRawText")?.closest(".card") ||
-      document.getElementById("inpRawText")?.parentElement;
-
-    if (!anchor) return;
-
-    const box = document.createElement("div");
-    box.id = "aiMcqBox";
-    box.className = "card";
-    box.style.cssText = "margin-top:12px; padding:12px; border:1px dashed #94a3b8; border-radius:8px;";
-    box.innerHTML = `
-      <div style="font-weight:700; margin-bottom:8px;">AI Image se MCQ Banayein (Max 200)</div>
-      <input type="password" id="aiApiKey" placeholder="Gemini API Key(s) — ek ya comma se zyada keys" style="width:100%; margin-bottom:8px;">
-      <div style="display:grid; grid-template-columns:1fr 130px; gap:8px; align-items:end; margin-bottom:8px;">
-        <div>
-          <label style="margin-bottom:4px;">Image Chunein</label>
-          <input type="file" id="aiPicInput" accept="image/*" style="margin-bottom:0; padding:7px;">
-        </div>
-        <div>
-          <label style="margin-bottom:4px;">Kitne MCQs? (1-200)</label>
-          <input type="number" id="aiMcqCount" value="10" min="1" max="200" placeholder="10" style="margin-bottom:0; padding:8px;">
-        </div>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-        <button type="button" class="btn btn-outline btn-sm" id="btnExtractOcr">🔍 Extract Text (OCR)</button>
-        <button type="button" class="btn btn-dark btn-sm" id="btnGenAiMcq">Generate MCQs</button>
-        <button type="button" class="btn btn-primary btn-sm" id="btnAddToSite" style="display:none;">Add to Website?</button>
-      </div>
-      <div id="ocrSection" style="display:none;">
-        <label style="margin-top:6px;">Extracted Image Text (Editable — MCQ generation mein use hoga)</label>
-        <textarea id="aiOcrText" class="ocr-text-box" placeholder="Image se nikla text yahan aayega..."></textarea>
-      </div>
-      <div id="aiProgressWrap" class="ai-progress-wrap" style="display:none;">
-        <div class="ai-progress-top">
-          <span id="aiProgressText">MCQs ban rahe hain...</span>
-          <span id="aiProgressPct">0%</span>
-        </div>
-        <div class="ai-bar-track">
-          <div id="aiProgressFill" class="ai-bar-fill"></div>
-        </div>
-      </div>
-    `;
-
-    anchor.insertAdjacentElement("afterend", box);
-
-    const savedKey = localStorage.getItem("gemini_mcq_key");
-    if (savedKey) {
-      document.getElementById("aiApiKey").value = savedKey;
-    }
-
-    const savedCount = localStorage.getItem("gemini_mcq_count");
-    if (savedCount) {
-      document.getElementById("aiMcqCount").value = savedCount;
-    }
-
-    document.getElementById("aiMcqCount").addEventListener("change", (e) => {
-      const val = Math.max(1, Math.min(200, parseInt(e.target.value, 10) || 10));
-      e.target.value = String(val);
-      localStorage.setItem("gemini_mcq_count", String(val));
-    });
-
-    document.getElementById("btnExtractOcr").addEventListener("click", async () => {
-      if (window.app && typeof window.app.extractTextFromPic === "function") {
-        await window.app.extractTextFromPic();
-      } else {
-        alert("OCR abhi load ho raha hai, ek second baad try karein.");
-      }
-    });
-
-    document.getElementById("btnGenAiMcq").addEventListener("click", async () => {
-      if (window.app && typeof window.app.generateFromPic === "function") {
-        await window.app.generateFromPic();
-      } else {
-        alert("App abhi load ho raha hai, ek second baad try karein.");
-      }
-    });
-
-    document.getElementById("btnAddToSite").addEventListener("click", async () => {
-      if (window.app && typeof window.app.confirmAddGeneratedToSite === "function") {
-        await window.app.confirmAddGeneratedToSite();
-      }
-    });
-  }
-
-  async function requestBatchMcqs(apiKeys, file, base64Data, ocrText, batchSize, startQuestionNumber, avoidSummary, keyIndexRef) {
-    const useOcrOnly = Boolean(ocrText && ocrText.trim().length > 0);
-    const sourceBlock = useOcrOnly
-      ? `Source extracted text from image:\n"""\n${ocrText.trim().slice(0, 6000)}\n"""`
-      : `Read the attached image carefully.`;
-
-    const promptText = `${sourceBlock}
-
-Create exactly ${batchSize} multiple choice questions (numbered starting from Q${startQuestionNumber}) strictly in this format:
-
-Q${startQuestionNumber}. Question text?
-A) Option A
-B) Option B
-C) Option C
-D) Option D
-Answer: A
-Explanation: Short clear explanation.
-* Key exam fact or concept from web/Testbook-style study notes (1 line)
-* Another related concept or exam tip (1 line)
-
-Rules:
-1. Create exactly ${batchSize} questions based on the content and related topic concepts, numbered sequentially from Q${startQuestionNumber} to Q${startQuestionNumber + batchSize - 1}.
-2. Do not repeat earlier questions${avoidSummary ? ": " + avoidSummary : ""}.
-3. In Explanation:, write a clear 1-2 line explanation followed by 2 bullet points starting with "* " containing accurate exam facts/concepts (such as Testbook-style key takeaways or related concepts).
-4. Output ONLY formatted questions with no intro or outro text.`;
-
-    const parts = useOcrOnly
-      ? [{ text: promptText }]
-      : [
-          { text: promptText },
-          { inlineData: { mimeType: file.type || "image/jpeg", data: base64Data } }
-        ];
-
-    const requestBody = {
-      contents: [{ parts }],
-      tools: [{ google_search: {} }]
-    };
-
-    let lastError = "Unknown error";
-
-    for (let kOffset = 0; kOffset < apiKeys.length; kOffset++) {
-      const currentKeyIdx = (keyIndexRef.idx + kOffset) % apiKeys.length;
-      const activeKey = apiKeys[currentKeyIdx];
-
-      for (let attempt = 1; attempt <= 3; attempt++) {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(activeKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(requestBody)
-          }
-        );
-        const data = await res.json();
-
-        if (res.ok) {
-          keyIndexRef.idx = currentKeyIdx;
-          const partsOut = data?.candidates?.[0]?.content?.parts || [];
-          const outText = partsOut.map(p => p?.text || "").join("\n").trim();
-          if (!outText) {
-            lastError = "Empty response from model.";
-            break;
-          }
-          return outText;
-        }
-
-        const errMsg = String(data?.error?.message || ("HTTP " + res.status));
-        const lowerErr = errMsg.toLowerCase();
-        lastError = errMsg;
-
-        if (attempt === 1 && lowerErr.includes("google_search")) {
-          delete requestBody.tools;
-          continue;
-        }
-
-        if (lowerErr.includes("quota") || lowerErr.includes("rate") || lowerErr.includes("resource_exhausted")) {
-          setAiProgress(undefined, `Key #${currentKeyIdx + 1} quota hit, next key/wait...`, true);
-          break;
-        }
-
-        if (lowerErr.includes("high demand") && attempt < 3) {
-          setAiProgress(undefined, `Server busy, retry ${attempt}/3...`, true);
-          await new Promise(r => setTimeout(r, 1500 * attempt));
-          continue;
-        }
-
-        break;
-      }
-    }
-
-    throw new Error(lastError);
-  }
-
-  function attachAiMethods() {
-    if (!window.app) return false;
-
-    if (typeof window.app.extractTextFromPic !== "function") {
-      window.app.extractTextFromPic = async function () {
-        const file = document.getElementById("aiPicInput")?.files?.[0];
-        const ocrBtn = document.getElementById("btnExtractOcr");
-        const ocrSection = document.getElementById("ocrSection");
-        const ocrBox = document.getElementById("aiOcrText");
-
-        if (!file) return alert("Pehle koi pic select karein.");
-        if (typeof Tesseract === "undefined") {
-          return alert("OCR library load nahi ho pai. Page refresh karke try karein.");
-        }
-
-        if (ocrBtn) ocrBtn.disabled = true;
-        if (ocrSection) ocrSection.style.display = "block";
-
-        try {
-          setAiProgress(10, "OCR se image ka text nikala ja raha hai...", true);
-          const result = await Tesseract.recognize(file, "eng", {
-            logger: (m) => {
-              if (m.status === "recognizing text" && typeof m.progress === "number") {
-                setAiProgress(10 + m.progress * 85, `OCR text read ho raha hai (${Math.round(m.progress * 100)}%)...`, true);
-              }
-            }
-          });
-          const extracted = String(result?.data?.text || "").trim();
-          if (ocrBox) ocrBox.value = extracted;
-          setAiProgress(100, extracted ? "Text extract ho gaya!" : "Image mein saaf text nahi mila", true);
-          if (!extracted) {
-            alert("Image mein clear text nahi mil paaya. Aap direct image se bhi Generate MCQs kar sakte hain.");
-          }
-        } catch (err) {
-          stopSmoothProgress();
-          setAiProgress(0, "OCR error", false);
-          alert("OCR Error: " + (err?.message || err));
-        } finally {
-          if (ocrBtn) ocrBtn.disabled = false;
-        }
-      };
-    }
-
-    if (typeof window.app.generateFromPic !== "function") {
-      window.app.generateFromPic = async function () {
-        const keyInput = document.getElementById("aiApiKey");
-        const countInput = document.getElementById("aiMcqCount");
-        const ocrBox = document.getElementById("aiOcrText");
-        const genBtn = document.getElementById("btnGenAiMcq");
-
-        const rawKeyVal = (keyInput?.value || localStorage.getItem("gemini_mcq_key") || "").trim();
-        const apiKeys = parseApiKeys(rawKeyVal);
-        const file = document.getElementById("aiPicInput")?.files?.[0];
-        const existingOcrText = (ocrBox?.value || "").trim();
-
-        if (apiKeys.length === 0) return alert("Pehle Gemini API key daalein.");
-        if (!file && !existingOcrText) return alert("Koi pic select karein ya OCR text daalein.");
-
-        const defaultCount = countInput?.value || localStorage.getItem("gemini_mcq_count") || "10";
-        const askedCountStr = prompt("Kitne MCQs chahiye? (1 se 200 tak)", defaultCount);
-        if (askedCountStr === null) return;
-
-        const totalMcqCount = Math.max(1, Math.min(200, parseInt(askedCountStr, 10) || parseInt(defaultCount, 10) || 10));
-
-        let useExtractedText = false;
-        if (file && existingOcrText) {
-          useExtractedText = confirm("OCR text mila hai: 'OK' dabayein extracted text se MCQs banane ke liye (kam tokens), ya 'Cancel' dabayein image se direct banane ke liye.");
-        } else if (!file && existingOcrText) {
-          useExtractedText = true;
-        }
-
-        if (countInput) countInput.value = String(totalMcqCount);
-        localStorage.setItem("gemini_mcq_key", rawKeyVal);
-        localStorage.setItem("gemini_mcq_count", String(totalMcqCount));
-
-        if (genBtn) genBtn.disabled = true;
-
-        try {
-          let base64Data = "";
-          if (!useExtractedText && file) {
-            setAiProgress(8, "Image padhi ja rahi hai...", true);
-            base64Data = await new Promise((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
-              reader.onerror = reject;
-              reader.readAsDataURL(file);
-            });
-          }
-
-          const rawBox = document.getElementById("inpRawText");
-          const chunkSize = 15;
-          const totalBatches = Math.ceil(totalMcqCount / chunkSize);
-          const keyIndexRef = { idx: 0 };
-          let collectedText = "";
-          let generatedSoFar = 0;
-
-          for (let b = 0; b < totalBatches; b++) {
-            const currentChunkSize = Math.min(chunkSize, totalMcqCount - generatedSoFar);
-            const batchStartPct = 10 + (b / totalBatches) * 82;
-            const batchEndPct = 10 + ((b + 1) / totalBatches) * 84;
-
-            startSmoothProgress(
-              batchStartPct,
-              batchEndPct,
-              `Batch ${b + 1}/${totalBatches}: ${currentChunkSize} MCQs ban rahe hain (${generatedSoFar}/${totalMcqCount} done)...`
-            );
-
-            const batchText = await requestBatchMcqs(
-              apiKeys,
-              file,
-              base64Data,
-              useExtractedText ? existingOcrText : "",
-              currentChunkSize,
-              generatedSoFar + 1,
-              generatedSoFar > 0 ? `already generated ${generatedSoFar} questions` : "",
-              keyIndexRef
-            );
-
-            stopSmoothProgress();
-            collectedText = collectedText ? (collectedText + "\n\n" + batchText) : batchText;
-            const normalized = renumberQuestions(collectedText);
-            if (rawBox) rawBox.value = normalized;
-
-            generatedSoFar += currentChunkSize;
-            const donePct = 10 + (generatedSoFar / totalMcqCount) * 88;
-            setAiProgress(donePct, `${generatedSoFar}/${totalMcqCount} MCQs taiyar...`, true);
-
-            if (b < totalBatches - 1) {
-              await new Promise(r => setTimeout(r, 1500));
-            }
-          }
-
-          const finalText = renumberQuestions(collectedText).trim();
-          if (!finalText) {
-            setAiProgress(0, "MCQs nahi ban paaye", false);
-            return alert("MCQs nahi ban paaye, dobara try karein.");
-          }
-
-          if (rawBox) rawBox.value = finalText;
-          setAiProgress(100, `${totalMcqCount} MCQs taiyar hain!`, true);
-
-          const addBtn = document.getElementById("btnAddToSite");
-          if (addBtn) addBtn.style.display = "inline-block";
-
-          alert(`${totalMcqCount} MCQs taiyar hain! Ab 'Add to Website?' par click karein.`);
-        } catch (err) {
-          stopSmoothProgress();
-          const msg = String(err?.message || err);
-          if (document.getElementById("inpRawText")?.value.trim()) {
-            setAiProgress(100, "Partial MCQs box mein save ho chuke hain", true);
-            const addBtn = document.getElementById("btnAddToSite");
-            if (addBtn) addBtn.style.display = "inline-block";
-          } else {
-            setAiProgress(0, "Error aaya", false);
-          }
-          alert("API Error: " + msg);
-        } finally {
-          if (genBtn) genBtn.disabled = false;
-        }
-      };
-    }
-
-    if (typeof window.app.confirmAddGeneratedToSite !== "function") {
-      window.app.confirmAddGeneratedToSite = async function () {
-        const rawText = document.getElementById("inpRawText")?.value.trim() || "";
-        if (!rawText) return alert("Pehle MCQs generate karein.");
-
-        if (!confirm("Kya aap in questions ko website mein add karna chahte hain?")) return;
-
-        const subEl = document.getElementById("inpSubject");
-        const topEl = document.getElementById("inpTopic");
-
-        const subject = (prompt("Subject ka naam likhein:", subEl?.value.trim() || "") || "").trim();
-        if (!subject) return alert("Subject zaroori hai.");
-
-        const topic = (prompt("Topic ka naam likhein:", topEl?.value.trim() || "") || "").trim();
-        if (!topic) return alert("Topic zaroori hai.");
-
-        if (subEl) subEl.value = subject;
-        if (topEl) topEl.value = topic;
-
-        if (typeof this.savePastedQuestions === "function") {
-          await this.savePastedQuestions();
-        } else if (typeof savePastedQuestions === "function") {
-          await savePastedQuestions();
-        } else {
-          alert("Subject aur Topic set ho gaye hain. Ab Save & Publish dabayein.");
-          return;
-        }
-
-        const addBtn = document.getElementById("btnAddToSite");
-        if (addBtn) addBtn.style.display = "none";
-        setAiProgress(0, "", false);
-      };
-    }
-
-    return true;
-  }
-
-  function init() {
-    mountAiMcqBox();
-    if (!attachAiMethods()) {
-      const timer = setInterval(() => {
-        mountAiMcqBox();
-        if (attachAiMethods()) clearInterval(timer);
-      }, 200);
-      setTimeout(() => clearInterval(timer), 15000);
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
-})();
 </script>
 
 </body>
