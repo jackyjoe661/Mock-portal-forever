@@ -1276,22 +1276,12 @@ Explanation: 'May' changes to 'might' in indirect speech."></textarea>
           reader.readAsDataURL(file);
         });
 
-        const prompt = `Read this image and create multiple choice questions strictly in this format:
+        const prompt = `Read this image and create multiple choice questions strictly in this format:\n\nQ1. Question text?\nA) Option A\nB) Option B\nC) Option C\nD) Option D\nAnswer: A\nExplanation: Short clear explanation.\n\nOutput ONLY formatted questions.`;
 
-Q1. Question text?
-A) Option A
-B) Option B
-C) Option C
-D) Option D
-Answer: A
-Explanation: Short clear explanation.
 
-Output ONLY formatted questions.`;
-
-        try {
+                try {
           const res = await fetch(
-            ``https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`
-}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -1324,9 +1314,7 @@ Output ONLY formatted questions.`;
         } catch (err) {
           alert("Error: " + (err?.message || err));
         }
-      };
-    }
-
+      
     if (typeof window.app.confirmAddGeneratedToSite !== "function") {
       window.app.confirmAddGeneratedToSite = async function () {
         const rawText = document.getElementById("inpRawText")?.value.trim() || "";
