@@ -20,8 +20,12 @@
     --border: #dce4e0;
     --green: #15803d;
     --green-bg: #dcfce7;
+    --green-border: #86efac;
     --red: #b91c1c;
     --red-bg: #fee2e2;
+    --red-border: #fca5a5;
+    --grey-bg: #f1f5f9;
+    --grey-border: #cbd5e1;
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 44px; -webkit-font-smoothing: antialiased; }
@@ -289,10 +293,96 @@
   .pal-btn.marked { background: #fef3c7; border-color: #d97706; color: #b45309; }
   .pal-btn.current { outline: 2px solid var(--primary); }
 
-  /* REVIEW CARDS */
-  .review-card { border-left: 4px solid var(--border); }
-  .review-card.correct { border-left-color: var(--green); }
-  .review-card.wrong { border-left-color: var(--red); }
+  /* COLLAPSIBLE REVIEW BOXES (GREEN / RED / GREY) */
+  .rev-collapse {
+    border-radius: 14px;
+    border: 1.5px solid var(--grey-border);
+    border-left: 5px solid #94a3b8;
+    background: var(--grey-bg);
+    margin-bottom: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .rev-collapse.correct {
+    border-color: var(--green-border);
+    border-left: 5px solid var(--green);
+    background: var(--green-bg);
+  }
+  .rev-collapse.wrong {
+    border-color: var(--red-border);
+    border-left: 5px solid var(--red);
+    background: var(--red-bg);
+  }
+  .rev-collapse.skipped {
+    border-color: var(--grey-border);
+    border-left: 5px solid #64748b;
+    background: var(--grey-bg);
+  }
+  .rev-summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 14px 16px;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rev-summary::-webkit-details-marker { display: none; }
+  .rev-summary-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .rev-q-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--dark);
+    letter-spacing: 0.2px;
+  }
+  .rev-status-chip {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--dark);
+  }
+  .rev-collapse.correct .rev-status-chip { color: var(--green); }
+  .rev-collapse.wrong .rev-status-chip { color: var(--red); }
+  .rev-collapse.skipped .rev-status-chip { color: var(--muted); }
+
+  .rev-q-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .rev-q-text {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--dark);
+    white-space: pre-wrap;
+    flex: 1;
+  }
+  .rev-expand-hint {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--dark);
+    opacity: 0.75;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+  .rev-collapse[open] .rev-expand-hint {
+    transform: rotate(180deg);
+  }
+  .rev-body {
+    background: #ffffff;
+    border-top: 1px solid rgba(15, 23, 42, 0.1);
+    padding: 14px 16px 16px;
+  }
   .exp-box { background: #f8faf9; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 12px; }
   .exp-box textarea { min-height: 65px; margin-bottom: 6px; font-family: inherit; background: #fff; }
 
@@ -1689,7 +1779,8 @@ Answer: [A/B/C/D]
       const ans = userAnswers[i];
       const isCorrect = ans === q.answer;
       const isSkipped = ans === undefined;
-      const statusClass = isSkipped ? '' : (isCorrect ? 'correct' : 'wrong');
+      const statusClass = isSkipped ? 'skipped' : (isCorrect ? 'correct' : 'wrong');
+      const statusLabel = isSkipped ? 'Skipped' : (isCorrect ? '✓ Right' : '✕ Wrong');
       const userText = isSkipped ? 'Not Attempted' : `${letters[ans]}) ${q.options[ans]}`;
       const rightText = `${letters[q.answer]}) ${q.options[q.answer]}`;
 
@@ -1697,31 +1788,42 @@ Answer: [A/B/C/D]
       const savedMnemonic = (q.sharedInfo || "").trim();
 
       return `
-        <div class="card review-card ${statusClass}">
-          <div class="q-meta">
-            <span>Q${i + 1}.</span>
-            <span class="wrong-tag">(Wrong in previous mocks: ${personalWrongMap[q.id] || 0})</span>
-          </div>
-          <div style="font-weight:600; margin-bottom:10px; white-space:pre-wrap;">${questionText}</div>
-          <div style="font-size:13px; margin-bottom:4px;">Your Answer: <b>${userText}</b></div>
-          <div style="font-size:13px; color:var(--green);">Correct Answer: <b>${rightText}</b></div>
-          ${explanationText ? `
-            <div style="margin-top:10px; padding:8px 10px; background:#f8faf9; border-left:3px solid var(--primary); border-radius:4px; font-size:13px; white-space:pre-wrap;">
-              <b>Explanation:</b><br>${explanationText}
+        <details class="rev-collapse ${statusClass}">
+          <summary class="rev-summary">
+            <div class="rev-summary-top">
+              <span class="rev-q-label">Q${i + 1}.</span>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="rev-status-chip">${statusLabel}</span>
+                <span class="wrong-tag">(Wrong in previous mocks: ${personalWrongMap[q.id] || 0})</span>
+              </div>
             </div>
-          ` : ""}
-          ${savedMnemonic ? `
-            <div style="margin-top:10px; padding:8px 10px; background:var(--primary-light); border-left:3px solid var(--primary); border-radius:4px; font-size:13px; white-space:pre-wrap;">
-              <div style="font-weight:700; margin-bottom:4px; color:var(--primary);">💡 Saved Mnemonic</div>
-              <div>${savedMnemonic}</div>
+            <div class="rev-q-head-row">
+              <div class="rev-q-text">${questionText}</div>
+              <span class="rev-expand-hint">▾</span>
             </div>
-          ` : ""}
-          <div class="exp-box">
-            <label>Create / Edit Mnemonic (Saved for Everyone)</label>
-            <textarea id="exp_${q.id}" placeholder="Yahan apna mnemonic ya yaad rakhne ki trick likhein...">${q.sharedInfo || ''}</textarea>
-            <button class="btn btn-dark btn-sm" onclick="window.app.saveExplanation('${q.id}')">Save Mnemonic</button>
+          </summary>
+
+          <div class="rev-body">
+            <div style="font-size:13px; margin-bottom:4px;">Your Answer: <b>${userText}</b></div>
+            <div style="font-size:13px; color:var(--green);">Correct Answer: <b>${rightText}</b></div>
+            ${explanationText ? `
+              <div style="margin-top:10px; padding:8px 10px; background:#f8faf9; border-left:3px solid var(--primary); border-radius:4px; font-size:13px; white-space:pre-wrap;">
+                <b>Explanation:</b><br>${explanationText}
+              </div>
+            ` : ""}
+            ${savedMnemonic ? `
+              <div style="margin-top:10px; padding:8px 10px; background:var(--primary-light); border-left:3px solid var(--primary); border-radius:4px; font-size:13px; white-space:pre-wrap;">
+                <div style="font-weight:700; margin-bottom:4px; color:var(--primary);">💡 Saved Mnemonic</div>
+                <div>${savedMnemonic}</div>
+              </div>
+            ` : ""}
+            <div class="exp-box">
+              <label>Create / Edit Mnemonic (Saved for Everyone)</label>
+              <textarea id="exp_${q.id}" placeholder="Yahan apna mnemonic ya yaad rakhne ki trick likhein...">${q.sharedInfo || ''}</textarea>
+              <button class="btn btn-dark btn-sm" onclick="window.app.saveExplanation('${q.id}')">Save Mnemonic</button>
+            </div>
           </div>
-        </div>
+        </details>
       `;
     }).join('');
 
