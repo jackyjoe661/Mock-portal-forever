@@ -1102,38 +1102,42 @@ Answer: B
   let caMcqAnswers = {};
   let allCAEventsExpanded = false;
 
-  function parseEventsBlock(rawText) {
+    function parseEventsBlock(rawText) {
     const clean = String(rawText || "").trim();
     if (!clean) return [];
 
+    const hasHashMarkers = /^\s*###/m.test(clean);
     const lines = clean.split(/\r?\n/);
     const events = [];
     let current = null;
 
-    const isHeadingLine = (line) => {
+    const isEventBoundary = (line) => {
       const t = line.trim();
       if (!t) return false;
-      if (/^#{1,4}\s+/.test(t)) return true;
-      if (/^(?:Event\s*\d+|Topic\s*\d+|\d+[\)\.])\s+/i.test(t) && t.length <= 140) return true;
+      if (/^###/.test(t)) return true;
+      if (!hasHashMarkers && /^(?:Event\s*\d+|Topic\s*\d+)\s*[:\-\.]?/i.test(t) && t.length <= 140) {
+        return true;
+      }
       return false;
     };
 
-    const cleanHeading = (line) => {
-      return line.trim()
-        .replace(/^#{1,4}\s+/, "")
+    const cleanEventTitle = (line) => {
+      const stripped = line.trim()
+        .replace(/^###+\s*/, "")
         .replace(/^Event\s*\d+\s*[:\-\.]?\s*/i, "")
         .trim();
+      return stripped || `Event ${events.length + 1}`;
     };
 
     for (const rawLine of lines) {
       const line = rawLine.trim();
-      if (isHeadingLine(line)) {
+      if (isEventBoundary(line)) {
         if (current) {
           current.body = current.body.trim() || current.title;
           events.push(current);
         }
         current = {
-          title: cleanHeading(line),
+          title: cleanEventTitle(line),
           body: ""
         };
       } else {
@@ -1157,6 +1161,8 @@ Answer: B
     }
 
     return events;
+  }
+
   }
 
   function parseMcqBlockText(rawText) {
