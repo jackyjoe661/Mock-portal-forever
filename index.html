@@ -397,18 +397,29 @@
     background: #fbfdfc; margin-bottom: 10px; transition: border-color 0.15s ease, background 0.15s ease;
   }
   .ca-date-card:hover { border-color: #b8c7c1; background: #ffffff; }
-  .ca-event-card {
-    padding: 14px 16px; border: 1.5px solid var(--border); border-left: 4px solid var(--primary);
-    border-radius: 12px; background: #fbfdfc; margin-bottom: 12px;
+  .ca-event-collapse {
+    border: 1.5px solid var(--border); border-left: 4px solid var(--primary);
+    border-radius: 12px; background: #fbfdfc; margin-bottom: 10px; overflow: hidden;
   }
-  .ca-event-title { font-size: 15px; font-weight: 700; color: var(--dark); margin-bottom: 6px; }
-  .ca-event-body { font-size: 13.5px; line-height: 1.58; color: var(--text); white-space: pre-wrap; }
+  .ca-event-summary {
+    list-style: none; cursor: pointer; padding: 13px 15px; user-select: none;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  }
+  .ca-event-summary::-webkit-details-marker { display: none; }
+  .ca-event-summary:hover { background: var(--primary-light); }
+  .ca-event-title { font-size: 14.5px; font-weight: 700; color: var(--dark); line-height: 1.45; }
+  .ca-event-chevron { font-size: 12px; font-weight: 700; color: var(--primary); flex-shrink: 0; transition: transform 0.2s ease; }
+  .ca-event-collapse[open] .ca-event-chevron { transform: rotate(180deg); }
+  .ca-event-body {
+    padding: 12px 15px 14px; border-top: 1px solid var(--border); background: #ffffff;
+    font-size: 13.5px; line-height: 1.62; color: var(--text); white-space: pre-wrap;
+  }
   .ca-trap-box {
     padding: 14px 16px; border: 1.5px solid var(--amber-border); border-left: 4px solid var(--amber);
-    border-radius: 12px; background: var(--amber-bg); margin-bottom: 14px;
+    border-radius: 12px; background: var(--amber-bg); margin-top: 12px; margin-bottom: 14px;
   }
   .ca-trap-title { font-size: 13.5px; font-weight: 800; color: var(--amber); margin-bottom: 6px; }
-  .ca-trap-body { font-size: 13px; line-height: 1.55; color: var(--dark); white-space: pre-wrap; }
+  .ca-trap-body { font-size: 13px; line-height: 1.58; color: var(--dark); white-space: pre-wrap; }
   .ca-stats-strip {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
   }
@@ -596,8 +607,8 @@
           <button class="btn btn-primary btn-sm hidden" id="btnNewCADate" onclick="window.app.openCAEditor('')">+ New Date</button>
         </div>
       </div>
-      <h2 style="margin:0 0 4px; color:var(--dark);">📰 Daily Current Affairs (2-Pager + MCQ)</h2>
-      <p style="margin:0 0 14px; font-size:12.5px; color:var(--muted);">Kisi bhi date par click karke us din ke events, exam traps aur MCQs dekhein.</p>
+      <h2 style="margin:0 0 4px; color:var(--dark);">📰 Daily Current Affairs + MCQ</h2>
+      <p style="margin:0 0 14px; font-size:12.5px; color:var(--muted);">Kisi bhi date par click karke event-wise collapsible notes, exam traps aur MCQs dekhein.</p>
       <div id="caDatesList"><p style="text-align:center; color:var(--muted);">Loading dates...</p></div>
     </div>
   </div>
@@ -607,9 +618,12 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-outline btn-sm" onclick="window.app.openCADatesScreen()">← All Dates</button>
-        <div style="display:flex; gap:6px;" id="caDayAdminActions"></div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-xs" id="btnToggleAllEvents" onclick="window.app.toggleAllCAEvents()">Expand All</button>
+          <span id="caDayAdminActions" style="display:inline-flex; gap:6px;"></span>
+        </div>
       </div>
-      <div style="font-size:11.5px; font-weight:700; color:var(--primary); text-transform:uppercase;">Daily 2-Pager Brief • No Timer</div>
+      <div style="font-size:11.5px; font-weight:700; color:var(--primary); text-transform:uppercase;">Daily Current Affairs • Unlimited Length • No Timer</div>
       <h2 style="margin:3px 0 12px; color:var(--dark);" id="caDayTitle">Date</h2>
 
       <div id="caEventsContainer"></div>
@@ -638,27 +652,29 @@
       <label>Date (YYYY-MM-DD) *</label>
       <input type="date" id="caInpDate">
 
-      <label>Event-Wise Current Affairs (2-Pager Format: Heading ke baad points/text, naye event ke liye khali line ya ### Heading)</label>
-      <textarea id="caInpEvents" style="min-height:150px;" placeholder="### Polity & Governance: National Digital Health Mission Update
-• Key point 1 with facts, dates, and committees.
-• Key point 2 with ministry/institution details.
+      <label>Event-Wise Current Affairs (2 pages se zyada bhi paste kar sakte hain; naye event ke liye ### Heading ya Event X: likhein)</label>
+      <textarea id="caInpEvents" style="min-height:220px;" placeholder="### 1. Economy & Infrastructure: Power Ministers' Conference 2026
+• Point 1...
+• Point 2...
+[Static Connect]
+• Point A...
 
-### Economy: Repo Rate & CPI Inflation Trend
-• Key highlights and data points."></textarea>
+### 2. Governance & Digital India: 140th Mann Ki Baat
+• Point 1..."></textarea>
 
-      <label>Exam Traps (Jahan students aksar confuse hote hain / traps)</label>
-      <textarea id="caInpTraps" style="min-height:105px;" placeholder="• Trap 1: Don't confuse X organization with Y body.
-• Trap 2: Check base year / exact percentage mentioned in exam questions."></textarea>
+      <label>Exam Traps (Unlimited text allowed)</label>
+      <textarea id="caInpTraps" style="min-height:130px;" placeholder="• Trap 1: ...
+• Trap 2: ..."></textarea>
 
-      <label>Daily MCQs (Same format: Q1. ... A) ... Answer: ... [Explanation: ...])</label>
-      <textarea id="caInpMcqs" style="min-height:150px;" placeholder="Q1. Which institution released the latest report?
+      <label>Daily MCQs (Unlimited questions allowed: Q1. ... A) ... Answer: ... [Explanation: ...])</label>
+      <textarea id="caInpMcqs" style="min-height:200px;" placeholder="Q1. Question text?
 A) Option A
 B) Option B
 C) Option C
 D) Option D
 Answer: B
 [Explanation:
-• Short explanation here.]"></textarea>
+• Explanation here.]"></textarea>
 
       <button class="btn btn-primary btn-block" id="caSaveBtn" onclick="window.app.saveCurrentAffairsDay()">Save Current Affairs</button>
     </div>
@@ -1080,23 +1096,67 @@ Answer: B
     notify("Auto study quotes mode active! Har refresh par naya study quote aayega.");
   }
 
-  // ---------------- DAILY CURRENT AFFAIRS (2-PAGER + TRAPS + COLLAPSIBLE MCQ) ----------------
+  // ---------------- DAILY CURRENT AFFAIRS (UNLIMITED + COLLAPSIBLE EVENTS + TRAPS + MCQ) ----------------
   let caDatesListData = [];
   let activeCADateDoc = null;
   let caMcqAnswers = {};
+  let allCAEventsExpanded = false;
 
   function parseEventsBlock(rawText) {
     const clean = String(rawText || "").trim();
     if (!clean) return [];
-    const blocks = clean.split(/\n\s*\n+/);
-    return blocks.map((blk, i) => {
-      const lines = blk.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      if (lines.length === 0) return null;
-      const firstIsHeading = /^#{1,4}\s+/.test(lines[0]) || (lines.length > 1 && lines[0].length <= 110 && !lines[0].startsWith("•") && !lines[0].startsWith("-"));
-      const title = firstIsHeading ? lines[0].replace(/^#{1,4}\s+/, "").trim() : `Event ${i + 1}`;
-      const body = firstIsHeading ? lines.slice(1).join("\n") : lines.join("\n");
-      return { title, body: body || title };
-    }).filter(Boolean);
+
+    const lines = clean.split(/\r?\n/);
+    const events = [];
+    let current = null;
+
+    const isHeadingLine = (line) => {
+      const t = line.trim();
+      if (!t) return false;
+      if (/^#{1,4}\s+/.test(t)) return true;
+      if (/^(?:Event\s*\d+|Topic\s*\d+|\d+[\)\.])\s+/i.test(t) && t.length <= 140) return true;
+      return false;
+    };
+
+    const cleanHeading = (line) => {
+      return line.trim()
+        .replace(/^#{1,4}\s+/, "")
+        .replace(/^Event\s*\d+\s*[:\-\.]?\s*/i, "")
+        .trim();
+    };
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (isHeadingLine(line)) {
+        if (current) {
+          current.body = current.body.trim() || current.title;
+          events.push(current);
+        }
+        current = {
+          title: cleanHeading(line),
+          body: ""
+        };
+      } else {
+        if (!current) {
+          current = {
+            title: `Event ${events.length + 1}`,
+            body: ""
+          };
+        }
+        if (line) {
+          current.body = current.body ? (current.body + "\n" + line) : line;
+        } else if (current.body && !current.body.endsWith("\n\n")) {
+          current.body += "\n";
+        }
+      }
+    }
+
+    if (current) {
+      current.body = current.body.trim() || current.title;
+      events.push(current);
+    }
+
+    return events;
   }
 
   function parseMcqBlockText(rawText) {
@@ -1285,14 +1345,24 @@ Answer: B
     const trapsRaw = (activeCADateDoc.trapsRaw || "").trim();
     const mcqs = Array.isArray(activeCADateDoc.mcqs) ? activeCADateDoc.mcqs : [];
 
+    allCAEventsExpanded = false;
+    const toggleAllBtn = document.getElementById("btnToggleAllEvents");
+    if (toggleAllBtn) {
+      toggleAllBtn.innerText = "Expand All";
+      toggleAllBtn.classList.toggle("hidden", events.length === 0);
+    }
+
     document.getElementById("caEventsContainer").innerHTML = events.length
-      ? events.map(ev => `
-          <div class="ca-event-card">
-            <div class="ca-event-title">${ev.title}</div>
+      ? events.map((ev, idx) => `
+          <details class="ca-event-collapse">
+            <summary class="ca-event-summary">
+              <div class="ca-event-title">${idx + 1}. ${ev.title}</div>
+              <span class="ca-event-chevron">▾</span>
+            </summary>
             <div class="ca-event-body">${ev.body}</div>
-          </div>
+          </details>
         `).join("")
-      : `<div class="ca-event-card"><div class="ca-event-body" style="color:var(--muted);">Is date ke events abhi add nahi hue hain.</div></div>`;
+      : `<div class="ca-event-collapse"><div class="ca-event-body" style="color:var(--muted);">Is date ke events abhi add nahi hue hain.</div></div>`;
 
     document.getElementById("caTrapsContainer").innerHTML = trapsRaw ? `
       <div class="ca-trap-box">
@@ -1302,6 +1372,15 @@ Answer: B
     ` : "";
 
     renderCAMcqs(mcqs);
+  }
+
+  function toggleAllCAEvents() {
+    const detailsList = document.querySelectorAll("#caEventsContainer details.ca-event-collapse");
+    if (!detailsList.length) return;
+    allCAEventsExpanded = !allCAEventsExpanded;
+    detailsList.forEach(d => { d.open = allCAEventsExpanded; });
+    const btn = document.getElementById("btnToggleAllEvents");
+    if (btn) btn.innerText = allCAEventsExpanded ? "Collapse All" : "Expand All";
   }
 
   function updateCAMcqStats(totalMcqs) {
@@ -2719,7 +2798,7 @@ Answer: [A/B/C/D]
     openOnlineModal, closeOnlineModal,
     openSuggestionModal, closeSuggestionModal, submitSuggestion, loadAdminSuggestions, deleteSuggestion,
     openQuoteModal, closeQuoteModal, saveQuoteOfTheDay, resetQuoteToStudyRotation,
-    openCADatesScreen, loadCADates, openCADay, pickCAMcqOption, openCAEditor, saveCurrentAffairsDay, deleteCADate,
+    openCADatesScreen, loadCADates, openCADay, toggleAllCAEvents, pickCAMcqOption, openCAEditor, saveCurrentAffairsDay, deleteCADate,
     showFeatureGuide, copyStrictPrompt,
     deleteQuestion, deleteTopic, deleteSubject
   };
