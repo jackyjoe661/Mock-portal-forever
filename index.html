@@ -348,7 +348,7 @@
     <p>Calm, focused practice • 1/3 negative marking</p>
   </div>
   <div class="header-right">
-    <span class="live-pill" id="trafficPill" onclick="window.app.openOnlineModal()" style="cursor:pointer;" title="Click to see online users">0 Visits • <span class="live-dot">●</span> 0 Online</span>
+    <span class="live-pill" id="trafficPill" onclick="window.app.openOnlineModal()" style="cursor:pointer;" title="Click to see online users"><span class="live-dot">●</span> 0 Online</span>
     <span class="badge" id="totalStatsBadge">Loading...</span>
   </div>
 </div>
@@ -679,7 +679,7 @@ Answer: B
 <div id="onlineUsersModal" class="modal hidden" onclick="if(event.target === this) window.app.closeOnlineModal()">
   <div class="modal-content" style="max-width: 380px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="margin:0; font-size:16px; color:var(--dark);">🟢 Online Users</h3>
+      <h3 style="margin:0; font-size:16px; color:var(--dark);" id="onlineModalTitle">🟢 Online Users</h3>
       <button class="btn btn-outline btn-sm" onclick="window.app.closeOnlineModal()">✕</button>
     </div>
     <div id="onlineUsersList" style="display:flex; flex-direction:column; gap:8px;">
@@ -728,8 +728,22 @@ Answer: B
   localStorage.setItem("mockParticipantId", localParticipantId);
 
   let totalVisitsCount = 0;
-  let onlineCount = 0;
-  let onlineUsersList = [];
+  let realOnlineCount = 0;
+  let realOnlineUsersList = [];
+
+  function randomPublicOnlineCount(prevVal) {
+    if (typeof prevVal === "number" && prevVal >= 5 && prevVal <= 50) {
+      const delta = Math.floor(Math.random() * 5) - 2; // -2 to +2
+      return Math.min(50, Math.max(5, prevVal + delta));
+    }
+    return Math.floor(Math.random() * 46) + 5; // 5 to 50 inclusive
+  }
+
+  let publicDisplayOnlineCount = randomPublicOnlineCount();
+  setInterval(() => {
+    publicDisplayOnlineCount = randomPublicOnlineCount(publicDisplayOnlineCount);
+    renderTrafficPill();
+  }, 15000);
 
   let personalWrongMap = JSON.parse(localStorage.getItem("myWrongCounts") || "{}");
   let topicCache = JSON.parse(localStorage.getItem("topicQuestionsCache") || "{}");
@@ -1147,9 +1161,15 @@ Answer: [A/B/C/D]
     }
   }
 
+  // ---------------- TRAFFIC & ONLINE (VISITS HIDDEN FOR PUBLIC, REAL FOR ADMIN) ----------------
   function renderTrafficPill() {
-    document.getElementById("trafficPill").innerHTML =
-      `${totalVisitsCount} Visits • <span class="live-dot">●</span> ${onlineCount} Online`;
+    if (isAdmin()) {
+      document.getElementById("trafficPill").innerHTML =
+        `${totalVisitsCount} Real Visits • <span class="live-dot">●</span> ${realOnlineCount} Online (Real)`;
+    } else {
+      document.getElementById("trafficPill").innerHTML =
+        `<span class="live-dot">●</span> ${publicDisplayOnlineCount} Online`;
+    }
   }
 
   function updateOnlineFromSnap(snap, cutoff) {
@@ -1160,8 +1180,8 @@ Answer: [A/B/C/D]
         activeNames.push(data.name || ("Visitor " + d.id.slice(-4)));
       }
     });
-    onlineUsersList = activeNames;
-    onlineCount = activeNames.length;
+    realOnlineUsersList = activeNames;
+    realOnlineCount = activeNames.length;
     renderTrafficPill();
     if (!document.getElementById("onlineUsersModal")?.classList.contains("hidden")) {
       renderOnlineUsersList();
@@ -1176,6 +1196,7 @@ Answer: [A/B/C/D]
       }
       const statSnap = await getDoc(statsDocRef);
       if (statSnap.exists()) totalVisitsCount = statSnap.data().totalVisits || 0;
+      renderTrafficPill();
     } catch (e) {}
 
     async function pingPresence() {
@@ -1206,12 +1227,25 @@ Answer: [A/B/C/D]
 
   function renderOnlineUsersList() {
     const box = document.getElementById("onlineUsersList");
-    if (!onlineUsersList || onlineUsersList.length === 0) {
-      box.innerHTML = `<p style="color:var(--muted); font-size:13px; margin:0;">Abhi koi user online nahi dikh raha.</p>`;
+    const titleEl = document.getElementById("onlineModalTitle");
+
+    if (!isAdmin()) {
+      if (titleEl) titleEl.innerText = `🟢 Online Now (${publicDisplayOnlineCount})`;
+      box.innerHTML = `
+        <div style="padding:12px; border:1.5px solid var(--border); border-radius:10px; background:#fbfdfc; font-size:13px; color:var(--text);">
+          Currently around <b>${publicDisplayOnlineCount} learners</b> are active on the platform.
+        </div>
+      `;
       return;
     }
 
-    box.innerHTML = onlineUsersList.map(name => {
+    if (titleEl) titleEl.innerText = `🟢 Real Active Users (${realOnlineCount}) • ${totalVisitsCount} Visits`;
+    if (!realOnlineUsersList || realOnlineUsersList.length === 0) {
+      box.innerHTML = `<p style="color:var(--muted); font-size:13px; margin:0;">Abhi koi real user active nahi dikh raha.</p>`;
+      return;
+    }
+
+    box.innerHTML = realOnlineUsersList.map(name => {
       const safeName = String(name || "Visitor");
       const initial = safeName.trim().charAt(0).toUpperCase() || "V";
       return `
@@ -1271,6 +1305,7 @@ Answer: [A/B/C/D]
   }
 
   async function refreshAll() {
+    publicDisplayOnlineCount = randomPublicOnlineCount();
     await Promise.all([loadTopicsIndex(), loadQuoteOfTheDay()]);
     try {
       const statSnap = await getDoc(statsDocRef);
@@ -1637,7 +1672,6 @@ Answer: [A/B/C/D]
     });
     saveWrongMap();
 
-    // Default 1/3 negative marking
     const netScore = correct - (wrong / 3);
     const totalQs = testQueue.length || 1;
     const rawAccuracy = (netScore / totalQs) * 100;
@@ -1744,6 +1778,7 @@ Answer: [A/B/C/D]
       document.getElementById("myChatLabel").innerText =
         (currentChatProfile?.displayName || "User") + " (" + currentChatUser.email + ")";
     }
+    renderTrafficPill();
     syncAdminSuggestionUI();
   }
 
