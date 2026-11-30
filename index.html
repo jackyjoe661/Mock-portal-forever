@@ -26,6 +26,9 @@
     --red-border: #fca5a5;
     --grey-bg: #f1f5f9;
     --grey-border: #cbd5e1;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
+    --amber-border: #fcd34d;
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 44px; -webkit-font-smoothing: antialiased; }
@@ -85,6 +88,7 @@
   .btn-soft:hover:not(:disabled) { background: #e6fffa; }
   .btn-danger { background: var(--red-bg); color: var(--red); border-color: #fecaca; }
   .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+  .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
   .btn-block { width: 100%; }
 
   /* FORM ELEMENTS */
@@ -111,7 +115,7 @@
   .topic-item {
     display: flex; justify-content: space-between; align-items: center; padding: 14px;
     border: 1.5px solid var(--border); border-radius: 12px; margin-bottom: 10px; background: #fbfdfc;
-    transition: border-color 0.15s ease, background 0.15s ease;
+    transition: border-color 0.15s ease, background 0.15s ease; gap: 10px;
   }
   .topic-item:hover { border-color: #b8c7c1; background: #ffffff; }
   .topic-title { font-weight: 700; font-size: 15px; color: var(--dark); }
@@ -386,6 +390,55 @@
   .exp-box { background: #f8faf9; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 12px; }
   .exp-box textarea { min-height: 65px; margin-bottom: 6px; font-family: inherit; background: #fff; }
 
+  /* DAILY CURRENT AFFAIRS STYLES */
+  .ca-date-card {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 14px; border: 1.5px solid var(--border); border-radius: 12px;
+    background: #fbfdfc; margin-bottom: 10px; transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .ca-date-card:hover { border-color: #b8c7c1; background: #ffffff; }
+  .ca-event-card {
+    padding: 14px 16px; border: 1.5px solid var(--border); border-left: 4px solid var(--primary);
+    border-radius: 12px; background: #fbfdfc; margin-bottom: 12px;
+  }
+  .ca-event-title { font-size: 15px; font-weight: 700; color: var(--dark); margin-bottom: 6px; }
+  .ca-event-body { font-size: 13.5px; line-height: 1.58; color: var(--text); white-space: pre-wrap; }
+  .ca-trap-box {
+    padding: 14px 16px; border: 1.5px solid var(--amber-border); border-left: 4px solid var(--amber);
+    border-radius: 12px; background: var(--amber-bg); margin-bottom: 14px;
+  }
+  .ca-trap-title { font-size: 13.5px; font-weight: 800; color: var(--amber); margin-bottom: 6px; }
+  .ca-trap-body { font-size: 13px; line-height: 1.55; color: var(--dark); white-space: pre-wrap; }
+  .ca-stats-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+  }
+  .ca-stat-pill {
+    padding: 10px; border-radius: 10px; border: 1.5px solid var(--border);
+    background: #fbfdfc; text-align: center; font-size: 12px; font-weight: 700; color: var(--dark);
+  }
+  .ca-mcq-collapse {
+    border: 1.5px solid var(--border); border-radius: 12px; background: #ffffff;
+    margin-bottom: 10px; overflow: hidden;
+  }
+  .ca-mcq-collapse.is-right { border-color: var(--green-border); background: #f6fef9; }
+  .ca-mcq-collapse.is-wrong { border-color: var(--red-border); background: #fff8f8; }
+  .ca-mcq-summary {
+    list-style: none; cursor: pointer; padding: 12px 14px; user-select: none;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  }
+  .ca-mcq-summary::-webkit-details-marker { display: none; }
+  .ca-mcq-body {
+    padding: 12px 14px 14px; border-top: 1px solid var(--border); background: #ffffff;
+  }
+  .ca-opt-btn {
+    width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: #fbfdfc; margin-bottom: 8px;
+    font-size: 13.5px; cursor: pointer; display: flex; align-items: center; gap: 10px;
+  }
+  .ca-opt-btn.picked-right { border-color: var(--green); background: var(--green-bg); color: var(--green); font-weight: 700; }
+  .ca-opt-btn.picked-wrong { border-color: var(--red); background: var(--red-bg); color: var(--red); font-weight: 700; }
+  .ca-opt-btn.reveal-right { border-color: var(--green); background: #f0fdf4; color: var(--green); font-weight: 600; }
+
   /* CHAT SECTION STYLES */
   .chat-auth-box { max-width: 420px; margin: 10px auto; }
   .chat-layout {
@@ -462,12 +515,15 @@
       <button class="btn btn-blue" onclick="window.app.openChatScreen()">💬 Chat</button>
     </div>
 
-    <div class="grid-2" style="margin-bottom: 14px;">
+    <div class="grid-3" style="margin-bottom: 14px;">
+      <button class="btn btn-primary" onclick="window.app.openCADatesScreen()">
+        📰 Daily CA + MCQ
+      </button>
       <a class="btn btn-soft" href="https://t.me/library617" target="_blank" style="text-decoration:none;">
         📚 Library
       </a>
       <button class="btn btn-outline" onclick="window.app.openSuggestionModal()">
-        💡 Suggestion Box
+        💡 Suggestion
       </button>
     </div>
 
@@ -530,6 +586,84 @@
     </div>
   </div>
 
+  <!-- DAILY CURRENT AFFAIRS: DATES LIST SCREEN -->
+  <div id="caDatesScreen" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="window.app.showScreen('homeScreen')">← Home</button>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-soft btn-sm" onclick="window.app.loadCADates()">🔄</button>
+          <button class="btn btn-primary btn-sm hidden" id="btnNewCADate" onclick="window.app.openCAEditor('')">+ New Date</button>
+        </div>
+      </div>
+      <h2 style="margin:0 0 4px; color:var(--dark);">📰 Daily Current Affairs (2-Pager + MCQ)</h2>
+      <p style="margin:0 0 14px; font-size:12.5px; color:var(--muted);">Kisi bhi date par click karke us din ke events, exam traps aur MCQs dekhein.</p>
+      <div id="caDatesList"><p style="text-align:center; color:var(--muted);">Loading dates...</p></div>
+    </div>
+  </div>
+
+  <!-- DAILY CURRENT AFFAIRS: SINGLE DATE PAGE SCREEN -->
+  <div id="caDayScreen" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="window.app.openCADatesScreen()">← All Dates</button>
+        <div style="display:flex; gap:6px;" id="caDayAdminActions"></div>
+      </div>
+      <div style="font-size:11.5px; font-weight:700; color:var(--primary); text-transform:uppercase;">Daily 2-Pager Brief • No Timer</div>
+      <h2 style="margin:3px 0 12px; color:var(--dark);" id="caDayTitle">Date</h2>
+
+      <div id="caEventsContainer"></div>
+      <div id="caTrapsContainer"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px; color:var(--dark);">📝 Daily Current Affairs MCQs</h3>
+      <div class="ca-stats-strip">
+        <div class="ca-stat-pill" id="caProgressStat">Progress: 0/0</div>
+        <div class="ca-stat-pill" id="caAccuracyStat">Accuracy: 0.0%</div>
+        <div class="ca-stat-pill" id="caMarksStat">Marks: 0.00</div>
+      </div>
+      <div id="caMcqsContainer"><p style="font-size:13px; color:var(--muted);">No MCQs for this date.</p></div>
+    </div>
+  </div>
+
+  <!-- ADMIN CURRENT AFFAIRS EDITOR SCREEN -->
+  <div id="caEditorScreen" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; color:var(--dark);" id="caEditorHeading">Add / Edit Daily Current Affairs</h3>
+        <button class="btn btn-outline btn-sm" onclick="window.app.openCADatesScreen()">← Cancel</button>
+      </div>
+
+      <label>Date (YYYY-MM-DD) *</label>
+      <input type="date" id="caInpDate">
+
+      <label>Event-Wise Current Affairs (2-Pager Format: Heading ke baad points/text, naye event ke liye khali line ya ### Heading)</label>
+      <textarea id="caInpEvents" style="min-height:150px;" placeholder="### Polity & Governance: National Digital Health Mission Update
+• Key point 1 with facts, dates, and committees.
+• Key point 2 with ministry/institution details.
+
+### Economy: Repo Rate & CPI Inflation Trend
+• Key highlights and data points."></textarea>
+
+      <label>Exam Traps (Jahan students aksar confuse hote hain / traps)</label>
+      <textarea id="caInpTraps" style="min-height:105px;" placeholder="• Trap 1: Don't confuse X organization with Y body.
+• Trap 2: Check base year / exact percentage mentioned in exam questions."></textarea>
+
+      <label>Daily MCQs (Same format: Q1. ... A) ... Answer: ... [Explanation: ...])</label>
+      <textarea id="caInpMcqs" style="min-height:150px;" placeholder="Q1. Which institution released the latest report?
+A) Option A
+B) Option B
+C) Option C
+D) Option D
+Answer: B
+[Explanation:
+• Short explanation here.]"></textarea>
+
+      <button class="btn btn-primary btn-block" id="caSaveBtn" onclick="window.app.saveCurrentAffairsDay()">Save Current Affairs</button>
+    </div>
+  </div>
+
   <div id="addScreen" class="hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -581,8 +715,8 @@ Answer: B
 
       <div class="grid-2" style="margin-bottom:12px;">
         <div>
-          <label>Time Limit (Minutes)</label>
-          <input type="number" id="mockMinutes" value="25" min="1">
+          <label>Time Limit (Min • Default 20s/Q)</label>
+          <input type="number" id="mockMinutes" value="20" min="1">
         </div>
         <div>
           <label>Question Order</label>
@@ -613,7 +747,7 @@ Answer: B
       <div class="timer-bar">
         <div class="timer-box">
           <small>TIME LEFT</small>
-          <span id="timerDisplay">25:00</span>
+          <span id="timerDisplay">20:00</span>
         </div>
         <div style="display:flex; gap:8px;">
           <button class="btn btn-soft btn-sm" id="pauseBtn" onclick="window.app.togglePause()">❚❚ Pause</button>
@@ -717,7 +851,7 @@ Answer: B
       <h3 style="margin:0; font-size:16px; color:var(--dark);">✨ Change Quote of the Day</h3>
       <button class="btn btn-outline btn-sm" onclick="window.app.closeQuoteModal()">✕</button>
     </div>
-    <p style="margin:0 0 12px; font-size:12px; color:var(--muted);">Koi bhi naya quote aur naam likh kar sabke liye update kar sakta hai.</p>
+    <p style="margin:0 0 12px; font-size:12px; color:var(--muted);">Apna custom quote set karein (Refresh par auto-study quote wapas chahiye to Reset dabaiye).</p>
 
     <label>Quote *</label>
     <textarea id="inpQuoteText" style="min-height:95px; font-family:inherit;" placeholder="Apna quote likhein..."></textarea>
@@ -725,7 +859,10 @@ Answer: B
     <label>Author / Name (Optional)</label>
     <input type="text" id="inpQuoteAuthor" placeholder="e.g., Aapka Naam" maxlength="50">
 
-    <button class="btn btn-primary btn-block" id="saveQuoteBtn" onclick="window.app.saveQuoteOfTheDay()">Update Quote</button>
+    <div class="grid-2">
+      <button class="btn btn-outline" type="button" onclick="window.app.resetQuoteToStudyRotation()">Auto Study Mode</button>
+      <button class="btn btn-primary" id="saveQuoteBtn" onclick="window.app.saveQuoteOfTheDay()">Update Quote</button>
+    </div>
   </div>
 </div>
 
@@ -812,6 +949,7 @@ Answer: B
   const suggestionsCol = collection(db, "suggestions");
   const leaderboardsCol = collection(db, "leaderboards");
   const quoteDocRef = doc(db, "quote_of_the_day", "current");
+  const currentAffairsCol = collection(db, "daily_current_affairs");
 
   const sessionId = "v_" + Math.random().toString(36).slice(2, 11);
   const localParticipantId = localStorage.getItem("mockParticipantId") || ("u_" + Math.random().toString(36).slice(2, 10));
@@ -823,10 +961,10 @@ Answer: B
 
   function randomPublicOnlineCount(prevVal) {
     if (typeof prevVal === "number" && prevVal >= 5 && prevVal <= 50) {
-      const delta = Math.floor(Math.random() * 5) - 2; // -2 to +2
+      const delta = Math.floor(Math.random() * 5) - 2;
       return Math.min(50, Math.max(5, prevVal + delta));
     }
-    return Math.floor(Math.random() * 46) + 5; // 5 to 50 inclusive
+    return Math.floor(Math.random() * 46) + 5;
   }
 
   let publicDisplayOnlineCount = randomPublicOnlineCount();
@@ -838,10 +976,29 @@ Answer: B
   let personalWrongMap = JSON.parse(localStorage.getItem("myWrongCounts") || "{}");
   let topicCache = JSON.parse(localStorage.getItem("topicQuestionsCache") || "{}");
   let myTopicAccuracyMap = JSON.parse(localStorage.getItem("myTopicAccuracyMap") || "{}");
-  let currentQuoteData = {
-    text: "Consistency over intensity builds calm mastery.",
-    author: "617 Study Circle"
-  };
+  let manualQuoteOverride = JSON.parse(localStorage.getItem("manualQuoteOverride") || "null");
+
+  const STUDY_QUOTES = [
+    { text: "Small daily revisions compound into unstoppable exam confidence.", author: "Study Habit" },
+    { text: "Mock tests don't judge you—they show you exact blind spots before exam day.", author: "Smart Practice" },
+    { text: "Read the question carefully; half of exam traps hide in one single word.", author: "Exam Wisdom" },
+    { text: "Consistency over intensity builds calm mastery.", author: "617 Study Circle" },
+    { text: "Analyze every wrong answer—your mistakes are your sharpest teachers.", author: "Error Log Rule" },
+    { text: "Clarity comes from revisiting basics, not rushing through ten books.", author: "Core Concept" },
+    { text: "Twenty focused minutes without distraction beats two hours of half-reading.", author: "Deep Focus" },
+    { text: "Mnemonics turn scattered facts into instant recall under pressure.", author: "Memory Aid" }
+  ];
+
+  let lastStudyQuoteIdx = -1;
+  function pickNextStudyQuote() {
+    if (STUDY_QUOTES.length === 1) return STUDY_QUOTES[0];
+    let idx = Math.floor(Math.random() * STUDY_QUOTES.length);
+    if (idx === lastStudyQuoteIdx) idx = (idx + 1) % STUDY_QUOTES.length;
+    lastStudyQuoteIdx = idx;
+    return STUDY_QUOTES[idx];
+  }
+
+  let currentQuoteData = manualQuoteOverride || pickNextStudyQuote();
 
   function saveWrongMap() {
     localStorage.setItem("myWrongCounts", JSON.stringify(personalWrongMap));
@@ -864,26 +1021,17 @@ Answer: B
   const ADMIN_EMAILS = ["jackyjoe661@gmail.com"];
   const isAdmin = () => ADMIN_EMAILS.includes((currentChatUser?.email || "").toLowerCase());
 
-  // ---------------- QUOTE OF THE DAY ----------------
+  // ---------------- QUOTE OF THE DAY (AUTO-STUDY ON REFRESH + MANUAL OVERRIDE) ----------------
   function renderQuoteUI() {
     document.getElementById("qotdText").innerText = `"${currentQuoteData.text}"`;
-    document.getElementById("qotdAuthor").innerText = `— ${currentQuoteData.author || "Anonymous"}`;
+    document.getElementById("qotdAuthor").innerText = `— ${currentQuoteData.author || "Study Circle"}`;
   }
 
-  async function loadQuoteOfTheDay() {
-    try {
-      const snap = await getDoc(quoteDocRef);
-      if (snap.exists()) {
-        const d = snap.data();
-        if (d.text) {
-          currentQuoteData = {
-            text: d.text,
-            author: d.author || "Anonymous"
-          };
-          renderQuoteUI();
-        }
-      }
-    } catch (e) {}
+  function rotateStudyQuoteOnRefresh() {
+    if (!manualQuoteOverride) {
+      currentQuoteData = pickNextStudyQuote();
+      renderQuoteUI();
+    }
   }
 
   function openQuoteModal() {
@@ -900,27 +1048,414 @@ Answer: B
   async function saveQuoteOfTheDay() {
     const text = document.getElementById("inpQuoteText").value.trim();
     const author = document.getElementById("inpQuoteAuthor").value.trim() ||
-      currentChatProfile?.displayName || currentChatUser?.email || "Anonymous";
+      currentChatProfile?.displayName || currentChatUser?.email || "Study Circle";
     if (!text) return alert("Kripya quote likhein.");
 
     const btn = document.getElementById("saveQuoteBtn");
     btn.disabled = true;
     btn.innerText = "Updating...";
     try {
-      await setDoc(quoteDocRef, {
-        text,
-        author,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-      currentQuoteData = { text, author };
+      const payload = { text, author };
+      manualQuoteOverride = payload;
+      localStorage.setItem("manualQuoteOverride", JSON.stringify(payload));
+      await setDoc(quoteDocRef, { ...payload, updatedAt: serverTimestamp() }, { merge: true });
+      currentQuoteData = payload;
       renderQuoteUI();
       closeQuoteModal();
-      notify("Quote of the Day update ho gaya!");
+      notify("Quote update ho gaya!");
     } catch (err) {
       alert("Quote update nahi ho paya: " + err.message);
     } finally {
       btn.disabled = false;
       btn.innerText = "Update Quote";
+    }
+  }
+
+  function resetQuoteToStudyRotation() {
+    manualQuoteOverride = null;
+    localStorage.removeItem("manualQuoteOverride");
+    currentQuoteData = pickNextStudyQuote();
+    renderQuoteUI();
+    closeQuoteModal();
+    notify("Auto study quotes mode active! Har refresh par naya study quote aayega.");
+  }
+
+  // ---------------- DAILY CURRENT AFFAIRS (2-PAGER + TRAPS + COLLAPSIBLE MCQ) ----------------
+  let caDatesListData = [];
+  let activeCADateDoc = null;
+  let caMcqAnswers = {};
+
+  function parseEventsBlock(rawText) {
+    const clean = String(rawText || "").trim();
+    if (!clean) return [];
+    const blocks = clean.split(/\n\s*\n+/);
+    return blocks.map((blk, i) => {
+      const lines = blk.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) return null;
+      const firstIsHeading = /^#{1,4}\s+/.test(lines[0]) || (lines.length > 1 && lines[0].length <= 110 && !lines[0].startsWith("•") && !lines[0].startsWith("-"));
+      const title = firstIsHeading ? lines[0].replace(/^#{1,4}\s+/, "").trim() : `Event ${i + 1}`;
+      const body = firstIsHeading ? lines.slice(1).join("\n") : lines.join("\n");
+      return { title, body: body || title };
+    }).filter(Boolean);
+  }
+
+  function parseMcqBlockText(rawText) {
+    const raw = String(rawText || "").trim();
+    if (!raw) return [];
+    const lines = raw.split(/\r?\n/);
+    const parsed = [];
+    let currentQ = null;
+    let mode = "question";
+    let inBracketExp = false;
+
+    const cleanBracket = s => {
+      let t = String(s || "").trim();
+      if (t.startsWith("[")) t = t.slice(1).trim();
+      if (t.endsWith("]")) t = t.slice(0, -1).trim();
+      return t;
+    };
+    const isQNum = line => /^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:])\s+/i.test(line.trim());
+    const pushQ = obj => {
+      if (obj && obj.options.length >= 2 && obj.answer !== null) {
+        obj.question = obj.question.trim();
+        obj.explanation = cleanBracket(obj.explanation);
+        parsed.push(obj);
+      }
+    };
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (isQNum(line)) {
+        pushQ(currentQ);
+        inBracketExp = false;
+        currentQ = {
+          question: line.replace(/^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:])\s*/i, "").trim(),
+          options: [],
+          answer: null,
+          explanation: ""
+        };
+        mode = "question";
+        continue;
+      }
+      if (currentQ && inBracketExp) {
+        const hasClose = line.endsWith("]");
+        const body = hasClose ? line.slice(0, -1).trim() : line;
+        if (body) currentQ.explanation = currentQ.explanation ? (currentQ.explanation + "\n" + body) : body;
+        if (hasClose) { inBracketExp = false; mode = "after_exp"; }
+        continue;
+      }
+      if (currentQ && mode === "explanation") {
+        if (line) currentQ.explanation = currentQ.explanation ? (currentQ.explanation + "\n" + line) : line;
+        continue;
+      }
+      if (!line) continue;
+
+      const optMatch = line.match(/^([A-Da-d])[\)\.\:]\s*(.+)/);
+      const ansMatch = line.match(/^(?:Answer|Ans)[\:\-\s]+([A-Da-d])/i);
+      const expMatch = line.match(/^(\[?\s*(?:Explanation|Exp|Note|Info)[\:\-\s]*)(.*)/i);
+
+      if (optMatch && currentQ && currentQ.answer === null) {
+        currentQ.options[optMatch[1].toUpperCase().charCodeAt(0) - 65] = optMatch[2].trim();
+        mode = "options";
+      } else if (ansMatch && currentQ) {
+        currentQ.answer = ansMatch[1].toUpperCase().charCodeAt(0) - 65;
+        mode = "after_ans";
+      } else if (expMatch && currentQ) {
+        const openB = expMatch[1].includes("[");
+        const rest = expMatch[2].trim();
+        const closeB = rest.endsWith("]");
+        mode = "explanation";
+        const cl = cleanBracket(rest);
+        if (cl) currentQ.explanation = cl;
+        inBracketExp = openB && !closeB;
+      } else if (currentQ) {
+        if (mode === "question") currentQ.question += "\n" + line;
+        else if (mode === "options" && currentQ.options.length > 0) {
+          const idx = currentQ.options.length - 1;
+          currentQ.options[idx] = (currentQ.options[idx] || "") + " " + line;
+        }
+      }
+    }
+    pushQ(currentQ);
+    return parsed;
+  }
+
+  function serializeMcqsToText(mcqs) {
+    if (!Array.isArray(mcqs) || mcqs.length === 0) return "";
+    const letters = ["A", "B", "C", "D"];
+    return mcqs.map((q, idx) => {
+      const opts = (q.options || []).map((o, i) => `${letters[i]}) ${o}`).join("\n");
+      const ans = letters[q.answer ?? 0] || "A";
+      const exp = q.explanation ? `\n[Explanation:\n${q.explanation}]` : "";
+      return `Q${idx + 1}. ${q.question}\n${opts}\nAnswer: ${ans}${exp}`;
+    }).join("\n\n");
+  }
+
+  function syncCAAdminButtons() {
+    const newBtn = document.getElementById("btnNewCADate");
+    if (newBtn) newBtn.classList.toggle("hidden", !isAdmin());
+    if (activeCADateDoc && !document.getElementById("caDayScreen")?.classList.contains("hidden")) {
+      renderCADayAdminActions(activeCADateDoc.dateId);
+    }
+  }
+
+  function renderCADayAdminActions(dateId) {
+    const box = document.getElementById("caDayAdminActions");
+    if (!box) return;
+    if (!isAdmin()) {
+      box.innerHTML = "";
+      return;
+    }
+    box.innerHTML = `
+      <button type="button" class="btn btn-soft btn-xs" onclick="window.app.openCAEditor('${dateId}')">✏️ Edit / Paste</button>
+      <button type="button" class="btn btn-danger btn-xs" onclick="window.app.deleteCADate('${dateId}')">🗑 Delete</button>
+    `;
+  }
+
+  async function openCADatesScreen() {
+    showScreen("caDatesScreen");
+    syncCAAdminButtons();
+    await loadCADates();
+  }
+
+  async function loadCADates() {
+    const list = document.getElementById("caDatesList");
+    list.innerHTML = `<p style="text-align:center; color:var(--muted);">Loading dates...</p>`;
+    try {
+      const snap = await getDocs(currentAffairsCol);
+      caDatesListData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      caDatesListData.sort((a, b) => String(b.dateId || b.id).localeCompare(String(a.dateId || a.id)));
+
+      if (caDatesListData.length === 0) {
+        list.innerHTML = `<p style="text-align:center; color:var(--muted); padding:18px 0;">Abhi koi Daily Current Affairs date add nahi hui hai.${isAdmin() ? " Upar <b>+ New Date</b> dabakar add karein." : ""}</p>`;
+        return;
+      }
+
+      list.innerHTML = caDatesListData.map(item => {
+        const dId = item.dateId || item.id;
+        const evCount = parseEventsBlock(item.eventsRaw || "").length;
+        const mcqCount = Array.isArray(item.mcqs) ? item.mcqs.length : 0;
+        const adminBtns = isAdmin() ? `
+          <button type="button" class="btn btn-soft btn-xs" onclick="event.stopPropagation(); window.app.openCAEditor('${dId}')">✏️ Edit</button>
+          <button type="button" class="btn btn-danger btn-xs" onclick="event.stopPropagation(); window.app.deleteCADate('${dId}')">🗑</button>
+        ` : "";
+        return `
+          <div class="ca-date-card" onclick="window.app.openCADay('${dId}')" style="cursor:pointer;">
+            <div>
+              <div class="topic-title">📅 ${dId}</div>
+              <div class="topic-meta">${evCount} Events • ${mcqCount} MCQs • No Timer</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              ${adminBtns}
+              <button type="button" class="btn btn-dark btn-sm" onclick="event.stopPropagation(); window.app.openCADay('${dId}')">Read →</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    } catch (err) {
+      list.innerHTML = `<p style="color:var(--red); font-size:13px;">Load error: ${err.message}</p>`;
+    }
+  }
+
+  async function openCADay(dateId) {
+    showScreen("caDayScreen");
+    document.getElementById("caDayTitle").innerText = `📅 ${dateId}`;
+    document.getElementById("caEventsContainer").innerHTML = `<p style="font-size:13px; color:var(--muted);">Loading events...</p>`;
+    document.getElementById("caTrapsContainer").innerHTML = "";
+    document.getElementById("caMcqsContainer").innerHTML = "";
+    renderCADayAdminActions(dateId);
+
+    try {
+      const snap = await getDoc(doc(db, "daily_current_affairs", dateId));
+      if (!snap.exists()) {
+        document.getElementById("caEventsContainer").innerHTML = `<p style="color:var(--red); font-size:13px;">Data not found for ${dateId}.</p>`;
+        return;
+      }
+      activeCADateDoc = { id: snap.id, dateId: snap.id, ...snap.data() };
+      caMcqAnswers = {};
+      renderCADayContent();
+    } catch (err) {
+      document.getElementById("caEventsContainer").innerHTML = `<p style="color:var(--red); font-size:13px;">Error: ${err.message}</p>`;
+    }
+  }
+
+  function renderCADayContent() {
+    if (!activeCADateDoc) return;
+    const events = parseEventsBlock(activeCADateDoc.eventsRaw || "");
+    const trapsRaw = (activeCADateDoc.trapsRaw || "").trim();
+    const mcqs = Array.isArray(activeCADateDoc.mcqs) ? activeCADateDoc.mcqs : [];
+
+    document.getElementById("caEventsContainer").innerHTML = events.length
+      ? events.map(ev => `
+          <div class="ca-event-card">
+            <div class="ca-event-title">${ev.title}</div>
+            <div class="ca-event-body">${ev.body}</div>
+          </div>
+        `).join("")
+      : `<div class="ca-event-card"><div class="ca-event-body" style="color:var(--muted);">Is date ke events abhi add nahi hue hain.</div></div>`;
+
+    document.getElementById("caTrapsContainer").innerHTML = trapsRaw ? `
+      <div class="ca-trap-box">
+        <div class="ca-trap-title">⚠️ Exam Traps & Common Confusions</div>
+        <div class="ca-trap-body">${trapsRaw}</div>
+      </div>
+    ` : "";
+
+    renderCAMcqs(mcqs);
+  }
+
+  function updateCAMcqStats(totalMcqs) {
+    const attemptedIndices = Object.keys(caMcqAnswers);
+    const attempted = attemptedIndices.length;
+    let right = 0;
+    let wrong = 0;
+    const mcqs = activeCADateDoc?.mcqs || [];
+    attemptedIndices.forEach(k => {
+      const idx = Number(k);
+      if (caMcqAnswers[idx] === mcqs[idx]?.answer) right++;
+      else wrong++;
+    });
+    const marks = right - (wrong / 3);
+    const accuracy = attempted > 0 ? Math.max(0, (marks / attempted) * 100) : 0;
+
+    document.getElementById("caProgressStat").innerText = `Progress: ${attempted}/${totalMcqs}`;
+    document.getElementById("caAccuracyStat").innerText = `Accuracy: ${accuracy.toFixed(1)}%`;
+    document.getElementById("caMarksStat").innerText = `Marks: ${marks.toFixed(2)}`;
+  }
+
+  function renderCAMcqs(mcqs) {
+    const box = document.getElementById("caMcqsContainer");
+    updateCAMcqStats(mcqs.length);
+
+    if (!mcqs.length) {
+      box.innerHTML = `<p style="font-size:13px; color:var(--muted); margin:0;">Is date ke MCQs abhi add nahi hue hain.</p>`;
+      return;
+    }
+
+    const letters = ["A", "B", "C", "D"];
+    box.innerHTML = mcqs.map((q, qIdx) => {
+      const picked = caMcqAnswers[qIdx];
+      const hasPicked = picked !== undefined;
+      const isRight = hasPicked && picked === q.answer;
+      const statusCls = !hasPicked ? "" : (isRight ? "is-right" : "is-wrong");
+      const statusBadge = !hasPicked
+        ? `<span class="rev-status-chip">Tap to Open</span>`
+        : (isRight ? `<span class="rev-status-chip" style="color:var(--green);">✓ Right</span>` : `<span class="rev-status-chip" style="color:var(--red);">✕ Wrong</span>`);
+
+      const optsHtml = (q.options || []).map((opt, oIdx) => {
+        let btnCls = "ca-opt-btn";
+        if (hasPicked) {
+          if (oIdx === picked) btnCls += (oIdx === q.answer ? " picked-right" : " picked-wrong");
+          else if (oIdx === q.answer) btnCls += " reveal-right";
+        }
+        return `
+          <button type="button" class="${btnCls}" onclick="window.app.pickCAMcqOption(${qIdx}, ${oIdx})">
+            <span class="opt-letter">${letters[oIdx]}</span>
+            <span>${opt}</span>
+          </button>
+        `;
+      }).join("");
+
+      const expHtml = hasPicked ? `
+        <div style="margin-top:8px; padding:9px 11px; background:#f8faf9; border-left:3px solid var(--primary); border-radius:6px; font-size:13px; white-space:pre-wrap;">
+          <b>Correct Answer:</b> ${letters[q.answer]}) ${q.options[q.answer] || ""}
+          ${q.explanation ? `<br><br><b>Explanation:</b><br>${q.explanation}` : ""}
+        </div>
+      ` : "";
+
+      return `
+        <details class="ca-mcq-collapse ${statusCls}" ${hasPicked ? "open" : ""}>
+          <summary class="ca-mcq-summary">
+            <div style="font-size:14px; font-weight:600; color:var(--dark); line-height:1.45;">
+              <b>Q${qIdx + 1}.</b> ${q.question}
+            </div>
+            ${statusBadge}
+          </summary>
+          <div class="ca-mcq-body">
+            ${optsHtml}
+            ${expHtml}
+          </div>
+        </details>
+      `;
+    }).join("");
+  }
+
+  function pickCAMcqOption(qIdx, oIdx) {
+    caMcqAnswers[qIdx] = oIdx;
+    renderCAMcqs(activeCADateDoc?.mcqs || []);
+  }
+
+  async function openCAEditor(dateId) {
+    if (!isAdmin()) return notify("Sirf Admin hi Current Affairs edit/add kar sakta hai.");
+    showScreen("caEditorScreen");
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const dateInput = document.getElementById("caInpDate");
+    const eventsInput = document.getElementById("caInpEvents");
+    const trapsInput = document.getElementById("caInpTraps");
+    const mcqsInput = document.getElementById("caInpMcqs");
+
+    if (dateId) {
+      document.getElementById("caEditorHeading").innerText = `Edit Current Affairs (${dateId})`;
+      dateInput.value = dateId;
+      try {
+        const snap = await getDoc(doc(db, "daily_current_affairs", dateId));
+        if (snap.exists()) {
+          const d = snap.data();
+          eventsInput.value = d.eventsRaw || "";
+          trapsInput.value = d.trapsRaw || "";
+          mcqsInput.value = serializeMcqsToText(d.mcqs || []);
+        }
+      } catch (e) {}
+    } else {
+      document.getElementById("caEditorHeading").innerText = "Add Daily Current Affairs";
+      dateInput.value = todayStr;
+      eventsInput.value = "";
+      trapsInput.value = "";
+      mcqsInput.value = "";
+    }
+  }
+
+  async function saveCurrentAffairsDay() {
+    if (!isAdmin()) return notify("Sirf Admin hi save kar sakta hai.");
+    const dateId = document.getElementById("caInpDate").value.trim();
+    const eventsRaw = document.getElementById("caInpEvents").value.trim();
+    const trapsRaw = document.getElementById("caInpTraps").value.trim();
+    const mcqsRaw = document.getElementById("caInpMcqs").value.trim();
+
+    if (!dateId) return alert("Kripya Date select karein.");
+    const parsedMcqs = mcqsRaw ? parseMcqBlockText(mcqsRaw) : [];
+
+    const btn = document.getElementById("caSaveBtn");
+    btn.disabled = true;
+    btn.innerText = "Saving...";
+    try {
+      await setDoc(doc(db, "daily_current_affairs", dateId), {
+        dateId,
+        eventsRaw,
+        trapsRaw,
+        mcqs: parsedMcqs,
+        updatedAt: Date.now()
+      }, { merge: true });
+      notify(`${dateId} ka Current Affairs save ho gaya!`);
+      await openCADay(dateId);
+    } catch (err) {
+      alert("Save error: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Save Current Affairs";
+    }
+  }
+
+  async function deleteCADate(dateId) {
+    if (!isAdmin() || !confirm(`Date "${dateId}" ka Current Affairs delete karein?`)) return;
+    try {
+      await deleteDoc(doc(db, "daily_current_affairs", dateId));
+      if (activeCADateDoc?.dateId === dateId) activeCADateDoc = null;
+      notify(`${dateId} deleted!`);
+      await openCADatesScreen();
+    } catch (err) {
+      alert("Delete error: " + err.message);
     }
   }
 
@@ -1049,7 +1584,7 @@ Answer: [A/B/C/D]
     d: {
       title: "d) Website Mein Kya Alag Kar Sakta — Suggestion Box Ke Steps",
       steps: [
-        "Home screen par <b>💡 Suggestion Box</b> button par click karein.",
+        "Home screen par <b>💡 Suggestion</b> button par click karein.",
         "Apna naam (optional) aur apna suggestion/idea likhein ki website mein kya naya ya alag hona chahiye.",
         "<b>Submit Suggestion</b> dabayein—aapka feedback save ho jayega."
       ]
@@ -1396,7 +1931,8 @@ Answer: [A/B/C/D]
 
   async function refreshAll() {
     publicDisplayOnlineCount = randomPublicOnlineCount();
-    await Promise.all([loadTopicsIndex(), loadQuoteOfTheDay()]);
+    rotateStudyQuoteOnRefresh();
+    await loadTopicsIndex();
     try {
       const statSnap = await getDoc(statsDocRef);
       if (statSnap.exists()) totalVisitsCount = statSnap.data().totalVisits || 0;
@@ -1432,7 +1968,7 @@ Answer: [A/B/C/D]
   }
 
   function showScreen(id) {
-    ['homeScreen', 'addScreen', 'topicDetailScreen', 'testScreen', 'reviewScreen', 'chatScreen'].forEach(s => {
+    ['homeScreen', 'addScreen', 'topicDetailScreen', 'testScreen', 'reviewScreen', 'chatScreen', 'caDatesScreen', 'caDayScreen', 'caEditorScreen'].forEach(s => {
       document.getElementById(s).classList.add('hidden');
     });
     document.getElementById(id).classList.remove('hidden');
@@ -1455,6 +1991,11 @@ Answer: [A/B/C/D]
     await Promise.all([syncCurrentTopic(false), loadTopicLeaderboard(topicKey)]);
   }
 
+  function defaultMinutesForQuestionCount(qCount) {
+    if (!qCount || qCount <= 0) return 1;
+    return Math.max(1, Math.round((qCount * 20) / 60));
+  }
+
   async function syncCurrentTopic(forceCloud) {
     const meta = topicsListData.find(t => t.id === selectedTopicKey);
     const expectedCount = meta ? (meta.count || 0) : 0;
@@ -1473,7 +2014,7 @@ Answer: [A/B/C/D]
 
     const wrongQs = currentTopicQuestions.filter(q => (personalWrongMap[q.id] || 0) > 0);
     document.getElementById('tdStats').innerText = `Total Questions: ${currentTopicQuestions.length} | Marked Wrong by You: ${wrongQs.length}`;
-    document.getElementById('mockMinutes').value = Math.max(1, Math.ceil(currentTopicQuestions.length * 0.8));
+    document.getElementById('mockMinutes').value = defaultMinutesForQuestionCount(currentTopicQuestions.length);
 
     document.getElementById('btnFullMock').disabled = currentTopicQuestions.length === 0;
     const btnWrong = document.getElementById('btnWrongMock');
@@ -1664,7 +2205,7 @@ Answer: [A/B/C/D]
     markedQuestions = {};
     isPaused = false;
 
-    const mins = parseInt(document.getElementById('mockMinutes').value) || 15;
+    const mins = parseInt(document.getElementById('mockMinutes').value) || defaultMinutesForQuestionCount(testQueue.length);
     secondsLeft = mins * 60;
     clearInterval(timerInterval);
     timerInterval = setInterval(() => {
@@ -1882,6 +2423,7 @@ Answer: [A/B/C/D]
     }
     renderTrafficPill();
     syncAdminSuggestionUI();
+    syncCAAdminButtons();
   }
 
   async function chatSignup() {
@@ -2176,13 +2718,13 @@ Answer: [A/B/C/D]
     openChatScreen, chatSignup, chatLogin, chatLogout, renderChatUsers,
     openOnlineModal, closeOnlineModal,
     openSuggestionModal, closeSuggestionModal, submitSuggestion, loadAdminSuggestions, deleteSuggestion,
-    openQuoteModal, closeQuoteModal, saveQuoteOfTheDay,
+    openQuoteModal, closeQuoteModal, saveQuoteOfTheDay, resetQuoteToStudyRotation,
+    openCADatesScreen, loadCADates, openCADay, pickCAMcqOption, openCAEditor, saveCurrentAffairsDay, deleteCADate,
     showFeatureGuide, copyStrictPrompt,
     deleteQuestion, deleteTopic, deleteSubject
   };
 
   renderQuoteUI();
-  loadQuoteOfTheDay();
   loadTopicsIndex();
   initVisitsAndPresence();
 </script>
