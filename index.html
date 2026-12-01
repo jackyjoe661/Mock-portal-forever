@@ -415,6 +415,31 @@
     padding: 12px 15px 14px; border-top: 1px solid var(--border); background: #ffffff;
     font-size: 13.5px; line-height: 1.62; color: var(--text); white-space: pre-wrap;
   }
+  .ca-static-connect-box {
+    margin: 10px 0;
+    padding: 11px 13px;
+    background: #eef6ff;
+    border: 1px solid #cbd8e8;
+    border-left: 4px solid #3b82f6;
+    border-radius: 10px;
+    color: #263244;
+    font-size: 13.5px;
+    line-height: 1.58;
+    white-space: pre-wrap;
+  }
+  .ca-static-connect-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #1d4ed8;
+    background: #dbeafe;
+    border: 1px solid #bfdbfe;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
   .ca-trap-box {
     padding: 14px 16px; border: 1.5px solid var(--amber-border); border-left: 4px solid var(--amber);
     border-radius: 12px; background: var(--amber-bg); margin-top: 12px; margin-bottom: 14px;
@@ -660,6 +685,7 @@
 • Point 2...
 [Static Connect]
 • Point A...
+[Exam Angle]
 
 ### 2. Governance & Digital India: 140th Mann Ki Baat
 • Point 1..."></textarea>
@@ -1104,7 +1130,7 @@ Answer: B
   let caMcqAnswers = {};
   let allCAEventsExpanded = false;
 
-    function parseEventsBlock(rawText) {
+  function parseEventsBlock(rawText) {
     const clean = String(rawText || "").trim();
     if (!clean) return [];
 
@@ -1163,6 +1189,44 @@ Answer: B
     }
 
     return events;
+  }
+
+  function escapeHtmlText(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function formatEventBodyWithStaticConnect(rawBody) {
+    const text = String(rawBody || "");
+    const startMatch = text.match(/\[?\s*static\s*connect\s*\]?/i);
+    if (!startMatch) {
+      return escapeHtmlText(text);
+    }
+
+    const startIdx = startMatch.index;
+    const beforePart = text.slice(0, startIdx).trim();
+    const afterStart = text.slice(startIdx + startMatch[0].length);
+
+    const endMatch = afterStart.match(/\[?\s*exam\s*angle\s*\]?/i);
+    const staticInner = (endMatch ? afterStart.slice(0, endMatch.index) : afterStart).trim();
+    const remainingPart = endMatch ? afterStart.slice(endMatch.index).trim() : "";
+
+    let html = "";
+    if (beforePart) {
+      html += `<div>${escapeHtmlText(beforePart)}</div>`;
+    }
+    html += `
+      <div class="ca-static-connect-box">
+        <span class="ca-static-connect-label">Static Connect</span>
+        <div>${escapeHtmlText(staticInner)}</div>
+      </div>
+    `;
+    if (remainingPart) {
+      html += `<div>${escapeHtmlText(remainingPart)}</div>`;
+    }
+    return html;
   }
 
   function parseMcqBlockText(rawText) {
@@ -1365,7 +1429,7 @@ Answer: B
               <div class="ca-event-title">${idx + 1}. ${ev.title}</div>
               <span class="ca-event-chevron">▾</span>
             </summary>
-            <div class="ca-event-body">${ev.body}</div>
+            <div class="ca-event-body">${formatEventBodyWithStaticConnect(ev.body)}</div>
           </details>
         `).join("")
       : `<div class="ca-event-collapse"><div class="ca-event-body" style="color:var(--muted);">Is date ke events abhi add nahi hue hain.</div></div>`;
