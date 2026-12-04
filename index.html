@@ -121,6 +121,20 @@
   .home-action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
   .home-action-row .btn { flex: 1 1 calc(33.333% - 8px); min-width: 105px; padding: 10px 12px; font-size: 13px; }
 
+  /* RECYCLE BIN ITEMS */
+  .rb-item {
+    border: 1.5px solid var(--border); border-left: 4px solid var(--amber); border-radius: 12px;
+    padding: 12px 14px; background: #fbfdfc; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+  }
+  .rb-badge {
+    font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
+    background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border);
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .rb-title { font-size: 14px; font-weight: 700; color: var(--dark); margin-top: 5px; white-space: pre-wrap; word-break: break-word; }
+  .rb-meta { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
   /* IMPORTANT LINKS MODAL BOX */
   .imp-link-item {
     border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 13px;
@@ -587,6 +601,9 @@
       <a class="btn btn-soft" href="tg://resolve?domain=library617" target="_blank" style="text-decoration:none;">📚 Library</a>
       <button class="btn btn-outline" onclick="window.app.openImpLinksModal()">🔗 Imp Links</button>
       <button class="btn btn-outline" onclick="window.app.openSuggestionModal()">💡 Suggestion</button>
+      <button class="btn btn-outline hidden" id="btnAdminUnlock" onclick="window.app.openAdminCodeModal()">🔑 Admin Code</button>
+      <button class="btn btn-soft hidden" id="btnAdminLock" onclick="window.app.lockAdminMode()">🔒 Lock Admin</button>
+      <button class="btn btn-outline hidden" id="btnOpenRecycleBin" onclick="window.app.openRecycleBinScreen()">🗑️ Recycle Bin (<span id="recycleBinCountBadge">0</span>)</button>
     </div>
 
     <!-- CLEAN COLLAPSIBLE DROPDOWN FOR FEATURES GUIDE -->
@@ -645,6 +662,22 @@
         <option value="ALL">All Subjects</option>
       </select>
       <div id="topicsList"><p style="text-align:center; color:var(--muted);">Loading topics...</p></div>
+    </div>
+  </div>
+
+  <!-- RECYCLE BIN SCREEN -->
+  <div id="recycleBinScreen" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="window.app.showScreen('homeScreen')">← Home</button>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-soft btn-sm" onclick="window.app.loadRecycleBinItems()">🔄 Refresh</button>
+          <button class="btn btn-danger btn-sm" onclick="window.app.emptyRecycleBin()">Empty Bin</button>
+        </div>
+      </div>
+      <h2 style="margin:0 0 4px; color:var(--dark);">🗑️ Recycle Bin</h2>
+      <p style="margin:0 0 14px; font-size:12.5px; color:var(--muted);">Galti se delete hue items yahan aate hain. <b>Restore</b> dabakar wapas recover kar sakte hain.</p>
+      <div id="recycleBinList"><p style="text-align:center; color:var(--muted);">Loading recycle bin...</p></div>
     </div>
   </div>
 
@@ -912,6 +945,22 @@ Answer: B
 
 </div>
 
+<!-- ADMIN SECRET CODE MODAL -->
+<div id="adminCodeModal" class="modal hidden" onclick="if(event.target === this) window.app.closeAdminCodeModal()">
+  <div class="modal-content" style="max-width: 380px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:16px; color:var(--dark);">🔑 Enter Admin Secret Code</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="window.app.closeAdminCodeModal()">✕</button>
+    </div>
+    <p style="margin:0 0 12px; font-size:12px; color:var(--muted);">
+      Firebase (`admin_config/secret`) mein save kiya gaya secret code daalein.
+    </p>
+    <label>Secret Code *</label>
+    <input type="password" id="inpAdminSecretCode" placeholder="Apna secret code likhein">
+    <button type="button" class="btn btn-primary btn-block" id="btnVerifyAdminCode" onclick="window.app.verifyAdminSecretCode()">Unlock Admin</button>
+  </div>
+</div>
+
 <!-- BACK / REFRESH CONFIRMATION POP-UP MODAL -->
 <div id="navConfirmModal" class="modal hidden">
   <div class="modal-content" style="max-width: 380px; text-align:center;">
@@ -938,7 +987,7 @@ Answer: B
 
     <div id="lpChoiceButtons" class="grid-2">
       <button type="button" class="btn btn-primary" id="lpEditBtn" onclick="window.app.openLongPressEditor()">✏️ Edit</button>
-      <button type="button" class="btn btn-danger" id="lpDeleteBtn" onclick="window.app.confirmLongPressDelete()">🗑 Delete</button>
+      <button type="button" class="btn btn-danger" id="lpDeleteBtn" onclick="window.app.confirmLongPressDelete()">🗑 Move to Bin</button>
     </div>
 
     <div id="lpEditorForm" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1.5px solid var(--border);">
@@ -1087,6 +1136,8 @@ Answer: B
   const quoteDocRef = doc(db, "quote_of_the_day", "current");
   const currentAffairsCol = collection(db, "daily_current_affairs");
   const impLinksCol = collection(db, "important_links");
+  const recycleBinCol = collection(db, "recycle_bin");
+  const adminConfigSecretRef = doc(db, "admin_config", "secret");
 
   const sessionId = "v_" + Math.random().toString(36).slice(2, 11);
   const localParticipantId = localStorage.getItem("mockParticipantId") || ("u_" + Math.random().toString(36).slice(2, 10));
@@ -1160,8 +1211,271 @@ Answer: B
     notify.timer = setTimeout(() => { box.style.display = "none"; }, 3200);
   }
 
-  const ADMIN_EMAILS = ["jackyjoe661@gmail.com", "jyotibhosale2910@gmail.com"];
-  const isAdmin = () => ADMIN_EMAILS.includes((currentChatUser?.email || "").toLowerCase());
+  // ---------------- SECRET CODE ADMIN UNLOCK ----------------
+  let isSecretAdminUnlocked = sessionStorage.getItem("secretAdminUnlocked") === "1";
+  const isAdmin = () => Boolean(currentChatUser && isSecretAdminUnlocked);
+
+  function syncAdminAccessUI() {
+    const unlockBtn = document.getElementById("btnAdminUnlock");
+    const lockBtn = document.getElementById("btnAdminLock");
+    const active = isAdmin();
+
+    if (unlockBtn) unlockBtn.classList.toggle("hidden", !currentChatUser || active);
+    if (lockBtn) lockBtn.classList.toggle("hidden", !currentChatUser || !active);
+
+    renderTrafficPill();
+    syncAdminSuggestionUI();
+    syncCAAdminButtons();
+    syncAdminImpLinksUI();
+    syncRecycleBinUI();
+    renderTopics();
+    attachLongPressHandlers();
+  }
+
+  function openAdminCodeModal() {
+    if (!currentChatUser) {
+      return notify("Pehle Chat mein Login karein, phir Admin Code daalein.");
+    }
+    document.getElementById("inpAdminSecretCode").value = "";
+    document.getElementById("adminCodeModal").classList.remove("hidden");
+    setTimeout(() => document.getElementById("inpAdminSecretCode")?.focus(), 50);
+  }
+
+  function closeAdminCodeModal() {
+    document.getElementById("adminCodeModal").classList.add("hidden");
+  }
+
+  async function verifyAdminSecretCode() {
+    if (!currentChatUser) return notify("Pehle Login karein.");
+    const enteredCode = document.getElementById("inpAdminSecretCode").value.trim();
+    if (!enteredCode) return alert("Kripya secret code daalein.");
+
+    const btn = document.getElementById("btnVerifyAdminCode");
+    btn.disabled = true;
+    btn.innerText = "Checking...";
+
+    try {
+      const snap = await getDoc(adminConfigSecretRef);
+      const savedCode = snap.exists() ? String(snap.data().code || "").trim() : "";
+
+      if (!savedCode) {
+        alert("Firebase mein admin_config/secret me 'code' set nahi mila.");
+        return;
+      }
+
+      if (enteredCode === savedCode) {
+        isSecretAdminUnlocked = true;
+        sessionStorage.setItem("secretAdminUnlocked", "1");
+        closeAdminCodeModal();
+        syncAdminAccessUI();
+        notify("Admin mode unlock ho gaya!");
+      } else {
+        alert("Galat secret code!");
+      }
+    } catch (err) {
+      alert("Code check karne mein error: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Unlock Admin";
+    }
+  }
+
+  function lockAdminMode() {
+    isSecretAdminUnlocked = false;
+    sessionStorage.removeItem("secretAdminUnlocked");
+    syncAdminAccessUI();
+    notify("Admin mode lock ho gaya.");
+  }
+
+  // ---------------- RECYCLE BIN (SOFT DELETE + RESTORE + PERMANENT DELETE) ----------------
+  let recycleBinItems = [];
+
+  function syncRecycleBinUI() {
+    const btn = document.getElementById("btnOpenRecycleBin");
+    if (!btn) return;
+    btn.classList.toggle("hidden", !isAdmin());
+    if (isAdmin()) {
+      refreshRecycleBinBadge();
+    }
+  }
+
+  async function refreshRecycleBinBadge() {
+    if (!isAdmin()) return;
+    try {
+      const snap = await getDocs(recycleBinCol);
+      const badge = document.getElementById("recycleBinCountBadge");
+      if (badge) badge.innerText = String(snap.size);
+    } catch (e) {}
+  }
+
+  async function moveToRecycleBin({ itemType, title, subtitle = "", originalId = "", payload = {} }) {
+    await addDoc(recycleBinCol, {
+      itemType,
+      title: String(title || "Deleted Item"),
+      subtitle: String(subtitle || ""),
+      originalId: String(originalId || ""),
+      payload,
+      deletedBy: currentChatUser?.email || "admin",
+      deletedAt: Date.now()
+    });
+    await refreshRecycleBinBadge();
+  }
+
+  async function openRecycleBinScreen() {
+    if (!isAdmin()) return notify("Sirf Admin hi Recycle Bin dekh sakta hai.");
+    showScreen("recycleBinScreen");
+    await loadRecycleBinItems();
+  }
+
+  async function loadRecycleBinItems() {
+    if (!isAdmin()) return;
+    const listBox = document.getElementById("recycleBinList");
+    listBox.innerHTML = `<p style="text-align:center; color:var(--muted);">Loading recycle bin...</p>`;
+
+    try {
+      const snap = await getDocs(query(recycleBinCol, orderBy("deletedAt", "desc")));
+      recycleBinItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const badge = document.getElementById("recycleBinCountBadge");
+      if (badge) badge.innerText = String(recycleBinItems.length);
+
+      if (recycleBinItems.length === 0) {
+        listBox.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px 0;">Recycle Bin khali hai.</p>`;
+        return;
+      }
+
+      const typeLabels = {
+        topic: "Topic + Questions",
+        question: "MCQ Question",
+        ca_date: "Daily Current Affairs",
+        imp_link: "Important Link",
+        suggestion: "Suggestion"
+      };
+
+      listBox.innerHTML = recycleBinItems.map(item => {
+        const dt = item.deletedAt ? new Date(item.deletedAt).toLocaleString([], { dateStyle: "short", timeStyle: "short" }) : "";
+        const label = typeLabels[item.itemType] || item.itemType || "Item";
+        return `
+          <div class="rb-item">
+            <div style="min-width:0; flex:1;">
+              <span class="rb-badge">${escapeHtmlText(label)}</span>
+              <div class="rb-title">${escapeHtmlText(item.title || "")}</div>
+              <div class="rb-meta">${escapeHtmlText(item.subtitle || "")}${dt ? ` • Deleted: ${dt}` : ""}</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="window.app.restoreRecycleItem('${item.id}')">♻️ Restore</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="window.app.deleteRecycleItemForever('${item.id}')">Delete Forever</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    } catch (err) {
+      listBox.innerHTML = `<p style="color:var(--red); font-size:13px;">Recycle bin load error: ${err.message}</p>`;
+    }
+  }
+
+  async function restoreRecycleItem(binId) {
+    if (!isAdmin()) return;
+    const item = recycleBinItems.find(x => x.id === binId);
+    if (!item) return;
+
+    try {
+      const p = item.payload || {};
+
+      if (item.itemType === "topic") {
+        const topicMeta = p.topicMeta || {};
+        const questions = Array.isArray(p.questions) ? p.questions : [];
+        const tKey = topicMeta.id || item.originalId || makeTopicKey(topicMeta.subject || "General", topicMeta.topic || "Topic");
+        await setDoc(doc(topicsCol, tKey), {
+          subject: topicMeta.subject || "General",
+          topic: topicMeta.topic || item.title,
+          count: questions.length || (topicMeta.count || 0),
+          updatedAt: Date.now()
+        }, { merge: true });
+
+        for (let i = 0; i < questions.length; i += 450) {
+          const batch = writeBatch(db);
+          questions.slice(i, i + 450).forEach(qItem => {
+            const { id, ...cleanQ } = qItem;
+            const targetRef = id ? doc(mcqsCol, id) : doc(mcqsCol);
+            batch.set(targetRef, { ...cleanQ, topicKey: tKey }, { merge: true });
+          });
+          await batch.commit();
+        }
+        delete topicCache[tKey];
+        saveTopicCache();
+        await loadTopicsIndex();
+      } else if (item.itemType === "question") {
+        const qData = p.questionData || {};
+        const qId = qData.id || item.originalId;
+        const { id, ...cleanQ } = qData;
+        if (qId) {
+          await setDoc(doc(mcqsCol, qId), cleanQ, { merge: true });
+        } else {
+          await addDoc(mcqsCol, cleanQ);
+        }
+        if (cleanQ.topicKey) {
+          await setDoc(doc(topicsCol, cleanQ.topicKey), { count: increment(1), updatedAt: Date.now() }, { merge: true });
+          delete topicCache[cleanQ.topicKey];
+          saveTopicCache();
+        }
+        await loadTopicsIndex();
+      } else if (item.itemType === "ca_date") {
+        const caData = p.caData || {};
+        const dId = caData.dateId || item.originalId;
+        if (dId) {
+          const { id, ...cleanCa } = caData;
+          await setDoc(doc(db, "daily_current_affairs", dId), { ...cleanCa, dateId: dId, updatedAt: Date.now() }, { merge: true });
+        }
+      } else if (item.itemType === "imp_link") {
+        const linkData = p.linkData || {};
+        const { id, ...cleanLink } = linkData;
+        await addDoc(impLinksCol, {
+          title: cleanLink.title || item.title,
+          url: cleanLink.url || "",
+          description: cleanLink.description || "",
+          createdAt: cleanLink.createdAt || Date.now()
+        });
+        await loadImportantLinks();
+      } else if (item.itemType === "suggestion") {
+        const sugData = p.sugData || {};
+        await addDoc(suggestionsCol, {
+          name: sugData.name || "Anonymous",
+          suggestion: sugData.suggestion || item.title,
+          userId: sugData.userId || null,
+          createdAt: serverTimestamp()
+        });
+      }
+
+      await deleteDoc(doc(db, "recycle_bin", binId));
+      notify("Item restore ho gaya!");
+      await loadRecycleBinItems();
+    } catch (err) {
+      alert("Restore error: " + err.message);
+    }
+  }
+
+  async function deleteRecycleItemForever(binId) {
+    if (!isAdmin() || !confirm("Kya aap is item ko hamesha ke liye delete karna chahte hain? (Wapas recover nahi hoga)")) return;
+    try {
+      await deleteDoc(doc(db, "recycle_bin", binId));
+      notify("Permanently deleted!");
+      await loadRecycleBinItems();
+    } catch (err) {
+      alert("Delete error: " + err.message);
+    }
+  }
+
+  async function emptyRecycleBin() {
+    if (!isAdmin() || recycleBinItems.length === 0) return;
+    if (!confirm(`Recycle Bin ke sabhi ${recycleBinItems.length} items hamesha ke liye delete karein?`)) return;
+    try {
+      await deleteDocsByQuery(recycleBinCol);
+      notify("Recycle Bin khali ho gayi!");
+      await loadRecycleBinItems();
+    } catch (err) {
+      alert("Error: " + err.message);
+    }
+  }
 
   // ---------------- BACK / REFRESH POP-UP CONFIRMATION ----------------
   let pendingNavAction = null;
@@ -1491,7 +1805,7 @@ Answer: B
 
   async function confirmLongPressDelete() {
     if (!isAdmin() || !lpContext) return;
-    if (!confirm(`Kya aap is "${lpContext.label}" ko delete karna chahte hain?`)) return;
+    if (!confirm(`Kya aap is "${lpContext.label}" ko Recycle Bin mein bhejna chahte hain?`)) return;
 
     try {
       const t = lpContext.type;
@@ -1503,7 +1817,7 @@ Answer: B
         await deleteDoc(quoteDocRef).catch(() => {});
         currentQuoteData = pickNextStudyQuote();
         renderQuoteUI();
-        notify("Custom quote delete ho gaya; auto study quote wapas aa gaya.");
+        notify("Custom quote hat gaya; auto study quote wapas aa gaya.");
       } else if (t === "topic") {
         await deleteTopic(d.id, d.topic);
       } else if (t === "question") {
@@ -1811,10 +2125,20 @@ Answer: B
   }
 
   async function deleteImportantLink(id) {
-    if (!isAdmin() || !confirm("Is link ko delete karein?")) return;
+    if (!isAdmin() || !confirm("Is link ko Recycle Bin mein bhejein?")) return;
     try {
+      const linkItem = impLinksCache.find(l => l.id === id);
+      if (linkItem) {
+        await moveToRecycleBin({
+          itemType: "imp_link",
+          title: linkItem.title || linkItem.url,
+          subtitle: linkItem.url || "",
+          originalId: id,
+          payload: { linkData: linkItem }
+        });
+      }
       await deleteDoc(doc(db, "important_links", id));
-      notify("Link deleted!");
+      notify("Link Recycle Bin mein move ho gaya!");
       await loadImportantLinks();
     } catch (err) {
       alert("Delete error: " + err.message);
@@ -2357,11 +2681,21 @@ Answer: B
   }
 
   async function deleteCADate(dateId) {
-    if (!isAdmin() || !confirm(`Date "${dateId}" ka Current Affairs delete karein?`)) return;
+    if (!isAdmin() || !confirm(`Date "${dateId}" ka Current Affairs Recycle Bin mein bhejein?`)) return;
     try {
+      const snap = await getDoc(doc(db, "daily_current_affairs", dateId));
+      if (snap.exists()) {
+        await moveToRecycleBin({
+          itemType: "ca_date",
+          title: `Daily CA: ${dateId}`,
+          subtitle: `${(snap.data().mcqs || []).length} MCQs`,
+          originalId: dateId,
+          payload: { caData: { id: snap.id, dateId: snap.id, ...snap.data() } }
+        });
+      }
       await deleteDoc(doc(db, "daily_current_affairs", dateId));
       if (activeCADateDoc?.dateId === dateId) activeCADateDoc = null;
-      notify(`${dateId} deleted!`);
+      notify(`${dateId} Recycle Bin mein move ho gaya!`);
       await openCADatesScreen();
     } catch (err) {
       alert("Delete error: " + err.message);
@@ -2594,6 +2928,8 @@ Answer: [A/B/C/D]
   }
 
   // ---------------- SUGGESTION BOX + ADMIN VIEW LOGIC ----------------
+  let adminSuggestionsCache = [];
+
   function syncAdminSuggestionUI() {
     const sec = document.getElementById("adminSuggestionsSection");
     if (!sec) return;
@@ -2611,22 +2947,22 @@ Answer: [A/B/C/D]
     listBox.innerHTML = `<p style="font-size:12px; color:var(--muted); margin:0;">Loading suggestions...</p>`;
     try {
       const snap = await getDocs(query(suggestionsCol, orderBy("createdAt", "desc")));
-      if (snap.empty) {
+      adminSuggestionsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (adminSuggestionsCache.length === 0) {
         listBox.innerHTML = `<p style="font-size:12px; color:var(--muted); margin:0;">Abhi koi suggestion nahi aaya hai.</p>`;
         return;
       }
-      listBox.innerHTML = snap.docs.map(d => {
-        const item = d.data();
+      listBox.innerHTML = adminSuggestionsCache.map(item => {
         const dt = item.createdAt?.toDate?.();
         const timeStr = dt ? dt.toLocaleString([], { dateStyle: "short", timeStyle: "short" }) : "";
         const safeJson = escapeHtmlText(JSON.stringify({ name: item.name || "", suggestion: item.suggestion || "" }));
         return `
-          <div class="sug-item" data-lp-type="suggestion" data-sug-id="${d.id}" data-sug-json="${safeJson}">
+          <div class="sug-item" data-lp-type="suggestion" data-sug-id="${item.id}" data-sug-json="${safeJson}">
             <div class="sug-item-head">
               <b>${escapeHtmlText(item.name || "Anonymous")}</b>
               <div style="display:flex; align-items:center; gap:6px;">
                 <span style="color:var(--muted); font-size:11px;">${timeStr}</span>
-                <button type="button" class="btn btn-danger btn-sm" style="padding:2px 7px; font-size:11px;" onclick="window.app.deleteSuggestion('${d.id}')">🗑</button>
+                <button type="button" class="btn btn-danger btn-sm" style="padding:2px 7px; font-size:11px;" onclick="window.app.deleteSuggestion('${item.id}')">🗑</button>
               </div>
             </div>
             <div class="sug-item-body">${escapeHtmlText(item.suggestion || "")}</div>
@@ -2640,10 +2976,20 @@ Answer: [A/B/C/D]
   }
 
   async function deleteSuggestion(id) {
-    if (!isAdmin() || !confirm("Is suggestion ko delete karein?")) return;
+    if (!isAdmin() || !confirm("Is suggestion ko Recycle Bin mein bhejein?")) return;
     try {
+      const item = adminSuggestionsCache.find(s => s.id === id);
+      if (item) {
+        await moveToRecycleBin({
+          itemType: "suggestion",
+          title: item.suggestion || "Suggestion",
+          subtitle: `By: ${item.name || "Anonymous"}`,
+          originalId: id,
+          payload: { sugData: item }
+        });
+      }
       await deleteDoc(doc(db, "suggestions", id));
-      notify("Suggestion deleted!");
+      notify("Suggestion Recycle Bin mein move ho gaya!");
       await loadAdminSuggestions();
     } catch (err) {
       alert("Delete error: " + err.message);
@@ -2841,6 +3187,7 @@ Answer: [A/B/C/D]
     publicDisplayOnlineCount = randomPublicOnlineCount();
     rotateStudyQuoteOnRefresh();
     await loadTopicsIndex();
+    await refreshRecycleBinBadge();
     try {
       const statSnap = await getDoc(statsDocRef);
       if (statSnap.exists()) totalVisitsCount = statSnap.data().totalVisits || 0;
@@ -2877,7 +3224,7 @@ Answer: [A/B/C/D]
   }
 
   function showScreen(id) {
-    ['homeScreen', 'addScreen', 'topicDetailScreen', 'testScreen', 'reviewScreen', 'chatScreen', 'caDatesScreen', 'caDayScreen', 'caEditorScreen'].forEach(s => {
+    ['homeScreen', 'addScreen', 'topicDetailScreen', 'testScreen', 'reviewScreen', 'chatScreen', 'caDatesScreen', 'caDayScreen', 'caEditorScreen', 'recycleBinScreen'].forEach(s => {
       document.getElementById(s).classList.add('hidden');
     });
     document.getElementById(id).classList.remove('hidden');
@@ -2892,7 +3239,7 @@ Answer: [A/B/C/D]
     document.getElementById('tdSubject').innerText = subject.toUpperCase();
     document.getElementById('tdMyAccuracy').innerText = getMyAccuracyText(topicKey);
     document.getElementById('tdTopic').innerText = topic;
-    document.getElementById('tdStats').innerText = "Loading questions...";
+    document.getElementById('tdStats').innerText = "Loading topic questions...";
     document.getElementById('btnFullMock').disabled = true;
     document.getElementById('btnWrongMock').disabled = true;
 
@@ -3331,11 +3678,7 @@ Answer: [A/B/C/D]
       document.getElementById("myChatLabel").innerText =
         (currentChatProfile?.displayName || "User") + " (" + currentChatUser.email + ")";
     }
-    renderTrafficPill();
-    syncAdminSuggestionUI();
-    syncCAAdminButtons();
-    syncAdminImpLinksUI();
-    attachLongPressHandlers();
+    syncAdminAccessUI();
   }
 
   async function chatSignup() {
@@ -3349,7 +3692,6 @@ Answer: [A/B/C/D]
         uid: result.user.uid,
         displayName: name,
         email: email,
-        authtokenId: password,
         createdAt: serverTimestamp()
       });
       notify("Account created successfully!");
@@ -3370,6 +3712,8 @@ Answer: [A/B/C/D]
 
   async function chatLogout() {
     if (stopChatMessages) stopChatMessages();
+    isSecretAdminUnlocked = false;
+    sessionStorage.removeItem("secretAdminUnlocked");
     await signOut(auth);
   }
 
@@ -3381,6 +3725,8 @@ Answer: [A/B/C/D]
     }
 
     if (!user) {
+      isSecretAdminUnlocked = false;
+      sessionStorage.removeItem("secretAdminUnlocked");
       currentChatProfile = null;
       document.getElementById("chatConversationPane").innerHTML =
         `<div style="margin:auto; text-align:center; color:var(--muted); padding:20px;"><p>Select a person to start chatting.</p></div>`;
@@ -3553,7 +3899,18 @@ Answer: [A/B/C/D]
   }
 
   async function deleteQuestion(id) {
-    if (!isAdmin() || !confirm("Is question ko delete karein?")) return;
+    if (!isAdmin() || !confirm("Is question ko Recycle Bin mein bhejein?")) return;
+    const qSnap = await getDoc(doc(db, "mcqs", id));
+    if (qSnap.exists()) {
+      const qObj = { id: qSnap.id, ...qSnap.data() };
+      await moveToRecycleBin({
+        itemType: "question",
+        title: qObj.question || "Question",
+        subtitle: `${qObj.subject || ""} • ${qObj.topic || ""}`,
+        originalId: id,
+        payload: { questionData: qObj }
+      });
+    }
     await deleteDoc(doc(db, "mcqs", id));
     if (selectedTopicKey) await setDoc(doc(topicsCol, selectedTopicKey), { count: increment(-1), updatedAt: Date.now() }, { merge: true });
     currentTopicQuestions = currentTopicQuestions.filter(x => x.id !== id);
@@ -3561,30 +3918,55 @@ Answer: [A/B/C/D]
     const i = testQueue.findIndex(x => x.id === id);
     if (i !== -1) { testQueue.splice(i, 1); if (currentIdx >= testQueue.length) currentIdx = Math.max(0, testQueue.length - 1); }
     await loadTopicsIndex();
-    notify("Question deleted!");
+    notify("Question Recycle Bin mein move ho gaya!");
     testQueue.length ? renderQuestion() : (clearInterval(timerInterval), showScreen('homeScreen'));
   }
 
   async function deleteTopic(topicKey, topicName) {
-    if (!isAdmin() || !confirm(`Topic "${topicName}" aur uske sabhi questions delete karein?`)) return;
+    if (!isAdmin() || !confirm(`Topic "${topicName}" aur uske sabhi questions Recycle Bin mein bhejein?`)) return;
+    const topicMeta = topicsListData.find(t => t.id === topicKey) || { id: topicKey, topic: topicName, subject: "" };
+    const qSnap = await getDocs(query(mcqsCol, where("topicKey", "==", topicKey)));
+    const questions = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    await moveToRecycleBin({
+      itemType: "topic",
+      title: topicMeta.topic || topicName,
+      subtitle: `${topicMeta.subject || ""} • ${questions.length} Questions`,
+      originalId: topicKey,
+      payload: { topicMeta, questions }
+    });
+
     await deleteDocsByQuery(query(mcqsCol, where("topicKey", "==", topicKey)));
     await deleteDoc(doc(topicsCol, topicKey));
     delete topicCache[topicKey];
     saveTopicCache();
     await loadTopicsIndex();
     showScreen('homeScreen');
-    notify("Topic deleted!");
+    notify("Topic Recycle Bin mein move ho gaya!");
   }
 
   async function deleteSubject(subjectName) {
-    if (!isAdmin() || !confirm(`Subject "${subjectName}" aur uske sabhi topics/questions delete karein?`)) return;
+    if (!isAdmin() || !confirm(`Subject "${subjectName}" aur uske sabhi topics/questions Recycle Bin mein bhejein?`)) return;
+    const tSnap = await getDocs(query(topicsCol, where("subject", "==", subjectName)));
+    for (const tDoc of tSnap.docs) {
+      const tMeta = { id: tDoc.id, ...tDoc.data() };
+      const qSnap = await getDocs(query(mcqsCol, where("topicKey", "==", tDoc.id)));
+      const questions = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      await moveToRecycleBin({
+        itemType: "topic",
+        title: tMeta.topic || tDoc.id,
+        subtitle: `${subjectName} • ${questions.length} Questions`,
+        originalId: tDoc.id,
+        payload: { topicMeta: tMeta, questions }
+      });
+    }
     await deleteDocsByQuery(query(mcqsCol, where("subject", "==", subjectName)));
     await deleteDocsByQuery(query(topicsCol, where("subject", "==", subjectName)));
     Object.keys(topicCache).forEach(k => { if (k.startsWith(subjectName.trim().toLowerCase() + "___")) delete topicCache[k]; });
     saveTopicCache();
     await loadTopicsIndex();
     showScreen('homeScreen');
-    notify("Subject deleted!");
+    notify("Subject ke sabhi topics Recycle Bin mein move ho gaye!");
   }
 
   const _origRenderQuestion = renderQuestion;
@@ -3634,6 +4016,8 @@ Answer: [A/B/C/D]
     openCADatesScreen, loadCADates, openCADay, toggleAllCAEvents, pickCAMcqOption, openCAEditor, saveCurrentAffairsDay, deleteCADate,
     showFeatureGuide, copyStrictPrompt,
     openImpLinksModal, closeImpLinksModal, addImportantLink, deleteImportantLink,
+    openRecycleBinScreen, loadRecycleBinItems, restoreRecycleItem, deleteRecycleItemForever, emptyRecycleBin,
+    openAdminCodeModal, closeAdminCodeModal, verifyAdminSecretCode, lockAdminMode,
     closeLongPressModal, openLongPressEditor, saveLongPressEdit, confirmLongPressDelete,
     cancelNavAction, proceedNavAction,
     deleteQuestion, deleteTopic, deleteSubject
