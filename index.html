@@ -33,7 +33,20 @@
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 44px; -webkit-font-smoothing: antialiased; }
 
-    /* HEADER */
+  /* LONG-PRESS ADMIN TARGET VISUAL FEEDBACK */
+  [data-lp-type] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    transition: transform 0.12s ease, outline-color 0.12s ease;
+  }
+  .lp-pressing {
+    transform: scale(0.988);
+    outline: 2px dashed var(--primary) !important;
+    outline-offset: 2px;
+  }
+
+  /* HEADER */
   .header {
     background: var(--primary); padding: 14px 18px; border-bottom: 1.5px solid var(--primary-hover);
     display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100;
@@ -50,7 +63,6 @@
     background: rgba(255, 255, 255, 0.15); color: #ffffff; padding: 4px 10px;
     border-radius: 10px; font-size: 11px; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.25);
   }
-
 
   /* LAYOUT & SOLID CARDS */
   .container { max-width: 760px; margin: 18px auto; padding: 0 14px; }
@@ -558,7 +570,7 @@
 
   <div id="homeScreen">
     <!-- QUOTE OF THE DAY -->
-    <div class="quote-card">
+    <div class="quote-card" data-lp-type="quote">
       <div style="min-width:0;">
         <div class="quote-tag">✨ Quote of the Day</div>
         <div class="quote-text" id="qotdText">"Consistency over intensity builds calm mastery."</div>
@@ -822,7 +834,7 @@ Answer: B
       </div>
 
       <div id="questionArea">
-        <div class="q-text" id="qText">Question text</div>
+        <div class="q-text" id="qText" data-lp-type="question">Question text</div>
         <div id="mnemonicDropdownContainer"></div>
         <div id="optionsContainer"></div>
       </div>
@@ -898,6 +910,30 @@ Answer: B
     </div>
   </div>
 
+</div>
+
+<!-- ADMIN LONG-PRESS ACTION MENU MODAL -->
+<div id="adminLongPressModal" class="modal hidden" onclick="if(event.target === this) window.app.closeLongPressModal()">
+  <div class="modal-content" style="max-width: 460px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <h3 style="margin:0; font-size:16px; color:var(--dark);" id="lpModalTitle">Admin Actions</h3>
+      <button class="btn btn-outline btn-sm" onclick="window.app.closeLongPressModal()">✕</button>
+    </div>
+    <p id="lpModalPreview" style="margin:0 0 14px; font-size:12.5px; color:var(--muted); background:#fbfdfc; border:1px solid var(--border); padding:8px 10px; border-radius:8px; white-space:pre-wrap; max-height:90px; overflow-y:auto;"></p>
+
+    <div id="lpChoiceButtons" class="grid-2">
+      <button type="button" class="btn btn-primary" id="lpEditBtn" onclick="window.app.openLongPressEditor()">✏️ Edit</button>
+      <button type="button" class="btn btn-danger" id="lpDeleteBtn" onclick="window.app.confirmLongPressDelete()">🗑 Delete</button>
+    </div>
+
+    <div id="lpEditorForm" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1.5px solid var(--border);">
+      <div id="lpEditorFields"></div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button type="button" class="btn btn-outline" onclick="window.app.closeLongPressModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" id="lpSaveEditBtn" onclick="window.app.saveLongPressEdit()">Save Changes</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- IMPORTANT LINKS MODAL -->
@@ -1112,6 +1148,471 @@ Answer: B
   const ADMIN_EMAILS = ["jackyjoe661@gmail.com", "jyotibhosale2910@gmail.com"];
   const isAdmin = () => ADMIN_EMAILS.includes((currentChatUser?.email || "").toLowerCase());
 
+  // ---------------- LONG-PRESS EDIT & DELETE FOR ALL ADMIN CONTENT ----------------
+  let lpContext = null;
+
+  function openLongPressModal(ctx) {
+    if (!isAdmin()) return;
+    lpContext = ctx;
+    document.getElementById("lpModalTitle").innerText = `Admin Actions • ${ctx.label}`;
+    document.getElementById("lpModalPreview").innerText = ctx.preview || "";
+    document.getElementById("lpChoiceButtons").classList.remove("hidden");
+    document.getElementById("lpEditorForm").classList.add("hidden");
+    document.getElementById("lpEditorFields").innerHTML = "";
+    document.getElementById("adminLongPressModal").classList.remove("hidden");
+  }
+
+  function closeLongPressModal() {
+    document.getElementById("adminLongPressModal").classList.add("hidden");
+    lpContext = null;
+  }
+
+  function buildEditorFieldsHtml(type, data) {
+    if (type === "quote") {
+      return `
+        <label>Quote Text *</label>
+        <textarea id="lpF_text" style="min-height:85px; font-family:inherit;">${escapeHtmlText(data.text || "")}</textarea>
+        <label>Author</label>
+        <input type="text" id="lpF_author" value="${escapeHtmlText(data.author || "")}">
+      `;
+    }
+    if (type === "topic") {
+      return `
+        <label>Subject *</label>
+        <input type="text" id="lpF_subject" value="${escapeHtmlText(data.subject || "")}">
+        <label>Topic Name *</label>
+        <input type="text" id="lpF_topic" value="${escapeHtmlText(data.topic || "")}">
+      `;
+    }
+    if (type === "question") {
+      const opts = data.options || ["", "", "", ""];
+      const letters = ["A", "B", "C", "D"];
+      const ansChar = letters[data.answer ?? 0] || "A";
+      return `
+        <label>Question Text *</label>
+        <textarea id="lpF_qText" style="min-height:80px; font-family:inherit;">${escapeHtmlText(data.questionText || "")}</textarea>
+        <label>Option A</label>
+        <input type="text" id="lpF_opt0" value="${escapeHtmlText(opts[0] || "")}">
+        <label>Option B</label>
+        <input type="text" id="lpF_opt1" value="${escapeHtmlText(opts[1] || "")}">
+        <label>Option C</label>
+        <input type="text" id="lpF_opt2" value="${escapeHtmlText(opts[2] || "")}">
+        <label>Option D</label>
+        <input type="text" id="lpF_opt3" value="${escapeHtmlText(opts[3] || "")}">
+        <label>Correct Option (A / B / C / D)</label>
+        <select id="lpF_ans">
+          <option value="0" ${ansChar === "A" ? "selected" : ""}>A</option>
+          <option value="1" ${ansChar === "B" ? "selected" : ""}>B</option>
+          <option value="2" ${ansChar === "C" ? "selected" : ""}>C</option>
+          <option value="3" ${ansChar === "D" ? "selected" : ""}>D</option>
+        </select>
+        <label>Explanation</label>
+        <textarea id="lpF_exp" style="min-height:70px; font-family:inherit;">${escapeHtmlText(data.explanationText || "")}</textarea>
+        <label>Mnemonic</label>
+        <textarea id="lpF_mnem" style="min-height:60px; font-family:inherit;">${escapeHtmlText(data.sharedInfo || "")}</textarea>
+      `;
+    }
+    if (type === "ca_date") {
+      return `
+        <label>Events Content</label>
+        <textarea id="lpF_events" style="min-height:130px;">${escapeHtmlText(data.eventsRaw || "")}</textarea>
+        <label>Exam Traps</label>
+        <textarea id="lpF_traps" style="min-height:80px;">${escapeHtmlText(data.trapsRaw || "")}</textarea>
+      `;
+    }
+    if (type === "ca_event") {
+      return `
+        <label>Event Title *</label>
+        <input type="text" id="lpF_evTitle" value="${escapeHtmlText(data.title || "")}">
+        <label>Event Details *</label>
+        <textarea id="lpF_evBody" style="min-height:130px; font-family:inherit;">${escapeHtmlText(data.body || "")}</textarea>
+      `;
+    }
+    if (type === "ca_traps") {
+      return `
+        <label>Exam Traps Text *</label>
+        <textarea id="lpF_trapsText" style="min-height:120px; font-family:inherit;">${escapeHtmlText(data.trapsRaw || "")}</textarea>
+      `;
+    }
+    if (type === "imp_link") {
+      return `
+        <label>Link Title *</label>
+        <input type="text" id="lpF_linkTitle" value="${escapeHtmlText(data.title || "")}">
+        <label>URL *</label>
+        <input type="text" id="lpF_linkUrl" value="${escapeHtmlText(data.url || "")}">
+        <label>Description</label>
+        <textarea id="lpF_linkDesc" style="min-height:70px; font-family:inherit;">${escapeHtmlText(data.description || "")}</textarea>
+      `;
+    }
+    if (type === "suggestion") {
+      return `
+        <label>Name</label>
+        <input type="text" id="lpF_sugName" value="${escapeHtmlText(data.name || "")}">
+        <label>Suggestion *</label>
+        <textarea id="lpF_sugText" style="min-height:90px; font-family:inherit;">${escapeHtmlText(data.suggestion || "")}</textarea>
+      `;
+    }
+    return "";
+  }
+
+  function openLongPressEditor() {
+    if (!lpContext) return;
+    document.getElementById("lpChoiceButtons").classList.add("hidden");
+    const fieldsBox = document.getElementById("lpEditorFields");
+    fieldsBox.innerHTML = buildEditorFieldsHtml(lpContext.type, lpContext.data);
+    document.getElementById("lpEditorForm").classList.remove("hidden");
+  }
+
+  async function saveLongPressEdit() {
+    if (!isAdmin() || !lpContext) return;
+    const btn = document.getElementById("lpSaveEditBtn");
+    btn.disabled = true;
+    btn.innerText = "Saving...";
+
+    try {
+      const t = lpContext.type;
+      const d = lpContext.data;
+
+      if (t === "quote") {
+        const text = document.getElementById("lpF_text").value.trim();
+        const author = document.getElementById("lpF_author").value.trim() || "Study Circle";
+        if (!text) return alert("Quote khali nahi ho sakta.");
+        const payload = { text, author };
+        manualQuoteOverride = payload;
+        localStorage.setItem("manualQuoteOverride", JSON.stringify(payload));
+        await setDoc(quoteDocRef, { ...payload, updatedAt: serverTimestamp() }, { merge: true });
+        currentQuoteData = payload;
+        renderQuoteUI();
+      } else if (t === "topic") {
+        const newSubject = document.getElementById("lpF_subject").value.trim();
+        const newTopic = document.getElementById("lpF_topic").value.trim();
+        if (!newSubject || !newTopic) return alert("Subject aur Topic dono bharein.");
+        const newKey = makeTopicKey(newSubject, newTopic);
+        const oldKey = d.id;
+
+        if (newKey === oldKey) {
+          await setDoc(doc(topicsCol, oldKey), { subject: newSubject, topic: newTopic, updatedAt: Date.now() }, { merge: true });
+          const qSnap = await getDocs(query(mcqsCol, where("topicKey", "==", oldKey)));
+          for (let i = 0; i < qSnap.docs.length; i += 450) {
+            const batch = writeBatch(db);
+            qSnap.docs.slice(i, i + 450).forEach(docItem => batch.update(docItem.ref, { subject: newSubject, topic: newTopic }));
+            await batch.commit();
+          }
+          delete topicCache[oldKey];
+          saveTopicCache();
+        } else {
+          const qSnap = await getDocs(query(mcqsCol, where("topicKey", "==", oldKey)));
+          for (let i = 0; i < qSnap.docs.length; i += 450) {
+            const batch = writeBatch(db);
+            qSnap.docs.slice(i, i + 450).forEach(docItem => batch.update(docItem.ref, { topicKey: newKey, subject: newSubject, topic: newTopic }));
+            await batch.commit();
+          }
+          await setDoc(doc(topicsCol, newKey), {
+            subject: newSubject,
+            topic: newTopic,
+            count: increment(qSnap.docs.length),
+            updatedAt: Date.now()
+          }, { merge: true });
+          await deleteDoc(doc(topicsCol, oldKey));
+          delete topicCache[oldKey];
+          delete topicCache[newKey];
+          saveTopicCache();
+        }
+        await loadTopicsIndex();
+      } else if (t === "question") {
+        const qText = document.getElementById("lpF_qText").value.trim();
+        const opts = [0, 1, 2, 3].map(i => document.getElementById(`lpF_opt${i}`).value.trim()).filter(Boolean);
+        const ans = Number(document.getElementById("lpF_ans").value);
+        const expText = document.getElementById("lpF_exp").value.trim();
+        const mnemText = document.getElementById("lpF_mnem").value.trim();
+        if (!qText || opts.length < 2) return alert("Question aur kam se kam 2 options zaroori hain.");
+
+        await updateDoc(doc(db, "mcqs", d.id), {
+          question: qText,
+          options: opts,
+          answer: ans,
+          explanation: expText,
+          sharedInfo: mnemText
+        });
+        const targetQ = testQueue.find(x => x.id === d.id);
+        if (targetQ) {
+          targetQ.question = qText;
+          targetQ.options = opts;
+          targetQ.answer = ans;
+          targetQ.explanation = expText;
+          targetQ.sharedInfo = mnemText;
+        }
+        const cacheQ = currentTopicQuestions.find(x => x.id === d.id);
+        if (cacheQ) {
+          cacheQ.question = qText;
+          cacheQ.options = opts;
+          cacheQ.answer = ans;
+          cacheQ.explanation = expText;
+          cacheQ.sharedInfo = mnemText;
+          if (selectedTopicKey) {
+            topicCache[selectedTopicKey] = currentTopicQuestions;
+            saveTopicCache();
+          }
+        }
+        renderQuestion();
+      } else if (t === "ca_date") {
+        const eventsRaw = document.getElementById("lpF_events").value.trim();
+        const trapsRaw = document.getElementById("lpF_traps").value.trim();
+        await setDoc(doc(db, "daily_current_affairs", d.dateId), { eventsRaw, trapsRaw, updatedAt: Date.now() }, { merge: true });
+        await loadCADates();
+      } else if (t === "ca_event") {
+        const newTitle = document.getElementById("lpF_evTitle").value.trim();
+        const newBody = document.getElementById("lpF_evBody").value.trim();
+        if (!newTitle || !newBody) return alert("Event title aur details dono bharein.");
+        const events = parseEventsBlock(activeCADateDoc.eventsRaw || "");
+        if (events[d.eventIdx]) {
+          events[d.eventIdx] = { title: newTitle, body: newBody };
+          const serializedEvents = events.map(ev => `### ${ev.title}\n${ev.body}`).join("\n\n");
+          await setDoc(doc(db, "daily_current_affairs", activeCADateDoc.dateId), { eventsRaw: serializedEvents, updatedAt: Date.now() }, { merge: true });
+          activeCADateDoc.eventsRaw = serializedEvents;
+          renderCADayContent();
+        }
+      } else if (t === "ca_traps") {
+        const trapsRaw = document.getElementById("lpF_trapsText").value.trim();
+        await setDoc(doc(db, "daily_current_affairs", activeCADateDoc.dateId), { trapsRaw, updatedAt: Date.now() }, { merge: true });
+        activeCADateDoc.trapsRaw = trapsRaw;
+        renderCADayContent();
+      } else if (t === "imp_link") {
+        const title = document.getElementById("lpF_linkTitle").value.trim();
+        const url = normalizeExternalUrl(document.getElementById("lpF_linkUrl").value.trim());
+        const description = document.getElementById("lpF_linkDesc").value.trim();
+        if (!title || !url) return alert("Title aur URL zaroori hain.");
+        await updateDoc(doc(db, "important_links", d.id), { title, url, description });
+        await loadImportantLinks();
+      } else if (t === "suggestion") {
+        const name = document.getElementById("lpF_sugName").value.trim() || "Anonymous";
+        const suggestion = document.getElementById("lpF_sugText").value.trim();
+        if (!suggestion) return alert("Suggestion khali nahi ho sakta.");
+        await updateDoc(doc(db, "suggestions", d.id), { name, suggestion });
+        await loadAdminSuggestions();
+      }
+
+      notify("Changes save ho gaye!");
+      closeLongPressModal();
+    } catch (err) {
+      alert("Edit error: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Save Changes";
+    }
+  }
+
+  async function confirmLongPressDelete() {
+    if (!isAdmin() || !lpContext) return;
+    if (!confirm(`Kya aap is "${lpContext.label}" ko delete karna chahte hain?`)) return;
+
+    try {
+      const t = lpContext.type;
+      const d = lpContext.data;
+
+      if (t === "quote") {
+        manualQuoteOverride = null;
+        localStorage.removeItem("manualQuoteOverride");
+        await deleteDoc(quoteDocRef).catch(() => {});
+        currentQuoteData = pickNextStudyQuote();
+        renderQuoteUI();
+        notify("Custom quote delete ho gaya; auto study quote wapas aa gaya.");
+      } else if (t === "topic") {
+        await deleteTopic(d.id, d.topic);
+      } else if (t === "question") {
+        await deleteQuestion(d.id);
+      } else if (t === "ca_date") {
+        await deleteCADate(d.dateId);
+      } else if (t === "ca_event") {
+        const events = parseEventsBlock(activeCADateDoc.eventsRaw || "");
+        events.splice(d.eventIdx, 1);
+        const serializedEvents = events.map(ev => `### ${ev.title}\n${ev.body}`).join("\n\n");
+        await setDoc(doc(db, "daily_current_affairs", activeCADateDoc.dateId), { eventsRaw: serializedEvents, updatedAt: Date.now() }, { merge: true });
+        activeCADateDoc.eventsRaw = serializedEvents;
+        renderCADayContent();
+        notify("Event deleted!");
+      } else if (t === "ca_traps") {
+        await setDoc(doc(db, "daily_current_affairs", activeCADateDoc.dateId), { trapsRaw: "", updatedAt: Date.now() }, { merge: true });
+        activeCADateDoc.trapsRaw = "";
+        renderCADayContent();
+        notify("Exam traps deleted!");
+      } else if (t === "imp_link") {
+        await deleteImportantLink(d.id);
+      } else if (t === "suggestion") {
+        await deleteSuggestion(d.id);
+      }
+
+      closeLongPressModal();
+    } catch (err) {
+      alert("Delete error: " + err.message);
+    }
+  }
+
+  function attachLongPressHandlers() {
+    if (!isAdmin()) return;
+
+    const targets = document.querySelectorAll("[data-lp-type]");
+    targets.forEach(el => {
+      if (el.dataset.lpBound === "1") return;
+      el.dataset.lpBound = "1";
+
+      let pressTimer = null;
+      let triggered = false;
+      let startX = 0;
+      let startY = 0;
+
+      const clearPress = () => {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+        el.classList.remove("lp-pressing");
+      };
+
+      const onStart = (clientX, clientY) => {
+        if (!isAdmin()) return;
+        triggered = false;
+        startX = clientX;
+        startY = clientY;
+        el.classList.add("lp-pressing");
+        pressTimer = setTimeout(() => {
+          triggered = true;
+          el.classList.remove("lp-pressing");
+          const ctx = buildContextFromElement(el);
+          if (ctx) openLongPressModal(ctx);
+        }, 550);
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!pressTimer) return;
+        if (Math.abs(clientX - startX) > 12 || Math.abs(clientY - startY) > 12) {
+          clearPress();
+        }
+      };
+
+      el.addEventListener("touchstart", e => {
+        if (e.target.closest("button, a, input, textarea, select")) return;
+        const t = e.touches[0];
+        if (t) onStart(t.clientX, t.clientY);
+      }, { passive: true });
+
+      el.addEventListener("touchmove", e => {
+        const t = e.touches[0];
+        if (t) onMove(t.clientX, t.clientY);
+      }, { passive: true });
+
+      el.addEventListener("touchend", clearPress);
+      el.addEventListener("touchcancel", clearPress);
+
+      el.addEventListener("mousedown", e => {
+        if (e.button !== 0) return;
+        if (e.target.closest("button, a, input, textarea, select")) return;
+        onStart(e.clientX, e.clientY);
+      });
+
+      el.addEventListener("mousemove", e => onMove(e.clientX, e.clientY));
+      el.addEventListener("mouseup", clearPress);
+      el.addEventListener("mouseleave", clearPress);
+
+      el.addEventListener("click", e => {
+        if (triggered) {
+          e.preventDefault();
+          e.stopPropagation();
+          triggered = false;
+        }
+      }, true);
+    });
+  }
+
+  function buildContextFromElement(el) {
+    const type = el.getAttribute("data-lp-type");
+    if (type === "quote") {
+      return {
+        type,
+        label: "Quote of the Day",
+        preview: `"${currentQuoteData.text}" — ${currentQuoteData.author || "Study Circle"}`,
+        data: { ...currentQuoteData }
+      };
+    }
+    if (type === "topic") {
+      const topicKey = el.getAttribute("data-topic-key");
+      const item = topicsListData.find(t => t.id === topicKey);
+      if (!item) return null;
+      return {
+        type,
+        label: "Topic",
+        preview: `${item.subject} • ${item.topic} (${item.count || 0} Qs)`,
+        data: { ...item }
+      };
+    }
+    if (type === "question") {
+      const q = testQueue[currentIdx];
+      if (!q) return null;
+      const { questionText, explanationText } = extractQuestionAndExplanation(q);
+      return {
+        type,
+        label: "Question",
+        preview: questionText,
+        data: {
+          ...q,
+          questionText,
+          explanationText
+        }
+      };
+    }
+    if (type === "ca_date") {
+      const dateId = el.getAttribute("data-ca-date");
+      const item = caDatesListData.find(d => (d.dateId || d.id) === dateId);
+      if (!item) return null;
+      return {
+        type,
+        label: `Current Affairs (${dateId})`,
+        preview: `Date: ${dateId}`,
+        data: { ...item, dateId }
+      };
+    }
+    if (type === "ca_event") {
+      const eventIdx = Number(el.getAttribute("data-event-idx"));
+      const events = parseEventsBlock(activeCADateDoc?.eventsRaw || "");
+      const ev = events[eventIdx];
+      if (!ev) return null;
+      return {
+        type,
+        label: `Event #${eventIdx + 1}`,
+        preview: `${ev.title}\n${ev.body}`,
+        data: { eventIdx, ...ev }
+      };
+    }
+    if (type === "ca_traps") {
+      return {
+        type,
+        label: "Exam Traps",
+        preview: activeCADateDoc?.trapsRaw || "",
+        data: { trapsRaw: activeCADateDoc?.trapsRaw || "" }
+      };
+    }
+    if (type === "imp_link") {
+      const linkId = el.getAttribute("data-link-id");
+      const item = impLinksCache.find(l => l.id === linkId);
+      if (!item) return null;
+      return {
+        type,
+        label: "Important Link",
+        preview: `${item.title}\n${item.url}\n${item.description || ""}`,
+        data: { ...item }
+      };
+    }
+    if (type === "suggestion") {
+      const sugId = el.getAttribute("data-sug-id");
+      const rawData = JSON.parse(el.getAttribute("data-sug-json") || "{}");
+      return {
+        type,
+        label: "Suggestion",
+        preview: `${rawData.name || "Anonymous"}: ${rawData.suggestion || ""}`,
+        data: { id: sugId, ...rawData }
+      };
+    }
+    return null;
+  }
+
   // ---------------- IMPORTANT LINKS BOX ----------------
   function normalizeExternalUrl(rawUrl) {
     const trimmed = String(rawUrl || "").trim();
@@ -1142,7 +1643,7 @@ Answer: B
         ? `<button type="button" class="btn btn-danger btn-xs" style="flex-shrink:0;" onclick="window.app.deleteImportantLink('${item.id}')">🗑</button>`
         : "";
       return `
-        <div class="imp-link-item">
+        <div class="imp-link-item" data-lp-type="imp_link" data-link-id="${item.id}">
           <div style="min-width:0; flex:1;">
             <a class="imp-link-anchor" href="${safeUrl}" target="_blank" rel="noopener noreferrer">
               <span>↗</span>
@@ -1155,6 +1656,7 @@ Answer: B
         </div>
       `;
     }).join("");
+    attachLongPressHandlers();
   }
 
   async function loadImportantLinks() {
@@ -1236,6 +1738,7 @@ Answer: B
   function renderQuoteUI() {
     document.getElementById("qotdText").innerText = `"${currentQuoteData.text}"`;
     document.getElementById("qotdAuthor").innerText = `— ${currentQuoteData.author || "Study Circle"}`;
+    attachLongPressHandlers();
   }
 
   function rotateStudyQuoteOnRefresh() {
@@ -1362,7 +1865,8 @@ Answer: B
     return String(str || "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   function formatEventBodyWithStaticConnect(rawBody) {
@@ -1537,7 +2041,7 @@ Answer: B
           <button type="button" class="btn btn-danger btn-xs" onclick="event.stopPropagation(); window.app.deleteCADate('${dId}')">🗑</button>
         ` : "";
         return `
-          <div class="ca-date-card" onclick="window.app.openCADay('${dId}')" style="cursor:pointer;">
+          <div class="ca-date-card" data-lp-type="ca_date" data-ca-date="${dId}" onclick="window.app.openCADay('${dId}')" style="cursor:pointer;">
             <div>
               <div class="topic-title">📅 ${dId}</div>
               <div class="topic-meta">${evCount} Events • ${mcqCount} MCQs • No Timer</div>
@@ -1549,6 +2053,7 @@ Answer: B
           </div>
         `;
       }).join("");
+      attachLongPressHandlers();
     } catch (err) {
       list.innerHTML = `<p style="color:var(--red); font-size:13px;">Load error: ${err.message}</p>`;
     }
@@ -1591,7 +2096,7 @@ Answer: B
 
     document.getElementById("caEventsContainer").innerHTML = events.length
       ? events.map((ev, idx) => `
-          <details class="ca-event-collapse">
+          <details class="ca-event-collapse" data-lp-type="ca_event" data-event-idx="${idx}">
             <summary class="ca-event-summary">
               <div class="ca-event-title">${idx + 1}. ${ev.title}</div>
               <span class="ca-event-chevron">▾</span>
@@ -1602,13 +2107,14 @@ Answer: B
       : `<div class="ca-event-collapse"><div class="ca-event-body" style="color:var(--muted);">Is date ke events abhi add nahi hue hain.</div></div>`;
 
     document.getElementById("caTrapsContainer").innerHTML = trapsRaw ? `
-      <div class="ca-trap-box">
+      <div class="ca-trap-box" data-lp-type="ca_traps">
         <div class="ca-trap-title">⚠️ Exam Traps & Common Confusions</div>
         <div class="ca-trap-body">${trapsRaw}</div>
       </div>
     ` : "";
 
     renderCAMcqs(mcqs);
+    attachLongPressHandlers();
   }
 
   function toggleAllCAEvents() {
@@ -2026,19 +2532,21 @@ Answer: [A/B/C/D]
         const item = d.data();
         const dt = item.createdAt?.toDate?.();
         const timeStr = dt ? dt.toLocaleString([], { dateStyle: "short", timeStyle: "short" }) : "";
+        const safeJson = escapeHtmlText(JSON.stringify({ name: item.name || "", suggestion: item.suggestion || "" }));
         return `
-          <div class="sug-item">
+          <div class="sug-item" data-lp-type="suggestion" data-sug-id="${d.id}" data-sug-json="${safeJson}">
             <div class="sug-item-head">
-              <b>${item.name || "Anonymous"}</b>
+              <b>${escapeHtmlText(item.name || "Anonymous")}</b>
               <div style="display:flex; align-items:center; gap:6px;">
                 <span style="color:var(--muted); font-size:11px;">${timeStr}</span>
                 <button type="button" class="btn btn-danger btn-sm" style="padding:2px 7px; font-size:11px;" onclick="window.app.deleteSuggestion('${d.id}')">🗑</button>
               </div>
             </div>
-            <div class="sug-item-body">${item.suggestion || ""}</div>
+            <div class="sug-item-body">${escapeHtmlText(item.suggestion || "")}</div>
           </div>
         `;
       }).join("");
+      attachLongPressHandlers();
     } catch (err) {
       listBox.innerHTML = `<p style="font-size:12px; color:var(--red); margin:0;">Load error: ${err.message}</p>`;
     }
@@ -2269,7 +2777,7 @@ Answer: [A/B/C/D]
     }
 
     list.innerHTML = filtered.map(item => `
-      <div class="topic-item">
+      <div class="topic-item" data-lp-type="topic" data-topic-key="${item.id}">
         <div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <span style="font-size:11px; color:var(--primary); font-weight:700;">${item.subject}</span>
@@ -2281,6 +2789,7 @@ Answer: [A/B/C/D]
         <button class="btn btn-dark btn-sm" onclick="window.app.openTopic('${item.id}', '${item.subject.replace(/'/g, "\\'")}', '${item.topic.replace(/'/g, "\\'")}')">Open →</button>
       </div>
     `).join('');
+    attachLongPressHandlers();
   }
 
   function showScreen(id) {
@@ -2580,6 +3089,7 @@ Answer: [A/B/C/D]
         <div>${opt}</div>
       </div>
     `).join('');
+    attachLongPressHandlers();
   }
 
   function selectOption(idx) { userAnswers[currentIdx] = idx; renderQuestion(); }
@@ -2741,6 +3251,7 @@ Answer: [A/B/C/D]
     syncAdminSuggestionUI();
     syncCAAdminButtons();
     syncAdminImpLinksUI();
+    attachLongPressHandlers();
   }
 
   async function chatSignup() {
@@ -3039,6 +3550,7 @@ Answer: [A/B/C/D]
     openCADatesScreen, loadCADates, openCADay, toggleAllCAEvents, pickCAMcqOption, openCAEditor, saveCurrentAffairsDay, deleteCADate,
     showFeatureGuide, copyStrictPrompt,
     openImpLinksModal, closeImpLinksModal, addImportantLink, deleteImportantLink,
+    closeLongPressModal, openLongPressEditor, saveLongPressEdit, confirmLongPressDelete,
     deleteQuestion, deleteTopic, deleteSubject
   };
 
