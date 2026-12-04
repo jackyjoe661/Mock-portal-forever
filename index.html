@@ -106,6 +106,27 @@
   .hidden { display: none !important; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .home-action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .home-action-row .btn { flex: 1 1 calc(33.333% - 8px); min-width: 105px; padding: 10px 12px; font-size: 13px; }
+
+  /* IMPORTANT LINKS MODAL BOX */
+  .imp-link-item {
+    border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 13px;
+    background: #fbfdfc; margin-bottom: 9px; display: flex; justify-content: space-between;
+    align-items: flex-start; gap: 10px; transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .imp-link-item:hover { border-color: var(--primary); background: var(--primary-light); }
+  .imp-link-anchor {
+    font-size: 14px; font-weight: 700; color: var(--primary); text-decoration: none;
+    display: inline-flex; align-items: center; gap: 5px; word-break: break-word;
+  }
+  .imp-link-anchor:hover { text-decoration: underline; }
+  .imp-link-desc { font-size: 12.5px; color: var(--text); margin-top: 4px; line-height: 1.45; white-space: pre-wrap; }
+  .imp-link-url-hint { font-size: 11px; color: var(--muted); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 300px; }
+  .imp-admin-add-box {
+    margin-top: 14px; padding-top: 14px; border-top: 1.5px solid var(--border);
+  }
+  .imp-admin-add-box input, .imp-admin-add-box textarea { margin-bottom: 8px; }
 
   /* TOPIC LIST & USER ACCURACY CHIP */
   .topic-top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
@@ -454,7 +475,7 @@
     background: #fbfdfc; text-align: center; font-size: 12px; font-weight: 700; color: var(--dark);
   }
   .ca-mcq-collapse {
-    border: 1.5px solid var(--border); border-radius: 12px; background: #FFFAFAD2;
+    border: 1.5px solid var(--border); border-radius: 12px; background: #FFFAF2;
     margin-bottom: 10px; overflow: hidden;
   }
   .ca-mcq-collapse.is-right { border-color: var(--green-border); background: #f6fef9; }
@@ -465,7 +486,7 @@
   }
   .ca-mcq-summary::-webkit-details-marker { display: none; }
   .ca-mcq-body {
-    padding: 12px 14px 14px; border-top: 1px solid var(--border); background: #308695;
+    padding: 12px 14px 14px; border-top: 1px solid var(--border); background: #ffffff;
   }
   .ca-opt-btn {
     width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px;
@@ -546,23 +567,14 @@
       <button type="button" class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="window.app.openQuoteModal()">✏️ Change</button>
     </div>
 
-    <div class="grid-3" style="margin-bottom: 10px;">
+    <div class="home-action-row" style="margin-bottom: 8px;">
       <button class="btn btn-primary" onclick="window.app.showScreen('addScreen')">+ Upload MCQs</button>
       <button class="btn btn-outline" onclick="window.app.refreshAll()">🔄 Refresh</button>
       <button class="btn btn-blue" onclick="window.app.openChatScreen()">💬 Chat</button>
-    </div>
-
-    <div class="grid-3" style="margin-bottom: 14px;">
-      <button class="btn btn-primary" onclick="window.app.openCADatesScreen()">
-        📰 Daily CA + MCQ
-      </button>
-      <a class="btn btn-soft" href="tg://resolve?domain=library617
-        " target="_blank" style="text-decoration:none;">
-        📚 Library
-      </a>
-      <button class="btn btn-outline" onclick="window.app.openSuggestionModal()">
-        💡 Suggestion
-      </button>
+      <button class="btn btn-primary" onclick="window.app.openCADatesScreen()">📰 Daily CA + MCQ</button>
+      <a class="btn btn-soft" href="tg://resolve?domain=library617" target="_blank" style="text-decoration:none;">📚 Library</a>
+      <button class="btn btn-outline" onclick="window.app.openImpLinksModal()">🔗 Imp Links</button>
+      <button class="btn btn-outline" onclick="window.app.openSuggestionModal()">💡 Suggestion</button>
     </div>
 
     <!-- CLEAN COLLAPSIBLE DROPDOWN FOR FEATURES GUIDE -->
@@ -888,6 +900,35 @@ Answer: B
 
 </div>
 
+<!-- IMPORTANT LINKS MODAL -->
+<div id="impLinksModal" class="modal hidden" onclick="if(event.target === this) window.app.closeImpLinksModal()">
+  <div class="modal-content" style="max-width: 460px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <h3 style="margin:0; font-size:16px; color:var(--dark);">🔗 Important Links</h3>
+      <button class="btn btn-outline btn-sm" onclick="window.app.closeImpLinksModal()">✕</button>
+    </div>
+    <p style="margin:0 0 12px; font-size:12px; color:var(--muted);">Kisi bhi link par click karke seedha open karein.</p>
+
+    <div id="impLinksList">
+      <p style="color:var(--muted); font-size:13px; margin:0;">Loading links...</p>
+    </div>
+
+    <div id="adminImpLinksSection" class="imp-admin-add-box hidden">
+      <div style="font-size:13px; font-weight:700; color:var(--primary); margin-bottom:8px;">+ Add New Link</div>
+      <label>Link Title *</label>
+      <input type="text" id="impLinkTitle" placeholder="e.g., PIB Press Releases" maxlength="80">
+
+      <label>URL *</label>
+      <input type="text" id="impLinkUrl" placeholder="https://pib.gov.in">
+
+      <label>Description *</label>
+      <textarea id="impLinkDesc" style="min-height:70px; font-family:inherit;" placeholder="Yeh link kis kaam ka hai ya ismein kya milega..."></textarea>
+
+      <button type="button" class="btn btn-primary btn-block" id="saveImpLinkBtn" onclick="window.app.addImportantLink()">Save Link</button>
+    </div>
+  </div>
+</div>
+
 <!-- QUOTE OF THE DAY MODAL -->
 <div id="quoteModal" class="modal hidden" onclick="if(event.target === this) window.app.closeQuoteModal()">
   <div class="modal-content" style="max-width: 420px;">
@@ -994,6 +1035,7 @@ Answer: B
   const leaderboardsCol = collection(db, "leaderboards");
   const quoteDocRef = doc(db, "quote_of_the_day", "current");
   const currentAffairsCol = collection(db, "daily_current_affairs");
+  const impLinksCol = collection(db, "important_links");
 
   const sessionId = "v_" + Math.random().toString(36).slice(2, 11);
   const localParticipantId = localStorage.getItem("mockParticipantId") || ("u_" + Math.random().toString(36).slice(2, 10));
@@ -1021,6 +1063,7 @@ Answer: B
   let topicCache = JSON.parse(localStorage.getItem("topicQuestionsCache") || "{}");
   let myTopicAccuracyMap = JSON.parse(localStorage.getItem("myTopicAccuracyMap") || "{}");
   let manualQuoteOverride = JSON.parse(localStorage.getItem("manualQuoteOverride") || "null");
+  let impLinksCache = JSON.parse(localStorage.getItem("impLinksCache") || "[]");
 
   const STUDY_QUOTES = [
     { text: "Small daily revisions compound into unstoppable exam confidence.", author: "Study Habit" },
@@ -1053,6 +1096,10 @@ Answer: B
   function saveMyAccuracyMap() {
     localStorage.setItem("myTopicAccuracyMap", JSON.stringify(myTopicAccuracyMap));
   }
+  function saveImpLinksCache(list) {
+    impLinksCache = list;
+    try { localStorage.setItem("impLinksCache", JSON.stringify(list)); } catch (e) {}
+  }
 
   function notify(text) {
     const box = document.getElementById("toastStatus");
@@ -1064,6 +1111,126 @@ Answer: B
 
   const ADMIN_EMAILS = ["jackyjoe661@gmail.com"];
   const isAdmin = () => ADMIN_EMAILS.includes((currentChatUser?.email || "").toLowerCase());
+
+  // ---------------- IMPORTANT LINKS BOX ----------------
+  function normalizeExternalUrl(rawUrl) {
+    const trimmed = String(rawUrl || "").trim();
+    if (!trimmed) return "";
+    if (/^(https?:\/\/|tg:\/\/|mailto:)/i.test(trimmed)) return trimmed;
+    return "https://" + trimmed;
+  }
+
+  function syncAdminImpLinksUI() {
+    const sec = document.getElementById("adminImpLinksSection");
+    if (!sec) return;
+    sec.classList.toggle("hidden", !isAdmin());
+  }
+
+  function renderImpLinksList(items) {
+    const box = document.getElementById("impLinksList");
+    if (!box) return;
+    if (!Array.isArray(items) || items.length === 0) {
+      box.innerHTML = `<p style="color:var(--muted); font-size:13px; margin:0;">Abhi koi link add nahi hua hai.${isAdmin() ? " Neeche form se link add karein." : ""}</p>`;
+      return;
+    }
+
+    box.innerHTML = items.map(item => {
+      const safeUrl = normalizeExternalUrl(item.url);
+      const safeTitle = escapeHtmlText(item.title || item.url);
+      const safeDesc = escapeHtmlText(item.description || "");
+      const delBtn = isAdmin()
+        ? `<button type="button" class="btn btn-danger btn-xs" style="flex-shrink:0;" onclick="window.app.deleteImportantLink('${item.id}')">🗑</button>`
+        : "";
+      return `
+        <div class="imp-link-item">
+          <div style="min-width:0; flex:1;">
+            <a class="imp-link-anchor" href="${safeUrl}" target="_blank" rel="noopener noreferrer">
+              <span>↗</span>
+              <span>${safeTitle}</span>
+            </a>
+            <div class="imp-link-url-hint">${escapeHtmlText(safeUrl)}</div>
+            ${safeDesc ? `<div class="imp-link-desc">${safeDesc}</div>` : ""}
+          </div>
+          ${delBtn}
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function loadImportantLinks() {
+    if (impLinksCache.length > 0) {
+      renderImpLinksList(impLinksCache);
+    }
+    try {
+      const snap = await getDocs(impLinksCol);
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      saveImpLinksCache(list);
+      renderImpLinksList(list);
+    } catch (err) {
+      if (impLinksCache.length === 0) {
+        document.getElementById("impLinksList").innerHTML = `<p style="color:var(--red); font-size:12.5px; margin:0;">Links load error: ${err.message}</p>`;
+      }
+    }
+  }
+
+  async function openImpLinksModal() {
+    document.getElementById("impLinksModal").classList.remove("hidden");
+    syncAdminImpLinksUI();
+    await loadImportantLinks();
+  }
+
+  function closeImpLinksModal() {
+    document.getElementById("impLinksModal").classList.add("hidden");
+  }
+
+  async function addImportantLink() {
+    if (!isAdmin()) return notify("Sirf Admin hi links add kar sakta hai.");
+    const titleInput = document.getElementById("impLinkTitle");
+    const urlInput = document.getElementById("impLinkUrl");
+    const descInput = document.getElementById("impLinkDesc");
+    const btn = document.getElementById("saveImpLinkBtn");
+
+    const title = titleInput.value.trim();
+    const url = normalizeExternalUrl(urlInput.value.trim());
+    const description = descInput.value.trim();
+
+    if (!title || !url) {
+      return alert("Kripya Link Title aur URL dono bharein.");
+    }
+
+    btn.disabled = true;
+    btn.innerText = "Saving...";
+    try {
+      await addDoc(impLinksCol, {
+        title,
+        url,
+        description,
+        createdAt: Date.now()
+      });
+      titleInput.value = "";
+      urlInput.value = "";
+      descInput.value = "";
+      notify("Important link add ho gaya!");
+      await loadImportantLinks();
+    } catch (err) {
+      alert("Link save nahi ho paya: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Save Link";
+    }
+  }
+
+  async function deleteImportantLink(id) {
+    if (!isAdmin() || !confirm("Is link ko delete karein?")) return;
+    try {
+      await deleteDoc(doc(db, "important_links", id));
+      notify("Link deleted!");
+      await loadImportantLinks();
+    } catch (err) {
+      alert("Delete error: " + err.message);
+    }
+  }
 
   // ---------------- QUOTE OF THE DAY (AUTO-STUDY ON REFRESH + MANUAL OVERRIDE) ----------------
   function renderQuoteUI() {
@@ -2573,6 +2740,7 @@ Answer: [A/B/C/D]
     renderTrafficPill();
     syncAdminSuggestionUI();
     syncCAAdminButtons();
+    syncAdminImpLinksUI();
   }
 
   async function chatSignup() {
@@ -2870,11 +3038,13 @@ Answer: [A/B/C/D]
     openQuoteModal, closeQuoteModal, saveQuoteOfTheDay, resetQuoteToStudyRotation,
     openCADatesScreen, loadCADates, openCADay, toggleAllCAEvents, pickCAMcqOption, openCAEditor, saveCurrentAffairsDay, deleteCADate,
     showFeatureGuide, copyStrictPrompt,
+    openImpLinksModal, closeImpLinksModal, addImportantLink, deleteImportantLink,
     deleteQuestion, deleteTopic, deleteSubject
   };
 
   renderQuoteUI();
   loadTopicsIndex();
+  loadImportantLinks();
   initVisitsAndPresence();
 </script>
 
