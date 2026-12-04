@@ -323,7 +323,7 @@
   .option-btn.selected .opt-letter { background: var(--primary); color: #fff; }
 
   /* MODALS & PALETTE */
-  .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+  .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 150; padding: 16px; }
   .modal-content { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 440px; max-height: 82vh; overflow-y: auto; border: 1.5px solid var(--border); }
   .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
   .pal-btn { padding: 10px; border-radius: 8px; border: 1.5px solid var(--border); font-weight: 700; cursor: pointer; background: #fff; }
@@ -912,6 +912,21 @@ Answer: B
 
 </div>
 
+<!-- BACK / REFRESH CONFIRMATION POP-UP MODAL -->
+<div id="navConfirmModal" class="modal hidden">
+  <div class="modal-content" style="max-width: 380px; text-align:center;">
+    <div style="font-size:28px; margin-bottom:6px;">⚠️</div>
+    <h3 style="margin:0 0 6px; font-size:17px; color:var(--dark);" id="navConfirmTitle">Do you want to back / refresh?</h3>
+    <p style="margin:0 0 16px; font-size:13px; color:var(--muted); line-height:1.45;" id="navConfirmMsg">
+      Do you want to back / refresh?
+    </p>
+    <div class="grid-2">
+      <button type="button" class="btn btn-outline" onclick="window.app.cancelNavAction()">Stay Here</button>
+      <button type="button" class="btn btn-primary" id="navConfirmProceedBtn" onclick="window.app.proceedNavAction()">Yes</button>
+    </div>
+  </div>
+</div>
+
 <!-- ADMIN LONG-PRESS ACTION MENU MODAL -->
 <div id="adminLongPressModal" class="modal hidden" onclick="if(event.target === this) window.app.closeLongPressModal()">
   <div class="modal-content" style="max-width: 460px;">
@@ -1147,6 +1162,78 @@ Answer: B
 
   const ADMIN_EMAILS = ["jackyjoe661@gmail.com", "jyotibhosale2910@gmail.com"];
   const isAdmin = () => ADMIN_EMAILS.includes((currentChatUser?.email || "").toLowerCase());
+
+  // ---------------- BACK / REFRESH POP-UP CONFIRMATION ----------------
+  let pendingNavAction = null;
+  let ignoreNextPopstate = false;
+
+  function initBackRefreshGuard() {
+    try {
+      history.pushState({ guard: "mockGuard" }, "", location.href);
+    } catch (e) {}
+
+    window.addEventListener("popstate", () => {
+      if (ignoreNextPopstate) {
+        ignoreNextPopstate = false;
+        return;
+      }
+      try {
+        history.pushState({ guard: "mockGuard" }, "", location.href);
+      } catch (e) {}
+      openNavConfirmModal("back");
+    });
+
+    window.addEventListener("keydown", e => {
+      const isRefreshKey =
+        e.key === "F5" ||
+        ((e.ctrlKey || e.metaKey) && (e.key === "r" || e.key === "R"));
+      if (isRefreshKey) {
+        e.preventDefault();
+        openNavConfirmModal("refresh");
+      }
+    });
+
+    window.addEventListener("beforeunload", e => {
+      if (window.__bypassBeforeUnload) return;
+      deleteDoc(doc(activeVisitorsCol, sessionId)).catch(() => {});
+      e.preventDefault();
+      e.returnValue = "Do you want to back / refresh?";
+      return "Do you want to back / refresh?";
+    });
+  }
+
+  function openNavConfirmModal(actionType) {
+    pendingNavAction = actionType;
+    document.getElementById("navConfirmTitle").innerText = "Do you want to back / refresh?";
+    document.getElementById("navConfirmMsg").innerText =
+      actionType === "refresh"
+        ? "Do you want to back / refresh this page?"
+        : "Do you want to back / refresh?";
+    const proceedBtn = document.getElementById("navConfirmProceedBtn");
+    proceedBtn.innerText = actionType === "refresh" ? "Yes, Refresh" : "Yes, Back";
+    document.getElementById("navConfirmModal").classList.remove("hidden");
+  }
+
+  function cancelNavAction() {
+    pendingNavAction = null;
+    document.getElementById("navConfirmModal").classList.add("hidden");
+  }
+
+  function proceedNavAction() {
+    const act = pendingNavAction;
+    pendingNavAction = null;
+    document.getElementById("navConfirmModal").classList.add("hidden");
+
+    if (act === "refresh") {
+      window.__bypassBeforeUnload = true;
+      deleteDoc(doc(activeVisitorsCol, sessionId)).catch(() => {});
+      location.reload();
+    } else if (act === "back") {
+      window.__bypassBeforeUnload = true;
+      ignoreNextPopstate = true;
+      history.go(-2);
+    }
+  }
 
   // ---------------- LONG-PRESS EDIT & DELETE FOR ALL ADMIN CONTENT ----------------
   let lpContext = null;
@@ -2660,9 +2747,6 @@ Answer: [A/B/C/D]
 
     await pingPresence();
     setInterval(pingPresence, 30000);
-    window.addEventListener("beforeunload", () => {
-      deleteDoc(doc(activeVisitorsCol, sessionId)).catch(() => {});
-    });
   }
 
   function openOnlineModal() {
@@ -3551,9 +3635,11 @@ Answer: [A/B/C/D]
     showFeatureGuide, copyStrictPrompt,
     openImpLinksModal, closeImpLinksModal, addImportantLink, deleteImportantLink,
     closeLongPressModal, openLongPressEditor, saveLongPressEdit, confirmLongPressDelete,
+    cancelNavAction, proceedNavAction,
     deleteQuestion, deleteTopic, deleteSubject
   };
 
+  initBackRefreshGuard();
   renderQuoteUI();
   loadTopicsIndex();
   loadImportantLinks();
