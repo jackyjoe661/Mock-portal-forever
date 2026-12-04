@@ -953,7 +953,7 @@ Answer: B
       <button type="button" class="btn btn-outline btn-sm" onclick="window.app.closeAdminCodeModal()">✕</button>
     </div>
     <p style="margin:0 0 12px; font-size:12px; color:var(--muted);">
-      Firebase (`admin_config/secret`) mein save kiya gaya secret code daalein.
+      Firebase (admin_config/secret) mein save kiya gaya secret code daalein.
     </p>
     <label>Secret Code *</label>
     <input type="password" id="inpAdminSecretCode" placeholder="Apna secret code likhein">
@@ -1137,7 +1137,6 @@ Answer: B
   const currentAffairsCol = collection(db, "daily_current_affairs");
   const impLinksCol = collection(db, "important_links");
   const recycleBinCol = collection(db, "recycle_bin");
-  const adminConfigSecretRef = doc(db, "admin_config", "secret");
 
   const sessionId = "v_" + Math.random().toString(36).slice(2, 11);
   const localParticipantId = localStorage.getItem("mockParticipantId") || ("u_" + Math.random().toString(36).slice(2, 10));
@@ -1211,6 +1210,13 @@ Answer: B
     notify.timer = setTimeout(() => { box.style.display = "none"; }, 3200);
   }
 
+  function stripOuterQuotes(val) {
+    return String(val || "")
+      .trim()
+      .replace(/^["'“”‘’]+|["'“”‘’]+$/g, "")
+      .trim();
+  }
+
   // ---------------- SECRET CODE ADMIN UNLOCK ----------------
   let isSecretAdminUnlocked = sessionStorage.getItem("secretAdminUnlocked") === "1";
   const isAdmin = () => Boolean(currentChatUser && isSecretAdminUnlocked);
@@ -1247,7 +1253,7 @@ Answer: B
 
   async function verifyAdminSecretCode() {
     if (!currentChatUser) return notify("Pehle Login karein.");
-    const enteredCode = document.getElementById("inpAdminSecretCode").value.trim();
+    const enteredCode = stripOuterQuotes(document.getElementById("inpAdminSecretCode").value);
     if (!enteredCode) return alert("Kripya secret code daalein.");
 
     const btn = document.getElementById("btnVerifyAdminCode");
@@ -1255,8 +1261,18 @@ Answer: B
     btn.innerText = "Checking...";
 
     try {
-      const snap = await getDoc(adminConfigSecretRef);
-      const savedCode = snap.exists() ? String(snap.data().code || "").trim() : "";
+      let snap = await getDoc(doc(db, "admin_config", "secret"));
+      if (!snap.exists()) {
+        snap = await getDoc(doc(db, "admin_config", "Secret"));
+      }
+
+      if (!snap.exists()) {
+        alert("Firebase mein admin_config/secret document nahi mila.");
+        return;
+      }
+
+      const data = snap.data() || {};
+      const savedCode = stripOuterQuotes(data.code);
 
       if (!savedCode) {
         alert("Firebase mein admin_config/secret me 'code' set nahi mila.");
@@ -1273,7 +1289,7 @@ Answer: B
         alert("Galat secret code!");
       }
     } catch (err) {
-      alert("Code check karne mein error: " + err.message);
+      alert("Firestore error: " + err.message);
     } finally {
       btn.disabled = false;
       btn.innerText = "Unlock Admin";
