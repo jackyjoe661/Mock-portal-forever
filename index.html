@@ -608,7 +608,7 @@
     <p>Calm, focused practice • 1/3 negative marking</p>
   </div>
   <div class="header-right">
-    <span class="live-pill" id="trafficPill" onclick="window.app.openOnlineModal()" style="cursor:pointer;" title="Click to see online users"><span class="live-dot">●</span> 0 Online</span>
+    <span class="live-pill" id="trafficPill" onclick="window.app.openOnlineModal()" style="cursor:pointer;" title="Click to see online users"><span class="live-dot">●</span> 12 Online</span>
     <span class="badge" id="totalStatsBadge">Loading...</span>
   </div>
 </div>
@@ -2071,7 +2071,7 @@ Answer: B
         type,
         label: "Suggestion",
         preview: `${rawData.name || "Anonymous"}: ${rawData.suggestion || ""}`,
-        data: { id sugId, ...rawData }
+        data: { id: sugId, ...rawData }
       };
     }
     return null;
@@ -3211,6 +3211,7 @@ Answer: [A/B/C/D]
   }
 
   async function initVisitsAndPresence() {
+    renderTrafficPill();
     try {
       if (!localStorage.getItem("hasVisitedMockSite")) {
         await setDoc(statsDocRef, { totalVisits: increment(1) }, { merge: true });
