@@ -635,7 +635,7 @@
       <button type="button" class="btn btn-outline btn-sm" onclick="window.app.closeAICAModal()">✕</button>
     </div>
     <p style="margin:0 0 12px; font-size:12px; color:var(--muted);">
-      Date chuniye—aapka saved prompt (<code>{{DATE}}</code> ke saath) Gemini API ko bhej kar us date ke paas save kar dega.
+      Date chuniye—aapka saved prompt (<code>{{DATE}}</code> ke saath) Gemini API ko 3 code blocks ke liye bhej kar teeno parts save kar dega.
     </p>
     <label>Date (YYYY-MM-DD) *</label>
     <input type="date" id="aiCADate">
@@ -862,21 +862,32 @@
   let manualQuoteOverride = JSON.parse(localStorage.getItem("manualQuoteOverride") || "null");
   let impLinksCache = JSON.parse(localStorage.getItem("impLinksCache") || "[]");
 
-  const DEFAULT_CA_PROMPT = `Date: {{DATE}}
-Indian competitive exams (UPSC/SSC/Banking) ke liye is date ka Current Affairs banao.
-Strict JSON return karo (koi extra text nahi):
-{
-  "eventsRaw": "### 1. Heading\\n• Point\\n[Static Connect]\\n• Fact",
-  "trapsRaw": "• Trap 1",
-  "mcqs": [
-    {
-      "question": "Question text?",
-      "options": ["Option A", "Option B", "Option C", "Option D"],
-      "answer": 0,
-      "explanation": "Short explanation"
-    }
-  ]
-}`;
+  const DEFAULT_CA_PROMPT = `Target Date (IST): {{DATE}}
+
+BPSC, UPSC, SSC, Banking ke liye {{DATE}} ka Current Affairs banao.
+Response mein SIRF 3 fenced code blocks (\`\`\`text ... \`\`\`) do—koi extra intro/outro text nahi.
+
+Code Block 1 (Events — har event "### " se start ho):
+### Category: Topic Heading
+• Point
+[Static Connect]
+• Fact
+[Exam Pattern & Trap]
+• Trap
+
+Code Block 2 (Exam Traps):
+### 40 MOST IMPORTANT EXAM TRAPS – {{DATE}}
+1. Trap...
+
+Code Block 3 (MCQs — strict parser format):
+Q1. Question?
+A) Opt A
+B) Opt B
+C) Opt C
+D) Opt D
+Answer: B
+[Explanation:
+• Point]`;
 
   function getCAPromptTemplate() {
     return localStorage.getItem("customCAPromptTemplate") || DEFAULT_CA_PROMPT;
@@ -889,6 +900,20 @@ Strict JSON return karo (koi extra text nahi):
         localStorage.setItem("customCAPromptTemplate", String(snap.data().promptTemplate));
       }
     } catch (e) {}
+  }
+
+  function parseThreeCodeBlocks(rawText) {
+    const text = String(rawText || "");
+    const blocks = [...text.matchAll(/```(?:[a-zA-Z0-9_-]+)?\s*\n([\s\S]*?)```/g)].map(m => m[1].trim());
+    if (blocks.length < 3) {
+      throw new Error(`Expected 3 code blocks from Gemini, got ${blocks.length}`);
+    }
+    return {
+      eventsRaw: blocks[0],
+      trapsRaw: blocks[1],
+      mcqsRaw: blocks[2],
+      mcqs: parseMcqBlockText(blocks[2])
+    };
   }
 
   function openCAPromptModal() {
@@ -935,26 +960,29 @@ Strict JSON return karo (koi extra text nahi):
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ parts: [{ text: finalPrompt }] }],
-            generationConfig: { responseMimeType: "application/json" }
+            generationConfig: {
+              temperature: 0.3,
+              maxOutputTokens: 8192
+            }
           })
         }
       );
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error?.message || "Gemini API error");
-      const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-      const parsed = JSON.parse(rawJson);
+      const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
+      const parsed = parseThreeCodeBlocks(rawText);
 
       await setDoc(doc(db, "daily_current_affairs", dateId), {
         dateId,
-        eventsRaw: String(parsed.eventsRaw || "").trim(),
-        trapsRaw: String(parsed.trapsRaw || "").trim(),
-        mcqs: Array.isArray(parsed.mcqs) ? parsed.mcqs : [],
-        generatedBy: "gemini-ai",
+        eventsRaw: parsed.eventsRaw,
+        trapsRaw: parsed.trapsRaw,
+        mcqs: parsed.mcqs,
+        generatedBy: "gemini-3-codeblocks",
         updatedAt: Date.now()
       }, { merge: true });
 
       closeAICAModal();
-      notify(`${dateId} ka CA AI se add ho gaya!`);
+      notify(`${dateId} ka CA (3 blocks) save ho gaya!`);
       await openCADay(dateId);
     } catch (err) {
       alert("AI generation error: " + err.message);
@@ -1266,12 +1294,12 @@ Strict JSON return karo (koi extra text nahi):
     if (activeCADateDoc && !document.getElementById("caDayScreen")?.classList.contains("hidden")) renderCADayAdminActions(activeCADateDoc.dateId);
   }
   function renderCADayAdminActions(dateId){const box=document.getElementById("caDayAdminActions");if(!box)return;const pdf=`<button class="btn ca-pdf-btn btn-xs" onclick="window.app.downloadCADatePdf('${dateId}')">📄 PDF</button>`;box.innerHTML=isAdmin()?`${pdf}<button class="btn btn-soft btn-xs" onclick="window.app.openCAEditor('${dateId}')">✏️ Edit</button><button class="btn btn-danger btn-xs" onclick="window.app.deleteCADate('${dateId}')">🗑</button>`:pdf;}
-  async function downloadCADatePdf(dateId){let dd=(activeCADateDoc?.dateId===dateId)?activeCADateDoc:caDatesListData.find(d=>(d.dateId||d.id)===dateId);if(!dd||dd.eventsRaw===undefined){const s=await getDoc(doc(db,"daily_current_affairs",dateId));if(!s.exists())return alert("Data nahi mila.");dd={id:s.id,dateId:s.id,...s.data()};}const evs=parseEventsBlock(dd.eventsRaw||""),tr=(dd.trapsRaw||"").trim(),sh=document.getElementById("caPdfPrintSheet");sh.innerHTML=`<div style="max-width:780px;margin:0 auto;"><div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;margin-bottom:14px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;"><span style="font-size:13px;font-weight:700;color:#0f766e;">📄 ${escapeHtmlText(dateId)} — PDF (Without MCQs)</span><div style="display:flex;gap:8px;"><button class="btn btn-primary btn-sm" onclick="window.print()">Save / Download PDF</button><button class="btn btn-outline btn-sm" onclick="window.app.closeCAPdfSheet()">Close</button></div></div><h1 style="margin:0 0 14px;font-size:20px;border-bottom:2px solid #0f766e;padding-bottom:8px;">📅 ${escapeHtmlText(dateId)}</h1>${evs.map((e,i)=>`<div style="border:1px solid #cbd5e1;border-left:4px solid #0f766e;border-radius:8px;padding:12px 14px;margin-bottom:12px;page-break-inside:avoid;"><div style="font-size:15px;font-weight:700;margin-bottom:6px;">${i+1}. ${escapeHtmlText(e.title)}</div><div style="font-size:13.5px;line-height:1.6;white-space:pre-wrap;">${formatEventBodyWithStaticConnect(e.body)}</div></div>`).join("")}${tr?`<div style="border:1px solid #fcd34d;border-left:4px solid #b45309;border-radius:8px;padding:12px 14px;background:#fffbeb;page-break-inside:avoid;"><div style="font-weight:800;color:#b45309;margin-bottom:6px;">⚠️ Exam Traps</div><div style="font-size:13px;white-space:pre-wrap;">${escapeHtmlText(tr)}</div></div>`:""}</div>`;sh.classList.remove("hidden");setTimeout(()=>window.print(),200);}
+  async function downloadCADatePdf(dateId){let dd=(activeCADateDoc?.dateId===dateId)?activeCADateDoc:caDatesListData.find(d=>(d.dateId||d.id)===dateId);if(!dd||dd.eventsRaw===undefined){const s=await getDoc(doc(db,"daily_current_affairs",dateId));if(!s.exists())return alert("Data nahi mila.");dd={id:s.id,dateId:s.id,...s.data()};}const evs=parseEventsBlock(dd.eventsRaw||""),tr=(dd.trapsRaw||"").trim(),sh=document.getElementById("caPdfPrintSheet");sh.innerHTML=`<div style="max-width:780px;margin:0 auto;"><div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;margin-bottom:14px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;"><span style="font-size:13px;font-weight:700;color:#0f766e;">📄 ${escapeHtmlText(dateId)} — PDF (Without MCQs)</span><div style="display:flex;gap:8px;"><button class="btn btn-primary btn-sm" onclick="window.print()">Save / Download PDF</button><button class="btn btn-outline btn-sm" onclick="window.app.closeCAPdfSheet()">Close</button></div></div><h1 style="margin:0 0 14px;font-size:20px;border-bottom:2px solid #0f766e;padding-bottom:8px;">📅 ${escapeHtmlText(dateId)}</h1>${evs.map((e,i)=>{const cleanTitle=e.title.replace(/^\d+\.\s*/,"");return `<div style="border:1px solid #cbd5e1;border-left:4px solid #0f766e;border-radius:8px;padding:12px 14px;margin-bottom:12px;page-break-inside:avoid;"><div style="font-size:15px;font-weight:700;margin-bottom:6px;">${i+1}. ${escapeHtmlText(cleanTitle)}</div><div style="font-size:13.5px;line-height:1.6;white-space:pre-wrap;">${formatEventBodyWithStaticConnect(e.body)}</div></div>`;}).join("")}${tr?`<div style="border:1px solid #fcd34d;border-left:4px solid #b45309;border-radius:8px;padding:12px 14px;background:#fffbeb;page-break-inside:avoid;"><div style="font-weight:800;color:#b45309;margin-bottom:6px;">⚠️ Exam Traps</div><div style="font-size:13px;white-space:pre-wrap;">${escapeHtmlText(tr)}</div></div>`:""}</div>`;sh.classList.remove("hidden");setTimeout(()=>window.print(),200);}
   function closeCAPdfSheet(){const s=document.getElementById("caPdfPrintSheet");s.classList.add("hidden");s.innerHTML="";}
   async function openCADatesScreen(){showScreen("caDatesScreen");syncCAAdminButtons();await syncCAPromptFromCloud();await loadCADates();}
   async function loadCADates(){const list=document.getElementById("caDatesList"),snap=await getDocs(currentAffairsCol);caDatesListData=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.dateId||b.id).localeCompare(String(a.dateId||a.id)));list.innerHTML=caDatesListData.length?caDatesListData.map(it=>{const dId=it.dateId||it.id;return `<div class="ca-date-card" data-lp-type="ca_date" data-ca-date="${dId}" onclick="window.app.openCADay('${dId}')" style="cursor:pointer;"><div><div class="topic-title">📅 ${dId}</div><div class="topic-meta">${parseEventsBlock(it.eventsRaw||"").length} Events • ${(it.mcqs||[]).length} MCQs</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn ca-pdf-btn btn-sm" onclick="event.stopPropagation();window.app.downloadCADatePdf('${dId}')">📄 PDF</button>${isAdmin()?`<button class="btn btn-soft btn-xs" onclick="event.stopPropagation();window.app.openCAEditor('${dId}')">✏️ Edit</button><button class="btn btn-danger btn-xs" onclick="event.stopPropagation();window.app.deleteCADate('${dId}')">🗑</button>`:""}<button class="btn btn-dark btn-sm" onclick="event.stopPropagation();window.app.openCADay('${dId}')">Read →</button></div></div>`;}).join(""):`<p style="text-align:center;color:var(--muted);">Abhi koi date nahi hai.</p>`;attachLongPressHandlers();}
   async function openCADay(dateId){showScreen("caDayScreen");document.getElementById("caDayTitle").innerText=`📅 ${dateId}`;renderCADayAdminActions(dateId);const s=await getDoc(doc(db,"daily_current_affairs",dateId));if(!s.exists())return;activeCADateDoc={id:s.id,dateId:s.id,...s.data()};caMcqAnswers={};renderCADayContent();}
-  function renderCADayContent(){if(!activeCADateDoc)return;const evs=parseEventsBlock(activeCADateDoc.eventsRaw||""),tr=(activeCADateDoc.trapsRaw||"").trim();allCAEventsExpanded=false;const b=document.getElementById("btnToggleAllEvents");if(b){b.innerText="Expand All";b.classList.toggle("hidden",!evs.length);}document.getElementById("caEventsContainer").innerHTML=evs.map((e,i)=>`<details class="ca-event-collapse" data-lp-type="ca_event" data-event-idx="${i}"><summary class="ca-event-summary"><div class="ca-event-title">${i+1}. ${e.title}</div><span class="ca-event-chevron">▾</span></summary><div class="ca-event-body">${formatEventBodyWithStaticConnect(e.body)}</div></details>`).join("");document.getElementById("caTrapsContainer").innerHTML=tr?`<div class="ca-trap-box" data-lp-type="ca_traps"><div class="ca-trap-title">⚠️ Exam Traps</div><div class="ca-trap-body">${tr}</div></div>`:"";renderCAMcqs(activeCADateDoc.mcqs||[]);attachLongPressHandlers();}
+  function renderCADayContent(){if(!activeCADateDoc)return;const evs=parseEventsBlock(activeCADateDoc.eventsRaw||""),tr=(activeCADateDoc.trapsRaw||"").trim();allCAEventsExpanded=false;const b=document.getElementById("btnToggleAllEvents");if(b){b.innerText="Expand All";b.classList.toggle("hidden",!evs.length);}document.getElementById("caEventsContainer").innerHTML=evs.map((e,i)=>{const cleanTitle=e.title.replace(/^\d+\.\s*/,"");return `<details class="ca-event-collapse" data-lp-type="ca_event" data-event-idx="${i}"><summary class="ca-event-summary"><div class="ca-event-title">${i+1}. ${cleanTitle}</div><span class="ca-event-chevron">▾</span></summary><div class="ca-event-body">${formatEventBodyWithStaticConnect(e.body)}</div></details>`;}).join("");document.getElementById("caTrapsContainer").innerHTML=tr?`<div class="ca-trap-box" data-lp-type="ca_traps"><div class="ca-trap-title">⚠️ Exam Traps</div><div class="ca-trap-body">${tr}</div></div>`:"";renderCAMcqs(activeCADateDoc.mcqs||[]);attachLongPressHandlers();}
   function toggleAllCAEvents(){const l=document.querySelectorAll("#caEventsContainer details.ca-event-collapse");allCAEventsExpanded=!allCAEventsExpanded;l.forEach(d=>d.open=allCAEventsExpanded);document.getElementById("btnToggleAllEvents").innerText=allCAEventsExpanded?"Collapse All":"Expand All";}
   function updateCAMcqStats(tot){const ks=Object.keys(caMcqAnswers),mcqs=activeCADateDoc?.mcqs||[];let r=0,w=0;ks.forEach(k=>{if(caMcqAnswers[k]===mcqs[k]?.answer)r++;else w++;});const m=r-w/3;document.getElementById("caProgressStat").innerText=`Progress: ${ks.length}/${tot}`;document.getElementById("caAccuracyStat").innerText=`Accuracy: ${(ks.length?Math.max(0,(m/ks.length)*100):0).toFixed(1)}%`;document.getElementById("caMarksStat").innerText=`Marks: ${m.toFixed(2)}`;}
   function renderCAMcqs(mcqs){updateCAMcqStats(mcqs.length);const L=["A","B","C","D"];document.getElementById("caMcqsContainer").innerHTML=mcqs.length?mcqs.map((q,qi)=>{const p=caMcqAnswers[qi],hp=p!==undefined,ok=hp&&p===q.answer;return `<details class="ca-mcq-collapse ${!hp?"":(ok?"is-right":"is-wrong")}" ${hp?"open":""}><summary class="ca-mcq-summary"><div style="font-size:14px;font-weight:600;"><b>Q${qi+1}.</b> ${q.question}</div><span class="rev-status-chip">${!hp?"Tap to Open":(ok?"✓ Right":"✕ Wrong")}</span></summary><div class="ca-mcq-body">${(q.options||[]).map((o,oi)=>`<button class="ca-opt-btn ${hp?(oi===p?(oi===q.answer?"picked-right":"picked-wrong"):(oi===q.answer?"reveal-right":"")):""}" onclick="window.app.pickCAMcqOption(${qi},${oi})"><span class="opt-letter">${L[oi]}</span><span>${o}</span></button>`).join("")}${hp?`<div style="margin-top:8px;padding:9px;background:#f8faf9;border-left:3px solid var(--primary);font-size:13px;"><b>Answer:</b> ${L[q.answer]}) ${q.options[q.answer]||""}${q.explanation?`<br><br>${q.explanation}`:""}</div>`:""}</div></details>`;}).join(""):`<p style="font-size:13px;color:var(--muted);">No MCQs for this date.</p>`;}
