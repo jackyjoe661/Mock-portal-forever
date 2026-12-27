@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -367,7 +368,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 4px 9px;
+    padding: 5px 10px;
     border-radius: 999px;
     background: #ffffff;
     border: 1px solid #94a3b8;
@@ -375,7 +376,8 @@
     font-weight: 700;
     font-size: 12px;
     text-decoration: none;
-    word-break: break-all;
+    cursor: pointer;
+    word-break: break-word;
   }
   .ca-source-link:hover {
     background: #f0fdfa;
@@ -857,6 +859,21 @@
   </div>
 </div>
 
+<!-- GOOGLE DORK SIDE DRAWER -->
+<div id="caSourceDrawer" class="hidden" style="position:fixed;top:0;right:0;width:min(440px,100vw);height:100vh;background:#fff;border-left:2px solid var(--border);box-shadow:-8px 0 24px rgba(15,23,42,0.16);z-index:220;display:flex;flex-direction:column;">
+  <div style="padding:12px 14px;border-bottom:1.5px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fbfdfc;">
+    <div style="min-width:0;">
+      <div style="font-size:10.5px;font-weight:800;color:var(--primary);text-transform:uppercase;">Google Dork Verify</div>
+      <div id="caDrawerTitle" style="font-size:13.5px;font-weight:700;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Topic</div>
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="window.app.closeSourceDrawer()">✕</button>
+  </div>
+  <div style="padding:10px 14px;border-bottom:1px solid var(--border);background:#f8fafc;">
+    <input id="caDrawerSearch" placeholder="Filter 60 official/Bihar/news domains..." oninput="window.app.filterSourceDrawerDomains()" style="margin-bottom:0;padding:8px 10px;font-size:12.5px;background:#fff;">
+  </div>
+  <div id="caDrawerBody" style="padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;"></div>
+</div>
+
 <div id="caPdfPrintSheet" class="hidden"></div>
 <div id="toastStatus"></div>
 
@@ -930,16 +947,16 @@
 Target Date (IST): {{DATE}}
 
 BPSC, UPSC, SSC, Banking ke liye {{DATE}} ka exam-ready Current Affairs banao.
-- Official sources (PIB, PRS, Bihar IPRD/Gazette, Ministries, RBI, ISRO, ECI) ko priority do.
-- Bihar-specific news + BPSC Static GS connect rakho.
-- Exam Traps aur MCQs BILKUL mat banao.
+- Official domains (pib.gov.in, prsindia.org, state.bihar.gov.in, rbi.org.in, isro.gov.in, eci.gov.in) ko priority do.
+- Har event ki heading (### Category: <Exact Heading Source>) EXACT wahi rakho jo source/news mein aayi hai.
+- Deep URL guess ya invent mat karo. Exam Traps aur MCQs BILKUL mat banao.
 
 STRICT OUTPUT RULE:
 Response mein SIRF 1 fenced code block (\`\`\`text ... \`\`\`) do. Block ke bahar koi intro/outro text mat likho.
 Dates, numbers, percentages, amounts (₹), ministries, committees, acts, articles, ranks, places aur names ko hamesha **bold** mein likho.
 
 Har event ka exact format yahi rahe:
-### Category: Topic Heading
+### Category: <Exact Heading Source>
 [Topic]
 1. What happened and why is this event important/unique?
 - **Key summary**
@@ -950,7 +967,171 @@ Har event ka exact format yahi rahe:
 - **point 1**
 
 [Sources]
-- **PIB**: https://pib.gov.in/...`;
+- **Domain**: pib.gov.in | **Query**: "<Exact Heading Source>"`;
+
+  const OFFICIAL_DORK_CATALOG = [
+    { label: "PIB", domain: "pib.gov.in", tbs: "qdr:d", tags: ["gov", "all"] },
+    { label: "PRS India", domain: "prsindia.org", tbs: "qdr:m", tags: ["gov", "polity"] },
+    { label: "PMO India", domain: "pmindia.gov.in", tbs: "qdr:d", tags: ["gov", "polity"] },
+    { label: "President of India", domain: "presidentofindia.gov.in", tbs: "qdr:w", tags: ["gov", "polity"] },
+    { label: "Supreme Court", domain: "sci.gov.in", tbs: "qdr:m", tags: ["gov", "polity"] },
+    { label: "ECI", domain: "eci.gov.in", tbs: "qdr:w", tags: ["gov", "polity"] },
+    { label: "DoPT", domain: "dopt.gov.in", tbs: "qdr:m", tags: ["gov", "polity"] },
+    { label: "iGOT Karmayogi", domain: "igotkarmayogi.gov.in", tbs: "qdr:m", tags: ["gov"] },
+    { label: "MHA", domain: "mha.gov.in", tbs: "qdr:w", tags: ["gov", "security"] },
+    { label: "Cybercrime Portal", domain: "cybercrime.gov.in", tbs: "qdr:m", tags: ["security"] },
+    { label: "I4C (MHA)", domain: "i4c.mha.gov.in", tbs: "qdr:m", tags: ["security"] },
+    { label: "NCRB", domain: "ncrb.gov.in", tbs: "qdr:m", tags: ["security"] },
+    { label: "Finance Ministry", domain: "finmin.nic.in", tbs: "qdr:w", tags: ["economy"] },
+    { label: "RBI", domain: "rbi.org.in", tbs: "qdr:w", tags: ["economy", "banking"] },
+    { label: "SEBI", domain: "sebi.gov.in", tbs: "qdr:w", tags: ["economy", "banking"] },
+    { label: "Yes Bank", domain: "yesbank.in", tbs: "qdr:m", tags: ["banking"] },
+    { label: "SMFG", domain: "smfg.co.jp", tbs: "qdr:m", tags: ["banking"] },
+    { label: "SMBC", domain: "smbc.co.jp", tbs: "qdr:m", tags: ["banking"] },
+    { label: "MEA", domain: "mea.gov.in", tbs: "qdr:w", tags: ["diplomacy"] },
+    { label: "Culture Ministry", domain: "indiaculture.gov.in", tbs: "qdr:m", tags: ["culture"] },
+    { label: "Youth & Sports", domain: "yas.gov.in", tbs: "qdr:w", tags: ["sports"] },
+    { label: "Education Ministry", domain: "education.gov.in", tbs: "qdr:w", tags: ["education"] },
+    { label: "MoEFCC", domain: "moef.gov.in", tbs: "qdr:w", tags: ["env"] },
+    { label: "Defence Ministry", domain: "mod.gov.in", tbs: "qdr:w", tags: ["defence"] },
+    { label: "ISRO", domain: "isro.gov.in", tbs: "qdr:w", tags: ["science"] },
+    { label: "MeitY", domain: "meity.gov.in", tbs: "qdr:w", tags: ["science"] },
+    { label: "ICAR", domain: "icar.org.in", tbs: "qdr:m", tags: ["agri"] },
+    { label: "DARE", domain: "dare.gov.in", tbs: "qdr:m", tags: ["agri"] },
+    { label: "Agri & Farmers Welfare", domain: "agriwelfare.gov.in", tbs: "qdr:w", tags: ["agri"] },
+    { label: "NRC Makhana (ICAR)", domain: "nrcmakhana.icar.gov.in", tbs: "qdr:m", tags: ["agri", "bihar"] },
+    { label: "Consumer Affairs", domain: "consumeraffairs.nic.in", tbs: "qdr:w", tags: ["economy"] },
+    { label: "NPL India", domain: "nplindia.in", tbs: "qdr:m", tags: ["science"] },
+    { label: "Mines Ministry", domain: "mines.gov.in", tbs: "qdr:m", tags: ["env", "economy"] },
+    { label: "GSI", domain: "gsi.gov.in", tbs: "qdr:m", tags: ["env", "science"] },
+    { label: "IBM India", domain: "ibm.gov.in", tbs: "qdr:m", tags: ["env"] },
+    { label: "Ramsar", domain: "ramsar.org", tbs: "qdr:m", tags: ["env"] },
+    { label: "UNESCO", domain: "unesco.org", tbs: "qdr:m", tags: ["culture", "diplomacy"] },
+    { label: "WII", domain: "wii.gov.in", tbs: "qdr:m", tags: ["env"] },
+    { label: "World Bank", domain: "worldbank.org", tbs: "qdr:m", tags: ["economy", "diplomacy"] },
+    { label: "Tourism Ministry", domain: "tourism.gov.in", tbs: "qdr:w", tags: ["culture"] },
+    { label: "Andaman & Nicobar", domain: "andamannicobar.gov.in", tbs: "qdr:m", tags: ["gov"] },
+    { label: "Shipping Ministry", domain: "shipmin.gov.in", tbs: "qdr:w", tags: ["economy"] },
+    { label: "Sagarmala", domain: "sagarmala.gov.in", tbs: "qdr:m", tags: ["economy"] },
+    { label: "Bihar Portal", domain: "state.bihar.gov.in", tbs: "qdr:w", tags: ["bihar"] },
+    { label: "Bihar Education", domain: "state.bihar.gov.in/education", tbs: "qdr:w", tags: ["bihar", "education"] },
+    { label: "SCERT Bihar", domain: "scert.bihar.gov.in", tbs: "qdr:m", tags: ["bihar", "education"] },
+    { label: "Bihar Elections", domain: "elections.bihar.gov.in", tbs: "qdr:m", tags: ["bihar", "polity"] },
+    { label: "BPSC", domain: "bpsc.bihar.gov.in", tbs: "qdr:m", tags: ["bihar"] },
+    { label: "Live Hindustan", domain: "livehindustan.com", tbs: "qdr:d", tags: ["bihar", "news"] },
+    { label: "The Hindu", domain: "thehindu.com", tbs: "qdr:d", tags: ["news"] },
+    { label: "Indian Express", domain: "indianexpress.com", tbs: "qdr:d", tags: ["news"] },
+    { label: "Business Standard", domain: "business-standard.com", tbs: "qdr:d", tags: ["news", "economy"] },
+    { label: "Economic Times", domain: "economictimes.indiatimes.com", tbs: "qdr:d", tags: ["news", "economy"] },
+    { label: "Drishti IAS", domain: "drishtiias.com", tbs: "qdr:w", tags: ["coaching"] },
+    { label: "Vision IAS", domain: "visionias.in", tbs: "qdr:w", tags: ["coaching"] },
+    { label: "Vajiram & Ravi", domain: "vajiramandravi.com", tbs: "qdr:w", tags: ["coaching"] },
+    { label: "Testbook", domain: "testbook.com", tbs: "qdr:w", tags: ["coaching"] },
+    { label: "AffairsCloud", domain: "affairscloud.com", tbs: "qdr:w", tags: ["coaching"] },
+    { label: "Adda247", domain: "adda247.com", tbs: "qdr:w", tags: ["coaching"] },
+    { label: "Insights IAS", domain: "insightsonindia.com", tbs: "qdr:w", tags: ["coaching"] }
+  ];
+
+  let activeDrawerContext = { title: "", dateId: "" };
+
+  function buildGoogleDorkUrl(domain, queryText, tbs = "") {
+    const q = domain ? `site:${domain} "${queryText}"` : `"${queryText}"`;
+    const tbsParam = tbs ? `&tbs=${encodeURIComponent(tbs)}` : "";
+    return `https://www.google.com/search?q=${encodeURIComponent(q)}${tbsParam}`;
+  }
+
+  function rankDomainsForEvent(eventTitle, categoryText = "") {
+    const hay = `${eventTitle} ${categoryText}`.toLowerCase();
+    const scored = OFFICIAL_DORK_CATALOG.map((item) => {
+      let score = 0;
+      if (hay.includes("bihar") || hay.includes("bpsc") || hay.includes("patna") || hay.includes("makhana")) {
+        if (item.tags.includes("bihar")) score += 6;
+      }
+      if (hay.includes("rbi") || hay.includes("repo") || hay.includes("sebi") || hay.includes("bank")) {
+        if (item.tags.includes("banking") || item.tags.includes("economy")) score += 5;
+      }
+      if (hay.includes("isro") || hay.includes("space") || hay.includes("missile") || hay.includes("defence")) {
+        if (item.tags.includes("science") || item.tags.includes("defence")) score += 5;
+      }
+      if (hay.includes("ramsar") || hay.includes("wetland") || hay.includes("park") || hay.includes("mines") || hay.includes("gsi")) {
+        if (item.tags.includes("env")) score += 5;
+      }
+      if (item.domain === "pib.gov.in") score += 4;
+      if (item.domain === "thehindu.com" || item.domain === "indianexpress.com") score += 2;
+      return { item, score };
+    });
+    return scored.sort((a, b) => b.score - a.score).map((x) => x.item);
+  }
+
+  function renderDrawerDorkRows(eventTitle, dateId, domains) {
+    return domains.map((s) => {
+      const url = buildGoogleDorkUrl(s.domain, eventTitle, s.tbs);
+      return `
+        <div style="border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;background:#fbfdfc;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div style="font-size:12.5px;font-weight:700;color:var(--dark);">${escapeHtmlText(s.label)}</div>
+            <span style="font-size:10.5px;color:var(--primary);font-weight:700;">${escapeHtmlText(s.tbs.replace("qdr:", ""))}</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin:3px 0 8px;word-break:break-all;">site:${escapeHtmlText(s.domain)} "${escapeHtmlText(eventTitle)}"</div>
+          <a class="btn btn-primary btn-sm" href="${escapeHtmlText(url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open Google Dork ↗</a>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openSourceDrawer(eventTitle, dateId = "") {
+    activeDrawerContext = { title: eventTitle || "Topic", dateId: dateId || "" };
+    const drawer = document.getElementById("caSourceDrawer");
+    const titleEl = document.getElementById("caDrawerTitle");
+    const searchEl = document.getElementById("caDrawerSearch");
+    if (!drawer || !titleEl) return;
+    titleEl.innerText = activeDrawerContext.title;
+    if (searchEl) searchEl.value = "";
+    filterSourceDrawerDomains();
+    drawer.classList.remove("hidden");
+  }
+
+  function filterSourceDrawerDomains() {
+    const bodyEl = document.getElementById("caDrawerBody");
+    const searchVal = (document.getElementById("caDrawerSearch")?.value || "").trim().toLowerCase();
+    if (!bodyEl) return;
+
+    const { title, dateId } = activeDrawerContext;
+    const ranked = rankDomainsForEvent(title, "");
+    const filtered = searchVal
+      ? ranked.filter((d) => d.label.toLowerCase().includes(searchVal) || d.domain.toLowerCase().includes(searchVal) || d.tags.some((t) => t.includes(searchVal)))
+      : ranked;
+
+    const allUrl = buildGoogleDorkUrl("", `${title} ${dateId}`.trim(), "qdr:d");
+    const dateHint = dateId ? ` • Target: ${dateId}` : "";
+
+    bodyEl.innerHTML = `
+      <div style="font-size:12px;color:var(--muted);">Exact heading Dork links${escapeHtmlText(dateHint)}. Note: Many gov/news sites block side-iframe embeds, so new tab opens directly.</div>
+      <a class="btn btn-soft btn-sm" href="${escapeHtmlText(allUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">All Sites (Past 24h) ↗</a>
+      ${renderDrawerDorkRows(title, dateId, filtered)}
+    `;
+  }
+
+  function closeSourceDrawer() {
+    document.getElementById("caSourceDrawer")?.classList.add("hidden");
+  }
+
+  function buildDorkSourceChipsHtml(eventTitle, dateId = "") {
+    const cleanTitle = String(eventTitle || "").replace(/^\d+\.\s*/, "").replace(/^[^:]+:\s*/, "").trim();
+    if (!cleanTitle) return "";
+    const encodedTitle = encodeURIComponent(cleanTitle);
+    const encodedDate = encodeURIComponent(dateId || "");
+    return `
+      <div class="ca-sources-box">
+        <span class="ca-sources-label">Verify via Google Dork</span>
+        <div class="ca-source-links">
+          <button type="button" class="ca-source-link" onclick="window.app.openSourceDrawer(decodeURIComponent('${encodedTitle}'), decodeURIComponent('${encodedDate}'))">
+            Side Dorks (60 Domains) ↗
+          </button>
+        </div>
+      </div>
+    `;
+  }
 
   function getCAPromptTemplate() {
     return localStorage.getItem("customCAPromptTemplate") || DEFAULT_CA_PROMPT;
@@ -1346,71 +1527,13 @@ Har event ka exact format yahi rahe:
   let caDatesListData=[],activeCADateDoc=null,allCAEventsExpanded=false;
   function escapeHtmlText(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   function applyInlineBold(escapedText){return String(escapedText||"").replace(/\*\*([\s\S]+?)\*\*/g,"<strong>$1</strong>");}
-
-  function sanitizeHttpUrl(rawUrl) {
-    const cleaned = String(rawUrl || "")
-      .trim()
-      .replace(/^[<\(\["']+|[>\)\]"'.,;]+$/g, "");
-    try {
-      const parsed = new URL(cleaned);
-      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-        return parsed.toString();
-      }
-    } catch (e) {}
-    return "";
-  }
-
-  function extractSourceLinks(sourceText) {
-    const text = String(sourceText || "");
-    const links = [];
-    const seen = new Set();
-
-    for (const m of text.matchAll(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/gi)) {
-      const safeUrl = sanitizeHttpUrl(m[2]);
-      if (safeUrl && !seen.has(safeUrl)) {
-        seen.add(safeUrl);
-        links.push({ label: m[1].trim() || new URL(safeUrl).hostname, url: safeUrl });
-      }
-    }
-
-    for (const m of text.matchAll(/(?:^|\n)\s*[-•*]?\s*(?:\*\*)?([^:\n*]+?)(?:\*\*)?\s*:\s*(https?:\/\/\S+)/gi)) {
-      const safeUrl = sanitizeHttpUrl(m[2]);
-      if (safeUrl && !seen.has(safeUrl)) {
-        seen.add(safeUrl);
-        links.push({ label: m[1].trim() || new URL(safeUrl).hostname, url: safeUrl });
-      }
-    }
-
-    for (const m of text.matchAll(/https?:\/\/[^\s<>"')\]]+/gi)) {
-      const safeUrl = sanitizeHttpUrl(m[0]);
-      if (safeUrl && !seen.has(safeUrl)) {
-        seen.add(safeUrl);
-        links.push({ label: new URL(safeUrl).hostname.replace(/^www\./, ""), url: safeUrl });
-      }
-    }
-
-    return links;
-  }
-
   function parseEventsBlock(raw){const clean=String(raw||"").trim();if(!clean)return[];const lines=clean.split(/\r?\n/),evs=[];let cur=null;for(const rl of lines){const l=rl.trim();if(/^###/.test(l)){if(cur){cur.body=cur.body.trim();evs.push(cur);}cur={title:l.replace(/^###+\s*/,"").trim()||`Event ${evs.length+1}`,body:""};}else{if(!cur)cur={title:`Event ${evs.length+1}`,body:""};if(l)cur.body=cur.body?`${cur.body}\n${l}`:l;}}if(cur){cur.body=cur.body.trim();evs.push(cur);}return evs;}
 
   function formatEventBodyStyled(raw){
     const text=String(raw||"").trim();
     if(!text)return"";
 
-    const sourcesMatch = text.match(/\[?\s*sources?\s*\]?\s*:?\s*([\s\S]*?)$/i);
-    let mainText = text;
-    let sourcesRaw = "";
-
-    if (sourcesMatch && /https?:\/\//i.test(sourcesMatch[1])) {
-      const idx = sourcesMatch.index;
-      const beforeStatic = text.slice(0, idx);
-      if (/static\s*connect/i.test(beforeStatic)) {
-        mainText = beforeStatic.trim();
-        sourcesRaw = sourcesMatch[1].trim();
-      }
-    }
-
+    const mainText = text.replace(/\[?\s*sources?\s*\]?\s*:?\s*[\s\S]*$/i, (m) => (/static\s*connect/i.test(text.slice(0, text.indexOf(m))) ? "" : m)).trim();
     const staticMatch=mainText.match(/\[?\s*static\s*connect\s*\]?/i);
     let topicPart=mainText,staticPart="";
     if(staticMatch){
@@ -1421,17 +1544,7 @@ Har event ka exact format yahi rahe:
     const topicHtml=topicPart?`<div class="ca-topic-box"><span class="ca-topic-label">Topic</span><div>${applyInlineBold(escapeHtmlText(topicPart))}</div></div>`:"";
     const staticHtml=staticPart?`<div class="ca-static-connect-box"><span class="ca-static-connect-label">Static Connect</span><div>${applyInlineBold(escapeHtmlText(staticPart))}</div></div>`:"";
 
-    const sourceLinks = extractSourceLinks(sourcesRaw);
-    const sourcesHtml = sourceLinks.length
-      ? `<div class="ca-sources-box"><span class="ca-sources-label">Sources</span><div class="ca-source-links">${sourceLinks
-          .map(
-            (item) =>
-              `<a class="ca-source-link" href="${escapeHtmlText(item.url)}" target="_blank" rel="noopener noreferrer">↗ ${escapeHtmlText(item.label)}</a>`
-          )
-          .join("")}</div></div>`
-      : "";
-
-    return `${topicHtml}${staticHtml}${sourcesHtml}`||applyInlineBold(escapeHtmlText(text));
+    return `${topicHtml}${staticHtml}`||applyInlineBold(escapeHtmlText(text));
   }
 
   function parseMcqBlockText(raw){const lines=String(raw||"").trim().split(/\r?\n/),parsed=[];let cur=null,mode="question",inB=false;const cb=s=>String(s||"").trim().replace(/^\[|\]$/g,"").trim();const push=q=>{if(q&&q.options.length>=2&&q.answer!==null)parsed.push({...q,question:q.question.trim(),explanation:cb(q.explanation)});};for(const rl of lines){const l=rl.trim();if(/^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:])\s+/i.test(l)){push(cur);inB=false;cur={question:l.replace(/^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:])\s*/i,"").trim(),options:[],answer:null,explanation:""};mode="question";continue;}if(cur&&inB){const hc=l.endsWith("]"),b=hc?l.slice(0,-1).trim():l;if(b)cur.explanation=cur.explanation?`${cur.explanation}\n${b}`:b;if(hc)inB=false;continue;}if(!l)continue;const optM=l.match(/^([A-Da-d])[\)\.\:]\s*(.+)/),ansM=l.match(/^(?:Answer|Ans)[\:\-\s]+([A-Da-d])/i),expM=l.match(/^(\[?\s*(?:Explanation|Exp|Note|Info)[\:\-\s]*)(.*)/i);if(optM&&cur&&cur.answer===null){cur.options[optM[1].toUpperCase().charCodeAt(0)-65]=optM[2].trim();mode="options";}else if(ansM&&cur){cur.answer=ansM[1].toUpperCase().charCodeAt(0)-65;}else if(expM&&cur){const r=expM[2].trim();cur.explanation=cb(r);inB=expM[1].includes("[")&&!r.endsWith("]");mode="explanation";}else if(cur&&mode==="explanation")cur.explanation=cur.explanation?`${cur.explanation}\n${l}`:l;}push(cur);return parsed;}
@@ -1448,7 +1561,19 @@ Har event ka exact format yahi rahe:
   async function openCADatesScreen(){showScreen("caDatesScreen");syncCAAdminButtons();await syncCAPromptFromCloud();await loadCADates();}
   async function loadCADates(){const list=document.getElementById("caDatesList"),snap=await getDocs(currentAffairsCol);caDatesListData=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.dateId||b.id).localeCompare(String(a.dateId||a.id)));list.innerHTML=caDatesListData.length?caDatesListData.map(it=>{const dId=it.dateId||it.id;return `<div class="ca-date-card" data-lp-type="ca_date" data-ca-date="${dId}" onclick="window.app.openCADay('${dId}')" style="cursor:pointer;"><div><div class="topic-title">📅 ${dId}</div><div class="topic-meta">${parseEventsBlock(it.eventsRaw||"").length} Events</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn ca-pdf-btn btn-sm" onclick="event.stopPropagation();window.app.downloadCADatePdf('${dId}')">📄 PDF</button>${isAdmin()?`<button class="btn btn-soft btn-xs" onclick="event.stopPropagation();window.app.openCAEditor('${dId}')">✏️ Edit</button><button class="btn btn-danger btn-xs" onclick="event.stopPropagation();window.app.deleteCADate('${dId}')">🗑</button>`:""}<button class="btn btn-dark btn-sm" onclick="event.stopPropagation();window.app.openCADay('${dId}')">Read →</button></div></div>`;}).join(""):`<p style="text-align:center;color:var(--muted);">Abhi koi date nahi hai.</p>`;attachLongPressHandlers();}
   async function openCADay(dateId){showScreen("caDayScreen");document.getElementById("caDayTitle").innerText=`📅 ${dateId}`;renderCADayAdminActions(dateId);const s=await getDoc(doc(db,"daily_current_affairs",dateId));if(!s.exists())return;activeCADateDoc={id:s.id,dateId:s.id,...s.data()};renderCADayContent();}
-  function renderCADayContent(){if(!activeCADateDoc)return;const evs=parseEventsBlock(activeCADateDoc.eventsRaw||"");allCAEventsExpanded=false;const b=document.getElementById("btnToggleAllEvents");if(b){b.innerText="Expand All";b.classList.toggle("hidden",!evs.length);}document.getElementById("caEventsContainer").innerHTML=evs.map((e,i)=>{const cleanTitle=e.title.replace(/^\d+\.\s*/,"");return `<details class="ca-event-collapse" data-lp-type="ca_event" data-event-idx="${i}"><summary class="ca-event-summary"><div class="ca-event-title">${i+1}. ${cleanTitle}</div><span class="ca-event-chevron">▾</span></summary><div class="ca-event-body">${formatEventBodyStyled(e.body)}</div></details>`;}).join("");attachLongPressHandlers();}
+  function renderCADayContent(){
+    if(!activeCADateDoc)return;
+    const evs=parseEventsBlock(activeCADateDoc.eventsRaw||"");
+    const dId=activeCADateDoc.dateId||activeCADateDoc.id||"";
+    allCAEventsExpanded=false;
+    const b=document.getElementById("btnToggleAllEvents");
+    if(b){b.innerText="Expand All";b.classList.toggle("hidden",!evs.length);}
+    document.getElementById("caEventsContainer").innerHTML=evs.map((e,i)=>{
+      const cleanTitle=e.title.replace(/^\d+\.\s*/,"");
+      return `<details class="ca-event-collapse" data-lp-type="ca_event" data-event-idx="${i}"><summary class="ca-event-summary"><div class="ca-event-title">${i+1}. ${cleanTitle}</div><span class="ca-event-chevron">▾</span></summary><div class="ca-event-body">${formatEventBodyStyled(e.body)}${buildDorkSourceChipsHtml(cleanTitle,dId)}</div></details>`;
+    }).join("");
+    attachLongPressHandlers();
+  }
   function toggleAllCAEvents(){const l=document.querySelectorAll("#caEventsContainer details.ca-event-collapse");allCAEventsExpanded=!allCAEventsExpanded;l.forEach(d=>d.open=allCAEventsExpanded);document.getElementById("btnToggleAllEvents").innerText=allCAEventsExpanded?"Collapse All":"Expand All";}
   async function openCAEditor(dateId){if(!isAdmin())return;showScreen("caEditorScreen");document.getElementById("caInpDate").value=dateId||new Date().toISOString().slice(0,10);document.getElementById("caInpEvents").value="";if(dateId){const s=await getDoc(doc(db,"daily_current_affairs",dateId));if(s.exists())document.getElementById("caInpEvents").value=s.data().eventsRaw||"";}}
   async function saveCurrentAffairsDay(){if(!isAdmin())return;const dateId=document.getElementById("caInpDate").value.trim();if(!dateId)return alert("Date select karein.");await setDoc(doc(db,"daily_current_affairs",dateId),{dateId,eventsRaw:document.getElementById("caInpEvents").value.trim(),trapsRaw:"",mcqs:[],updatedAt:Date.now()},{merge:true});notify("Saved!");await openCADay(dateId);}
@@ -1535,6 +1660,7 @@ Har event ka exact format yahi rahe:
     downloadCADatePdf, closeCAPdfSheet,
     openAICAModal, closeAICAModal, generateAndSaveCAForDate,
     openCAPromptModal, closeCAPromptModal, resetCAPromptDefault, saveCAPromptTemplate,
+    openSourceDrawer, filterSourceDrawerDomains, closeSourceDrawer,
     showFeatureGuide, copyStrictPrompt,
     openImpLinksModal, closeImpLinksModal, addImportantLink, deleteImportantLink,
     openRecycleBinScreen, loadRecycleBinItems, restoreRecycleItem, deleteRecycleItemForever, emptyRecycleBin,
