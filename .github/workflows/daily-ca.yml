@@ -1,0 +1,45 @@
+name: Daily Current Affairs 5AM IST
+
+on:
+  schedule:
+    - cron: "30 23 * * *" # 23:30 UTC = 05:00 AM IST next day
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Optional date (YYYY-MM-DD). Empty = today IST"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  generate-ca:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: |
+          if [ -f package.json ]; then
+            npm ci
+          else
+            npm init -y >/dev/null 2>&1
+            npm install firebase-admin
+          fi
+
+      - name: Run Daily CA Generator
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          TARGET_DATE: ${{ inputs.date }}
+        run: node scripts/generate-daily-ca.mjs
+        
