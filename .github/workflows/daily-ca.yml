@@ -42,4 +42,3 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
           TARGET_DATE: ${{ inputs.date }}
         run: node scripts/generate-daily-ca.mjs
-        
