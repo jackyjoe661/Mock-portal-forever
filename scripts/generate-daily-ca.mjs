@@ -14,17 +14,21 @@ BPSC, UPSC, SSC, Banking ke liye {{DATE}} ka exam-ready Current Affairs banao.
 
 STRICT OUTPUT RULE:
 Response mein SIRF 1 fenced code block (\`\`\`text ... \`\`\`) do. Block ke bahar koi intro/outro text mat likho.
+Dates, numbers, percentages, amounts (₹), ministries, committees, acts, articles, ranks, places aur names ko hamesha **bold** mein likho.
 
 Har event ka exact format yahi rahe:
 ### Category: Topic Heading
 [Topic]
-• **Important date / Ministry / Scheme / Amount / Place** ke saath short exam points.
+1. What happened and why is this event important/unique?
+- **Key summary**
+2. Key points of event
+- **point 1**
 
 [Static connect]
-• **Articles / Acts / Year / HQ / Geography** ke saath static facts.
+- **point 1**
 
-BOLD RULE:
-- Dates, numbers, percentages, amounts (₹), ministries, committees, acts, articles, ranks, places aur names ko hamesha **bold** mein likho.`;
+[Sources]
+- **PIB**: https://pib.gov.in/...`;
 
 function getISTDateId() {
   return new Intl.DateTimeFormat("en-CA", {
