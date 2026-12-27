@@ -315,7 +315,7 @@
   }
 
   .ca-static-connect-box {
-    margin: 10px 0 2px;
+    margin: 10px 0;
     padding: 11px 13px;
     background: #e0f2fe;
     border: 1px solid #7dd3fc;
@@ -338,6 +338,49 @@
     padding: 2px 8px;
     border-radius: 999px;
     margin-bottom: 6px;
+  }
+
+  .ca-sources-box {
+    margin: 10px 0 2px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #334155;
+    border-radius: 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .ca-sources-label {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #334155;
+    background: #e2e8f0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .ca-source-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ca-source-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid #94a3b8;
+    color: #0f766e;
+    font-weight: 700;
+    font-size: 12px;
+    text-decoration: none;
+    word-break: break-all;
+  }
+  .ca-source-link:hover {
+    background: #f0fdfa;
+    border-color: #0f766e;
+    text-decoration: underline;
   }
 
   .chat-auth-box { max-width: 420px; margin: 10px auto; }
@@ -491,7 +534,7 @@
       </div>
       <label>Date (YYYY-MM-DD) *</label>
       <input type="date" id="caInpDate">
-      <label>Event-Wise Current Affairs ([Topic] + [Static connect], **bold** supported)</label>
+      <label>Event-Wise Current Affairs ([Topic] + [Static connect] + [Sources], **bold** supported)</label>
       <textarea id="caInpEvents" style="min-height:280px;"></textarea>
       <button class="btn btn-primary btn-block" id="caSaveBtn" onclick="window.app.saveCurrentAffairsDay()">Save Current Affairs</button>
     </div>
@@ -893,17 +936,21 @@ BPSC, UPSC, SSC, Banking ke liye {{DATE}} ka exam-ready Current Affairs banao.
 
 STRICT OUTPUT RULE:
 Response mein SIRF 1 fenced code block (\`\`\`text ... \`\`\`) do. Block ke bahar koi intro/outro text mat likho.
+Dates, numbers, percentages, amounts (₹), ministries, committees, acts, articles, ranks, places aur names ko hamesha **bold** mein likho.
 
 Har event ka exact format yahi rahe:
 ### Category: Topic Heading
 [Topic]
-• **Important date / Ministry / Scheme / Amount / Place** ke saath short exam points.
+1. What happened and why is this event important/unique?
+- **Key summary**
+2. Key points of event
+- **point 1**
 
 [Static connect]
-• **Articles / Acts / Year / HQ / Geography** ke saath static facts.
+- **point 1**
 
-BOLD RULE:
-- Dates, numbers, percentages, amounts (₹), ministries, committees, acts, articles, ranks, places aur names ko hamesha **bold** mein likho.`;
+[Sources]
+- **PIB**: https://pib.gov.in/...`;
 
   function getCAPromptTemplate() {
     return localStorage.getItem("customCAPromptTemplate") || DEFAULT_CA_PROMPT;
@@ -1299,21 +1346,94 @@ BOLD RULE:
   let caDatesListData=[],activeCADateDoc=null,allCAEventsExpanded=false;
   function escapeHtmlText(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   function applyInlineBold(escapedText){return String(escapedText||"").replace(/\*\*([\s\S]+?)\*\*/g,"<strong>$1</strong>");}
+
+  function sanitizeHttpUrl(rawUrl) {
+    const cleaned = String(rawUrl || "")
+      .trim()
+      .replace(/^[<\(\["']+|[>\)\]"'.,;]+$/g, "");
+    try {
+      const parsed = new URL(cleaned);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.toString();
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  function extractSourceLinks(sourceText) {
+    const text = String(sourceText || "");
+    const links = [];
+    const seen = new Set();
+
+    for (const m of text.matchAll(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/gi)) {
+      const safeUrl = sanitizeHttpUrl(m[2]);
+      if (safeUrl && !seen.has(safeUrl)) {
+        seen.add(safeUrl);
+        links.push({ label: m[1].trim() || new URL(safeUrl).hostname, url: safeUrl });
+      }
+    }
+
+    for (const m of text.matchAll(/(?:^|\n)\s*[-•*]?\s*(?:\*\*)?([^:\n*]+?)(?:\*\*)?\s*:\s*(https?:\/\/\S+)/gi)) {
+      const safeUrl = sanitizeHttpUrl(m[2]);
+      if (safeUrl && !seen.has(safeUrl)) {
+        seen.add(safeUrl);
+        links.push({ label: m[1].trim() || new URL(safeUrl).hostname, url: safeUrl });
+      }
+    }
+
+    for (const m of text.matchAll(/https?:\/\/[^\s<>"')\]]+/gi)) {
+      const safeUrl = sanitizeHttpUrl(m[0]);
+      if (safeUrl && !seen.has(safeUrl)) {
+        seen.add(safeUrl);
+        links.push({ label: new URL(safeUrl).hostname.replace(/^www\./, ""), url: safeUrl });
+      }
+    }
+
+    return links;
+  }
+
   function parseEventsBlock(raw){const clean=String(raw||"").trim();if(!clean)return[];const lines=clean.split(/\r?\n/),evs=[];let cur=null;for(const rl of lines){const l=rl.trim();if(/^###/.test(l)){if(cur){cur.body=cur.body.trim();evs.push(cur);}cur={title:l.replace(/^###+\s*/,"").trim()||`Event ${evs.length+1}`,body:""};}else{if(!cur)cur={title:`Event ${evs.length+1}`,body:""};if(l)cur.body=cur.body?`${cur.body}\n${l}`:l;}}if(cur){cur.body=cur.body.trim();evs.push(cur);}return evs;}
+
   function formatEventBodyStyled(raw){
     const text=String(raw||"").trim();
     if(!text)return"";
-    const staticMatch=text.match(/\[?\s*static\s*connect\s*\]?/i);
-    let topicPart=text,staticPart="";
+
+    const sourcesMatch = text.match(/\[?\s*sources?\s*\]?\s*:?\s*([\s\S]*?)$/i);
+    let mainText = text;
+    let sourcesRaw = "";
+
+    if (sourcesMatch && /https?:\/\//i.test(sourcesMatch[1])) {
+      const idx = sourcesMatch.index;
+      const beforeStatic = text.slice(0, idx);
+      if (/static\s*connect/i.test(beforeStatic)) {
+        mainText = beforeStatic.trim();
+        sourcesRaw = sourcesMatch[1].trim();
+      }
+    }
+
+    const staticMatch=mainText.match(/\[?\s*static\s*connect\s*\]?/i);
+    let topicPart=mainText,staticPart="";
     if(staticMatch){
-      topicPart=text.slice(0,staticMatch.index).trim();
-      staticPart=text.slice(staticMatch.index+staticMatch[0].length).trim();
+      topicPart=mainText.slice(0,staticMatch.index).trim();
+      staticPart=mainText.slice(staticMatch.index+staticMatch[0].length).trim();
     }
     topicPart=topicPart.replace(/^\[?\s*topic\s*\]?\s*/i,"").trim();
     const topicHtml=topicPart?`<div class="ca-topic-box"><span class="ca-topic-label">Topic</span><div>${applyInlineBold(escapeHtmlText(topicPart))}</div></div>`:"";
     const staticHtml=staticPart?`<div class="ca-static-connect-box"><span class="ca-static-connect-label">Static Connect</span><div>${applyInlineBold(escapeHtmlText(staticPart))}</div></div>`:"";
-    return `${topicHtml}${staticHtml}`||applyInlineBold(escapeHtmlText(text));
+
+    const sourceLinks = extractSourceLinks(sourcesRaw);
+    const sourcesHtml = sourceLinks.length
+      ? `<div class="ca-sources-box"><span class="ca-sources-label">Sources</span><div class="ca-source-links">${sourceLinks
+          .map(
+            (item) =>
+              `<a class="ca-source-link" href="${escapeHtmlText(item.url)}" target="_blank" rel="noopener noreferrer">↗ ${escapeHtmlText(item.label)}</a>`
+          )
+          .join("")}</div></div>`
+      : "";
+
+    return `${topicHtml}${staticHtml}${sourcesHtml}`||applyInlineBold(escapeHtmlText(text));
   }
+
   function parseMcqBlockText(raw){const lines=String(raw||"").trim().split(/\r?\n/),parsed=[];let cur=null,mode="question",inB=false;const cb=s=>String(s||"").trim().replace(/^\[|\]$/g,"").trim();const push=q=>{if(q&&q.options.length>=2&&q.answer!==null)parsed.push({...q,question:q.question.trim(),explanation:cb(q.explanation)});};for(const rl of lines){const l=rl.trim();if(/^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:])\s+/i.test(l)){push(cur);inB=false;cur={question:l.replace(/^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:])\s*/i,"").trim(),options:[],answer:null,explanation:""};mode="question";continue;}if(cur&&inB){const hc=l.endsWith("]"),b=hc?l.slice(0,-1).trim():l;if(b)cur.explanation=cur.explanation?`${cur.explanation}\n${b}`:b;if(hc)inB=false;continue;}if(!l)continue;const optM=l.match(/^([A-Da-d])[\)\.\:]\s*(.+)/),ansM=l.match(/^(?:Answer|Ans)[\:\-\s]+([A-Da-d])/i),expM=l.match(/^(\[?\s*(?:Explanation|Exp|Note|Info)[\:\-\s]*)(.*)/i);if(optM&&cur&&cur.answer===null){cur.options[optM[1].toUpperCase().charCodeAt(0)-65]=optM[2].trim();mode="options";}else if(ansM&&cur){cur.answer=ansM[1].toUpperCase().charCodeAt(0)-65;}else if(expM&&cur){const r=expM[2].trim();cur.explanation=cb(r);inB=expM[1].includes("[")&&!r.endsWith("]");mode="explanation";}else if(cur&&mode==="explanation")cur.explanation=cur.explanation?`${cur.explanation}\n${l}`:l;}push(cur);return parsed;}
   function syncCAAdminButtons(){
     const admin = isAdmin();
