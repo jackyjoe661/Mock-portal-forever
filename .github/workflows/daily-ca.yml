@@ -2,19 +2,20 @@ name: Daily Current Affairs 5AM IST
 
 on:
   schedule:
-    - cron: "30 23 * * *" # 23:30 UTC = 05:00 AM IST next day
+    # 05:00 AM IST = 23:30 UTC (previous day)
+    - cron: "30 23 * * *"
   workflow_dispatch:
     inputs:
       date:
-        description: "Optional date (YYYY-MM-DD). Empty = today IST"
+        description: "Optional IST target date (YYYY-MM-DD). Leave empty for today IST."
         required: false
-        default: ""
+        type: string
 
 permissions:
   contents: read
 
 jobs:
-  generate-ca:
+  generate-daily-ca:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -23,22 +24,21 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
-          cache: "npm"
+          node-version: "20"
 
-      - name: Install dependencies
+      - name: Install firebase-admin
+        run: npm install --no-save firebase-admin
+
+      - name: Verify prompt config
         run: |
-          if [ -f package.json ]; then
-            npm ci
-          else
-            npm init -y >/dev/null 2>&1
-            npm install firebase-admin
+          if [ ! -f config/ca_prompt.txt ]; then
+            echo "Warning: config/ca_prompt.txt not found; script will use Firestore/default fallback."
           fi
 
-      - name: Run Daily CA Generator
+      - name: Generate & save Daily Current Affairs (1-block events-only)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          FIREBASE_PROJECT_ID: chatting-63dc5
           TARGET_DATE: ${{ inputs.date }}
         run: node scripts/generate-daily-ca.mjs
