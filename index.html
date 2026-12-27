@@ -287,23 +287,58 @@
   .ca-event-chevron { font-size: 12px; font-weight: 700; color: var(--primary); flex-shrink: 0; transition: transform 0.2s ease; }
   .ca-event-collapse[open] .ca-event-chevron { transform: rotate(180deg); }
   .ca-event-body { padding: 12px 15px 14px; border-top: 1px solid var(--border); background: #ffffff; font-size: 13.5px; line-height: 1.62; color: var(--text); white-space: pre-wrap; }
-  .ca-static-connect-box { margin: 10px 0; padding: 11px 13px; background: #eef6ff; border: 1px solid #cbd8e8; border-left: 4px solid #3b82f6; border-radius: 10px; color: #263244; font-size: 13.5px; line-height: 1.58; white-space: pre-wrap; }
-  .ca-static-connect-label { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #1d4ed8; background: #dbeafe; border: 1px solid #bfdbfe; padding: 2px 8px; border-radius: 999px; margin-bottom: 6px; }
-  .ca-trap-box { padding: 14px 16px; border: 1.5px solid var(--amber-border); border-left: 4px solid var(--amber); border-radius: 12px; background: var(--amber-bg); margin-top: 12px; margin-bottom: 14px; }
-  .ca-trap-title { font-size: 13.5px; font-weight: 800; color: var(--amber); margin-bottom: 6px; }
-  .ca-trap-body { font-size: 13px; line-height: 1.58; color: var(--dark); white-space: pre-wrap; }
-  .ca-stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-  .ca-stat-pill { padding: 10px; border-radius: 10px; border: 1.5px solid var(--border); background: #fbfdfc; text-align: center; font-size: 12px; font-weight: 700; color: var(--dark); }
-  .ca-mcq-collapse { border: 1.5px solid var(--border); border-radius: 12px; background: #FFFAF2; margin-bottom: 10px; overflow: hidden; }
-  .ca-mcq-collapse.is-right { border-color: var(--green-border); background: #f6fef9; }
-  .ca-mcq-collapse.is-wrong { border-color: var(--red-border); background: #fff8f8; }
-  .ca-mcq-summary { list-style: none; cursor: pointer; padding: 12px 14px; user-select: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .ca-mcq-summary::-webkit-details-marker { display: none; }
-  .ca-mcq-body { padding: 12px 14px 14px; border-top: 1px solid var(--border); background: #ffffff; }
-  .ca-opt-btn { width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: #fbfdfc; margin-bottom: 8px; font-size: 13.5px; cursor: pointer; display: flex; align-items: center; gap: 10px; }
-  .ca-opt-btn.picked-right { border-color: var(--green); background: var(--green-bg); color: var(--green); font-weight: 700; }
-  .ca-opt-btn.picked-wrong { border-color: var(--red); background: var(--red-bg); color: var(--red); font-weight: 700; }
-  .ca-opt-btn.reveal-right { border-color: var(--green); background: #f0fdf4; color: var(--green); font-weight: 600; }
+
+  .ca-topic-box {
+    margin: 6px 0 10px;
+    padding: 11px 13px;
+    background: #fef9c3;
+    border: 1px solid #fde047;
+    border-left: 4px solid #ca8a04;
+    border-radius: 10px;
+    color: #1f2937;
+    font-size: 13.5px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+  .ca-topic-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #854d0e;
+    background: #fef08a;
+    border: 1px solid #fde047;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  .ca-static-connect-box {
+    margin: 10px 0 2px;
+    padding: 11px 13px;
+    background: #e0f2fe;
+    border: 1px solid #7dd3fc;
+    border-left: 4px solid #0284c7;
+    border-radius: 10px;
+    color: #0f172a;
+    font-size: 13.5px;
+    line-height: 1.58;
+    white-space: pre-wrap;
+  }
+  .ca-static-connect-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #0369a1;
+    background: #bae6fd;
+    border: 1px solid #7dd3fc;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
 
   .chat-auth-box { max-width: 420px; margin: 10px auto; }
   .chat-layout { display: grid; grid-template-columns: 240px 1fr; height: 540px; border: 1.5px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff; }
@@ -360,7 +395,7 @@
       <button class="btn btn-primary" onclick="window.app.showScreen('addScreen')">+ Upload MCQs</button>
       <button class="btn btn-outline" onclick="window.app.refreshAll()">🔄 Refresh</button>
       <button class="btn btn-blue" onclick="window.app.openChatScreen()">💬 Chat</button>
-      <button class="btn btn-primary" onclick="window.app.openCADatesScreen()">📰 Daily CA + MCQ</button>
+      <button class="btn btn-primary" onclick="window.app.openCADatesScreen()">📰 Daily CA</button>
       <a class="btn btn-soft" href="tg://resolve?domain=library617" target="_blank" style="text-decoration:none;">📚 Library</a>
       <button class="btn btn-outline" onclick="window.app.openImpLinksModal()">🔗 Imp Links</button>
       <button class="btn btn-outline" onclick="window.app.openSuggestionModal()">💡 Suggestion</button>
@@ -427,8 +462,8 @@
           <button class="btn btn-primary btn-sm hidden" id="btnNewCADate" onclick="window.app.openCAEditor('')">+ New Date</button>
         </div>
       </div>
-      <h2 style="margin:0 0 4px; color:var(--dark);">📰 Daily Current Affairs + MCQ</h2>
-      <p style="margin:0 0 14px; font-size:12.5px; color:var(--muted);">Kisi bhi date par click karke notes dekhein ya bagal mein <b>PDF</b> dabakar bina MCQs ke PDF download karein.</p>
+      <h2 style="margin:0 0 4px; color:var(--dark);">📰 Daily Current Affairs</h2>
+      <p style="margin:0 0 14px; font-size:12.5px; color:var(--muted);">Kisi bhi date par click karke notes dekhein ya bagal mein <b>PDF</b> dabakar PDF download karein.</p>
       <div id="caDatesList"><p style="text-align:center; color:var(--muted);">Loading dates...</p></div>
     </div>
   </div>
@@ -445,17 +480,6 @@
       <div style="font-size:11.5px; font-weight:700; color:var(--primary); text-transform:uppercase;">Daily Current Affairs • Unlimited Length • No Timer</div>
       <h2 style="margin:3px 0 12px; color:var(--dark);" id="caDayTitle">Date</h2>
       <div id="caEventsContainer"></div>
-      <div id="caTrapsContainer"></div>
-    </div>
-
-    <div class="card">
-      <h3 style="margin:0 0 10px; color:var(--dark);">📝 Daily Current Affairs MCQs</h3>
-      <div class="ca-stats-strip">
-        <div class="ca-stat-pill" id="caProgressStat">Progress: 0/0</div>
-        <div class="ca-stat-pill" id="caAccuracyStat">Accuracy: 0.0%</div>
-        <div class="ca-stat-pill" id="caMarksStat">Marks: 0.00</div>
-      </div>
-      <div id="caMcqsContainer"><p style="font-size:13px; color:var(--muted);">No MCQs for this date.</p></div>
     </div>
   </div>
 
@@ -467,12 +491,8 @@
       </div>
       <label>Date (YYYY-MM-DD) *</label>
       <input type="date" id="caInpDate">
-      <label>Event-Wise Current Affairs</label>
-      <textarea id="caInpEvents" style="min-height:220px;"></textarea>
-      <label>Exam Traps</label>
-      <textarea id="caInpTraps" style="min-height:130px;"></textarea>
-      <label>Daily MCQs</label>
-      <textarea id="caInpMcqs" style="min-height:200px;"></textarea>
+      <label>Event-Wise Current Affairs ([Topic] + [Static connect], **bold** supported)</label>
+      <textarea id="caInpEvents" style="min-height:280px;"></textarea>
       <button class="btn btn-primary btn-block" id="caSaveBtn" onclick="window.app.saveCurrentAffairsDay()">Save Current Affairs</button>
     </div>
   </div>
@@ -635,7 +655,7 @@
       <button type="button" class="btn btn-outline btn-sm" onclick="window.app.closeAICAModal()">✕</button>
     </div>
     <p style="margin:0 0 12px; font-size:12px; color:var(--muted);">
-      Date chuniye—aapka saved prompt (<code>{{DATE}}</code> ke saath) Gemini API ko 3 code blocks ke liye bhej kar teeno parts save kar dega.
+      Date chuniye—aapka saved prompt (<code>{{DATE}}</code> ke saath) Gemini API ko bhej kar Events save kar dega.
     </p>
     <label>Date (YYYY-MM-DD) *</label>
     <input type="date" id="aiCADate">
@@ -862,32 +882,28 @@
   let manualQuoteOverride = JSON.parse(localStorage.getItem("manualQuoteOverride") || "null");
   let impLinksCache = JSON.parse(localStorage.getItem("impLinksCache") || "[]");
 
-  const DEFAULT_CA_PROMPT = `Target Date (IST): {{DATE}}
+  const DEFAULT_CA_PROMPT = `ROLE: SENIOR EXAM ANALYST & CURRENT AFFAIRS CONTENT STRATEGIST
 
-BPSC, UPSC, SSC, Banking ke liye {{DATE}} ka Current Affairs banao.
-Response mein SIRF 3 fenced code blocks (\`\`\`text ... \`\`\`) do—koi extra intro/outro text nahi.
+Target Date (IST): {{DATE}}
 
-Code Block 1 (Events — har event "### " se start ho):
+BPSC, UPSC, SSC, Banking ke liye {{DATE}} ka exam-ready Current Affairs banao.
+- Official sources (PIB, PRS, Bihar IPRD/Gazette, Ministries, RBI, ISRO, ECI) ko priority do.
+- Bihar-specific news + BPSC Static GS connect rakho.
+- Exam Traps aur MCQs BILKUL mat banao.
+
+STRICT OUTPUT RULE:
+Response mein SIRF 1 fenced code block (\`\`\`text ... \`\`\`) do. Block ke bahar koi intro/outro text mat likho.
+
+Har event ka exact format yahi rahe:
 ### Category: Topic Heading
-• Point
-[Static Connect]
-• Fact
-[Exam Pattern & Trap]
-• Trap
+[Topic]
+• **Important date / Ministry / Scheme / Amount / Place** ke saath short exam points.
 
-Code Block 2 (Exam Traps):
-### 40 MOST IMPORTANT EXAM TRAPS – {{DATE}}
-1. Trap...
+[Static connect]
+• **Articles / Acts / Year / HQ / Geography** ke saath static facts.
 
-Code Block 3 (MCQs — strict parser format):
-Q1. Question?
-A) Opt A
-B) Opt B
-C) Opt C
-D) Opt D
-Answer: B
-[Explanation:
-• Point]`;
+BOLD RULE:
+- Dates, numbers, percentages, amounts (₹), ministries, committees, acts, articles, ranks, places aur names ko hamesha **bold** mein likho.`;
 
   function getCAPromptTemplate() {
     return localStorage.getItem("customCAPromptTemplate") || DEFAULT_CA_PROMPT;
@@ -902,17 +918,21 @@ Answer: B
     } catch (e) {}
   }
 
-  function parseThreeCodeBlocks(rawText) {
+  function parseSingleEventsBlock(rawText) {
     const text = String(rawText || "");
-    const blocks = [...text.matchAll(/```(?:[a-zA-Z0-9_-]+)?\s*\n([\s\S]*?)```/g)].map(m => m[1].trim());
-    if (blocks.length < 3) {
-      throw new Error(`Expected 3 code blocks from Gemini, got ${blocks.length}`);
+    const match = text.match(/```(?:[a-zA-Z0-9_-]+)?\s*\n([\s\S]*?)```/);
+    const eventsRaw = (match ? match[1] : text)
+      .replace(/\n###\s*(?:MOST IMPORTANT EXAM TRAPS|EXAM TRAPS)[\s\S]*$/i, "")
+      .trim();
+
+    if (!eventsRaw) {
+      throw new Error("Events block empty mila.");
     }
+
     return {
-      eventsRaw: blocks[0],
-      trapsRaw: blocks[1],
-      mcqsRaw: blocks[2],
-      mcqs: parseMcqBlockText(blocks[2])
+      eventsRaw,
+      trapsRaw: "",
+      mcqs: []
     };
   }
 
@@ -970,19 +990,19 @@ Answer: B
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error?.message || "Gemini API error");
       const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
-      const parsed = parseThreeCodeBlocks(rawText);
+      const parsed = parseSingleEventsBlock(rawText);
 
       await setDoc(doc(db, "daily_current_affairs", dateId), {
         dateId,
         eventsRaw: parsed.eventsRaw,
-        trapsRaw: parsed.trapsRaw,
-        mcqs: parsed.mcqs,
-        generatedBy: "gemini-3-codeblocks",
+        trapsRaw: "",
+        mcqs: [],
+        generatedBy: "gemini-1-codeblock-events-only",
         updatedAt: Date.now()
       }, { merge: true });
 
       closeAICAModal();
-      notify(`${dateId} ka CA (3 blocks) save ho gaya!`);
+      notify(`${dateId} ka CA save ho gaya!`);
       await openCADay(dateId);
     } catch (err) {
       alert("AI generation error: " + err.message);
@@ -1197,9 +1217,8 @@ Answer: B
     if (type === "quote") return `<label>Quote</label><textarea id="lpF_text" style="min-height:85px;font-family:inherit;">${escapeHtmlText(data.text||"")}</textarea><label>Author</label><input id="lpF_author" value="${escapeHtmlText(data.author||"")}">`;
     if (type === "topic") return `<label>Subject</label><input id="lpF_subject" value="${escapeHtmlText(data.subject||"")}"><label>Topic</label><input id="lpF_topic" value="${escapeHtmlText(data.topic||"")}">`;
     if (type === "question") { const opts = data.options||["","","",""]; return `<label>Question</label><textarea id="lpF_qText" style="min-height:80px;font-family:inherit;">${escapeHtmlText(data.questionText||"")}</textarea>${[0,1,2,3].map(i=>`<label>Opt ${["A","B","C","D"][i]}</label><input id="lpF_opt${i}" value="${escapeHtmlText(opts[i]||"")}">`).join("")}<label>Answer</label><select id="lpF_ans">${[0,1,2,3].map(i=>`<option value="${i}" ${(data.answer??0)===i?"selected":""}>${["A","B","C","D"][i]}</option>`).join("")}</select><label>Explanation</label><textarea id="lpF_exp" style="min-height:70px;font-family:inherit;">${escapeHtmlText(data.explanationText||"")}</textarea><label>Mnemonic</label><textarea id="lpF_mnem" style="min-height:60px;font-family:inherit;">${escapeHtmlText(data.sharedInfo||"")}</textarea>`; }
-    if (type === "ca_date") return `<label>Events</label><textarea id="lpF_events" style="min-height:130px;">${escapeHtmlText(data.eventsRaw||"")}</textarea><label>Traps</label><textarea id="lpF_traps" style="min-height:80px;">${escapeHtmlText(data.trapsRaw||"")}</textarea>`;
-    if (type === "ca_event") return `<label>Title</label><input id="lpF_evTitle" value="${escapeHtmlText(data.title||"")}"><label>Body</label><textarea id="lpF_evBody" style="min-height:130px;font-family:inherit;">${escapeHtmlText(data.body||"")}</textarea>`;
-    if (type === "ca_traps") return `<label>Traps</label><textarea id="lpF_trapsText" style="min-height:120px;font-family:inherit;">${escapeHtmlText(data.trapsRaw||"")}</textarea>`;
+    if (type === "ca_date") return `<label>Events</label><textarea id="lpF_events" style="min-height:180px;">${escapeHtmlText(data.eventsRaw||"")}</textarea>`;
+    if (type === "ca_event") return `<label>Title</label><input id="lpF_evTitle" value="${escapeHtmlText(data.title||"")}"><label>Body</label><textarea id="lpF_evBody" style="min-height:160px;font-family:inherit;">${escapeHtmlText(data.body||"")}</textarea>`;
     if (type === "imp_link") return `<label>Title</label><input id="lpF_linkTitle" value="${escapeHtmlText(data.title||"")}"><label>URL</label><input id="lpF_linkUrl" value="${escapeHtmlText(data.url||"")}"><label>Description</label><textarea id="lpF_linkDesc" style="min-height:70px;font-family:inherit;">${escapeHtmlText(data.description||"")}</textarea>`;
     if (type === "suggestion") return `<label>Name</label><input id="lpF_sugName" value="${escapeHtmlText(data.name||"")}"><label>Suggestion</label><textarea id="lpF_sugText" style="min-height:90px;font-family:inherit;">${escapeHtmlText(data.suggestion||"")}</textarea>`;
     return "";
@@ -1211,9 +1230,8 @@ Answer: B
     if (t === "quote") { const text = document.getElementById("lpF_text").value.trim(), author = document.getElementById("lpF_author").value.trim()||"Study Circle"; manualQuoteOverride={text,author}; localStorage.setItem("manualQuoteOverride",JSON.stringify(manualQuoteOverride)); await setDoc(quoteDocRef,{text,author,updatedAt:serverTimestamp()},{merge:true}); currentQuoteData=manualQuoteOverride; renderQuoteUI(); }
     else if (t === "topic") { const ns = document.getElementById("lpF_subject").value.trim(), nt = document.getElementById("lpF_topic").value.trim(), nk = makeTopicKey(ns,nt), ok = d.id; const qSnap = await getDocs(query(mcqsCol,where("topicKey","==",ok))); for(let i=0;i<qSnap.docs.length;i+=450){const b=writeBatch(db);qSnap.docs.slice(i,i+450).forEach(x=>b.update(x.ref,{topicKey:nk,subject:ns,topic:nt}));await b.commit();} if(nk===ok) await setDoc(doc(topicsCol,ok),{subject:ns,topic:nt,updatedAt:Date.now()},{merge:true}); else { await setDoc(doc(topicsCol,nk),{subject:ns,topic:nt,count:increment(qSnap.docs.length),updatedAt:Date.now()},{merge:true}); await deleteDoc(doc(topicsCol,ok)); } delete topicCache[ok]; delete topicCache[nk]; saveTopicCache(); await loadTopicsIndex(); }
     else if (t === "question") { const qText = document.getElementById("lpF_qText").value.trim(), opts = [0,1,2,3].map(i=>document.getElementById(`lpF_opt${i}`).value.trim()).filter(Boolean), ans = Number(document.getElementById("lpF_ans").value), expText = document.getElementById("lpF_exp").value.trim(), mnemText = document.getElementById("lpF_mnem").value.trim(); await updateDoc(doc(db,"mcqs",d.id),{question:qText,options:opts,answer:ans,explanation:expText,sharedInfo:mnemText}); const tq = testQueue.find(x=>x.id===d.id); if(tq) Object.assign(tq,{question:qText,options:opts,answer:ans,explanation:expText,sharedInfo:mnemText}); renderQuestion(); }
-    else if (t === "ca_date") { await setDoc(doc(db,"daily_current_affairs",d.dateId),{eventsRaw:document.getElementById("lpF_events").value.trim(),trapsRaw:document.getElementById("lpF_traps").value.trim(),updatedAt:Date.now()},{merge:true}); await loadCADates(); }
+    else if (t === "ca_date") { await setDoc(doc(db,"daily_current_affairs",d.dateId),{eventsRaw:document.getElementById("lpF_events").value.trim(),trapsRaw:"",mcqs:[],updatedAt:Date.now()},{merge:true}); await loadCADates(); }
     else if (t === "ca_event") { const evs = parseEventsBlock(activeCADateDoc.eventsRaw||""); evs[d.eventIdx]={title:document.getElementById("lpF_evTitle").value.trim(),body:document.getElementById("lpF_evBody").value.trim()}; const ser = evs.map(e=>`### ${e.title}\n${e.body}`).join("\n\n"); await setDoc(doc(db,"daily_current_affairs",activeCADateDoc.dateId),{eventsRaw:ser,updatedAt:Date.now()},{merge:true}); activeCADateDoc.eventsRaw=ser; renderCADayContent(); }
-    else if (t === "ca_traps") { const tr = document.getElementById("lpF_trapsText").value.trim(); await setDoc(doc(db,"daily_current_affairs",activeCADateDoc.dateId),{trapsRaw:tr,updatedAt:Date.now()},{merge:true}); activeCADateDoc.trapsRaw=tr; renderCADayContent(); }
     else if (t === "imp_link") { await updateDoc(doc(db,"important_links",d.id),{title:document.getElementById("lpF_linkTitle").value.trim(),url:normalizeExternalUrl(document.getElementById("lpF_linkUrl").value.trim()),description:document.getElementById("lpF_linkDesc").value.trim()}); await loadImportantLinks(); }
     else if (t === "suggestion") { await updateDoc(doc(db,"suggestions",d.id),{name:document.getElementById("lpF_sugName").value.trim()||"Anonymous",suggestion:document.getElementById("lpF_sugText").value.trim()}); await loadAdminSuggestions(); }
     notify("Save ho gaya!"); closeLongPressModal();
@@ -1226,7 +1244,6 @@ Answer: B
     else if (t === "question") await deleteQuestion(d.id);
     else if (t === "ca_date") await deleteCADate(d.dateId);
     else if (t === "ca_event") { const evs=parseEventsBlock(activeCADateDoc.eventsRaw||""); evs.splice(d.eventIdx,1); const ser=evs.map(e=>`### ${e.title}\n${e.body}`).join("\n\n"); await setDoc(doc(db,"daily_current_affairs",activeCADateDoc.dateId),{eventsRaw:ser,updatedAt:Date.now()},{merge:true}); activeCADateDoc.eventsRaw=ser; renderCADayContent(); }
-    else if (t === "ca_traps") { await setDoc(doc(db,"daily_current_affairs",activeCADateDoc.dateId),{trapsRaw:"",updatedAt:Date.now()},{merge:true}); activeCADateDoc.trapsRaw=""; renderCADayContent(); }
     else if (t === "imp_link") await deleteImportantLink(d.id);
     else if (t === "suggestion") await deleteSuggestion(d.id);
     closeLongPressModal();
@@ -1254,7 +1271,6 @@ Answer: B
     if (type==="question") { const q=testQueue[currentIdx]; if(!q)return null; const {questionText,explanationText}=extractQuestionAndExplanation(q); return {type,label:"Question",preview:questionText,data:{...q,questionText,explanationText}}; }
     if (type==="ca_date") { const dId=el.getAttribute("data-ca-date"); return {type,label:`CA (${dId})`,preview:dId,data:{dateId:dId}}; }
     if (type==="ca_event") { const i=Number(el.getAttribute("data-event-idx")); const ev=parseEventsBlock(activeCADateDoc?.eventsRaw||"")[i]; return ev?{type,label:`Event #${i+1}`,preview:ev.title,data:{eventIdx:i,...ev}}:null; }
-    if (type==="ca_traps") return {type,label:"Exam Traps",preview:activeCADateDoc?.trapsRaw||"",data:{trapsRaw:activeCADateDoc?.trapsRaw||""}};
     if (type==="imp_link") { const it=impLinksCache.find(l=>l.id===el.getAttribute("data-link-id")); return it?{type,label:"Link",preview:it.title,data:{...it}}:null; }
     if (type==="suggestion") { const rd=JSON.parse(el.getAttribute("data-sug-json")||"{}"); return {type,label:"Suggestion",preview:rd.suggestion||"",data:{id:el.getAttribute("data-sug-id"),...rd}}; }
     return null;
@@ -1280,12 +1296,25 @@ Answer: B
   async function saveQuoteOfTheDay(){const text=document.getElementById("inpQuoteText").value.trim(),author=document.getElementById("inpQuoteAuthor").value.trim()||"Study Circle";if(!text)return alert("Quote likhein.");manualQuoteOverride={text,author};localStorage.setItem("manualQuoteOverride",JSON.stringify(manualQuoteOverride));await setDoc(quoteDocRef,{text,author,updatedAt:serverTimestamp()},{merge:true});currentQuoteData=manualQuoteOverride;renderQuoteUI();closeQuoteModal();notify("Quote update ho gaya!");}
   function resetQuoteToStudyRotation(){manualQuoteOverride=null;localStorage.removeItem("manualQuoteOverride");currentQuoteData=pickNextStudyQuote();renderQuoteUI();closeQuoteModal();}
 
-  let caDatesListData=[],activeCADateDoc=null,caMcqAnswers={},allCAEventsExpanded=false;
+  let caDatesListData=[],activeCADateDoc=null,allCAEventsExpanded=false;
   function escapeHtmlText(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function applyInlineBold(escapedText){return String(escapedText||"").replace(/\*\*([\s\S]+?)\*\*/g,"<strong>$1</strong>");}
   function parseEventsBlock(raw){const clean=String(raw||"").trim();if(!clean)return[];const lines=clean.split(/\r?\n/),evs=[];let cur=null;for(const rl of lines){const l=rl.trim();if(/^###/.test(l)){if(cur){cur.body=cur.body.trim();evs.push(cur);}cur={title:l.replace(/^###+\s*/,"").trim()||`Event ${evs.length+1}`,body:""};}else{if(!cur)cur={title:`Event ${evs.length+1}`,body:""};if(l)cur.body=cur.body?`${cur.body}\n${l}`:l;}}if(cur){cur.body=cur.body.trim();evs.push(cur);}return evs;}
-  function formatEventBodyWithStaticConnect(raw){const t=String(raw||""),m=t.match(/\[?\s*static\s*connect\s*\]?/i);if(!m)return escapeHtmlText(t);const before=t.slice(0,m.index).trim(),after=t.slice(m.index+m[0].length),endM=after.match(/\[?\s*exam\s*angle\s*\]?/i),inner=(endM?after.slice(0,endM.index):after).trim(),rest=endM?after.slice(endM.index).trim():"";return `${before?`<div>${escapeHtmlText(before)}</div>`:""}<div class="ca-static-connect-box"><span class="ca-static-connect-label">Static Connect</span><div>${escapeHtmlText(inner)}</div></div>${rest?`<div>${escapeHtmlText(rest)}</div>`:""}`;}
+  function formatEventBodyStyled(raw){
+    const text=String(raw||"").trim();
+    if(!text)return"";
+    const staticMatch=text.match(/\[?\s*static\s*connect\s*\]?/i);
+    let topicPart=text,staticPart="";
+    if(staticMatch){
+      topicPart=text.slice(0,staticMatch.index).trim();
+      staticPart=text.slice(staticMatch.index+staticMatch[0].length).trim();
+    }
+    topicPart=topicPart.replace(/^\[?\s*topic\s*\]?\s*/i,"").trim();
+    const topicHtml=topicPart?`<div class="ca-topic-box"><span class="ca-topic-label">Topic</span><div>${applyInlineBold(escapeHtmlText(topicPart))}</div></div>`:"";
+    const staticHtml=staticPart?`<div class="ca-static-connect-box"><span class="ca-static-connect-label">Static Connect</span><div>${applyInlineBold(escapeHtmlText(staticPart))}</div></div>`:"";
+    return `${topicHtml}${staticHtml}`||applyInlineBold(escapeHtmlText(text));
+  }
   function parseMcqBlockText(raw){const lines=String(raw||"").trim().split(/\r?\n/),parsed=[];let cur=null,mode="question",inB=false;const cb=s=>String(s||"").trim().replace(/^\[|\]$/g,"").trim();const push=q=>{if(q&&q.options.length>=2&&q.answer!==null)parsed.push({...q,question:q.question.trim(),explanation:cb(q.explanation)});};for(const rl of lines){const l=rl.trim();if(/^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:])\s+/i.test(l)){push(cur);inB=false;cur={question:l.replace(/^(?:Question\s*\d+[\)\.\:]|Q\s*\d+[\)\.\:])\s*/i,"").trim(),options:[],answer:null,explanation:""};mode="question";continue;}if(cur&&inB){const hc=l.endsWith("]"),b=hc?l.slice(0,-1).trim():l;if(b)cur.explanation=cur.explanation?`${cur.explanation}\n${b}`:b;if(hc)inB=false;continue;}if(!l)continue;const optM=l.match(/^([A-Da-d])[\)\.\:]\s*(.+)/),ansM=l.match(/^(?:Answer|Ans)[\:\-\s]+([A-Da-d])/i),expM=l.match(/^(\[?\s*(?:Explanation|Exp|Note|Info)[\:\-\s]*)(.*)/i);if(optM&&cur&&cur.answer===null){cur.options[optM[1].toUpperCase().charCodeAt(0)-65]=optM[2].trim();mode="options";}else if(ansM&&cur){cur.answer=ansM[1].toUpperCase().charCodeAt(0)-65;}else if(expM&&cur){const r=expM[2].trim();cur.explanation=cb(r);inB=expM[1].includes("[")&&!r.endsWith("]");mode="explanation";}else if(cur&&mode==="explanation")cur.explanation=cur.explanation?`${cur.explanation}\n${l}`:l;}push(cur);return parsed;}
-  function serializeMcqsToText(mcqs){const L=["A","B","C","D"];return(mcqs||[]).map((q,i)=>`Q${i+1}. ${q.question}\n${(q.options||[]).map((o,idx)=>`${L[idx]}) ${o}`).join("\n")}\nAnswer: ${L[q.answer??0]}${q.explanation?`\n[Explanation:\n${q.explanation}]`:""}`).join("\n\n");}
   function syncCAAdminButtons(){
     const admin = isAdmin();
     document.getElementById("btnNewCADate")?.classList.toggle("hidden", !admin);
@@ -1294,19 +1323,16 @@ Answer: B
     if (activeCADateDoc && !document.getElementById("caDayScreen")?.classList.contains("hidden")) renderCADayAdminActions(activeCADateDoc.dateId);
   }
   function renderCADayAdminActions(dateId){const box=document.getElementById("caDayAdminActions");if(!box)return;const pdf=`<button class="btn ca-pdf-btn btn-xs" onclick="window.app.downloadCADatePdf('${dateId}')">📄 PDF</button>`;box.innerHTML=isAdmin()?`${pdf}<button class="btn btn-soft btn-xs" onclick="window.app.openCAEditor('${dateId}')">✏️ Edit</button><button class="btn btn-danger btn-xs" onclick="window.app.deleteCADate('${dateId}')">🗑</button>`:pdf;}
-  async function downloadCADatePdf(dateId){let dd=(activeCADateDoc?.dateId===dateId)?activeCADateDoc:caDatesListData.find(d=>(d.dateId||d.id)===dateId);if(!dd||dd.eventsRaw===undefined){const s=await getDoc(doc(db,"daily_current_affairs",dateId));if(!s.exists())return alert("Data nahi mila.");dd={id:s.id,dateId:s.id,...s.data()};}const evs=parseEventsBlock(dd.eventsRaw||""),tr=(dd.trapsRaw||"").trim(),sh=document.getElementById("caPdfPrintSheet");sh.innerHTML=`<div style="max-width:780px;margin:0 auto;"><div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;margin-bottom:14px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;"><span style="font-size:13px;font-weight:700;color:#0f766e;">📄 ${escapeHtmlText(dateId)} — PDF (Without MCQs)</span><div style="display:flex;gap:8px;"><button class="btn btn-primary btn-sm" onclick="window.print()">Save / Download PDF</button><button class="btn btn-outline btn-sm" onclick="window.app.closeCAPdfSheet()">Close</button></div></div><h1 style="margin:0 0 14px;font-size:20px;border-bottom:2px solid #0f766e;padding-bottom:8px;">📅 ${escapeHtmlText(dateId)}</h1>${evs.map((e,i)=>{const cleanTitle=e.title.replace(/^\d+\.\s*/,"");return `<div style="border:1px solid #cbd5e1;border-left:4px solid #0f766e;border-radius:8px;padding:12px 14px;margin-bottom:12px;page-break-inside:avoid;"><div style="font-size:15px;font-weight:700;margin-bottom:6px;">${i+1}. ${escapeHtmlText(cleanTitle)}</div><div style="font-size:13.5px;line-height:1.6;white-space:pre-wrap;">${formatEventBodyWithStaticConnect(e.body)}</div></div>`;}).join("")}${tr?`<div style="border:1px solid #fcd34d;border-left:4px solid #b45309;border-radius:8px;padding:12px 14px;background:#fffbeb;page-break-inside:avoid;"><div style="font-weight:800;color:#b45309;margin-bottom:6px;">⚠️ Exam Traps</div><div style="font-size:13px;white-space:pre-wrap;">${escapeHtmlText(tr)}</div></div>`:""}</div>`;sh.classList.remove("hidden");setTimeout(()=>window.print(),200);}
+  async function downloadCADatePdf(dateId){let dd=(activeCADateDoc?.dateId===dateId)?activeCADateDoc:caDatesListData.find(d=>(d.dateId||d.id)===dateId);if(!dd||dd.eventsRaw===undefined){const s=await getDoc(doc(db,"daily_current_affairs",dateId));if(!s.exists())return alert("Data nahi mila.");dd={id:s.id,dateId:s.id,...s.data()};}const evs=parseEventsBlock(dd.eventsRaw||""),sh=document.getElementById("caPdfPrintSheet");sh.innerHTML=`<div style="max-width:780px;margin:0 auto;"><div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;margin-bottom:14px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;"><span style="font-size:13px;font-weight:700;color:#0f766e;">📄 ${escapeHtmlText(dateId)} — PDF</span><div style="display:flex;gap:8px;"><button class="btn btn-primary btn-sm" onclick="window.print()">Save / Download PDF</button><button class="btn btn-outline btn-sm" onclick="window.app.closeCAPdfSheet()">Close</button></div></div><h1 style="margin:0 0 14px;font-size:20px;border-bottom:2px solid #0f766e;padding-bottom:8px;">📅 ${escapeHtmlText(dateId)}</h1>${evs.map((e,i)=>{const cleanTitle=e.title.replace(/^\d+\.\s*/,"");return `<div style="border:1px solid #cbd5e1;border-left:4px solid #0f766e;border-radius:8px;padding:12px 14px;margin-bottom:12px;page-break-inside:avoid;"><div style="font-size:15px;font-weight:700;margin-bottom:6px;">${i+1}. ${escapeHtmlText(cleanTitle)}</div><div style="font-size:13.5px;line-height:1.6;white-space:pre-wrap;">${formatEventBodyStyled(e.body)}</div></div>`;}).join("")}</div>`;sh.classList.remove("hidden");setTimeout(()=>window.print(),200);}
   function closeCAPdfSheet(){const s=document.getElementById("caPdfPrintSheet");s.classList.add("hidden");s.innerHTML="";}
   async function openCADatesScreen(){showScreen("caDatesScreen");syncCAAdminButtons();await syncCAPromptFromCloud();await loadCADates();}
-  async function loadCADates(){const list=document.getElementById("caDatesList"),snap=await getDocs(currentAffairsCol);caDatesListData=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.dateId||b.id).localeCompare(String(a.dateId||a.id)));list.innerHTML=caDatesListData.length?caDatesListData.map(it=>{const dId=it.dateId||it.id;return `<div class="ca-date-card" data-lp-type="ca_date" data-ca-date="${dId}" onclick="window.app.openCADay('${dId}')" style="cursor:pointer;"><div><div class="topic-title">📅 ${dId}</div><div class="topic-meta">${parseEventsBlock(it.eventsRaw||"").length} Events • ${(it.mcqs||[]).length} MCQs</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn ca-pdf-btn btn-sm" onclick="event.stopPropagation();window.app.downloadCADatePdf('${dId}')">📄 PDF</button>${isAdmin()?`<button class="btn btn-soft btn-xs" onclick="event.stopPropagation();window.app.openCAEditor('${dId}')">✏️ Edit</button><button class="btn btn-danger btn-xs" onclick="event.stopPropagation();window.app.deleteCADate('${dId}')">🗑</button>`:""}<button class="btn btn-dark btn-sm" onclick="event.stopPropagation();window.app.openCADay('${dId}')">Read →</button></div></div>`;}).join(""):`<p style="text-align:center;color:var(--muted);">Abhi koi date nahi hai.</p>`;attachLongPressHandlers();}
-  async function openCADay(dateId){showScreen("caDayScreen");document.getElementById("caDayTitle").innerText=`📅 ${dateId}`;renderCADayAdminActions(dateId);const s=await getDoc(doc(db,"daily_current_affairs",dateId));if(!s.exists())return;activeCADateDoc={id:s.id,dateId:s.id,...s.data()};caMcqAnswers={};renderCADayContent();}
-  function renderCADayContent(){if(!activeCADateDoc)return;const evs=parseEventsBlock(activeCADateDoc.eventsRaw||""),tr=(activeCADateDoc.trapsRaw||"").trim();allCAEventsExpanded=false;const b=document.getElementById("btnToggleAllEvents");if(b){b.innerText="Expand All";b.classList.toggle("hidden",!evs.length);}document.getElementById("caEventsContainer").innerHTML=evs.map((e,i)=>{const cleanTitle=e.title.replace(/^\d+\.\s*/,"");return `<details class="ca-event-collapse" data-lp-type="ca_event" data-event-idx="${i}"><summary class="ca-event-summary"><div class="ca-event-title">${i+1}. ${cleanTitle}</div><span class="ca-event-chevron">▾</span></summary><div class="ca-event-body">${formatEventBodyWithStaticConnect(e.body)}</div></details>`;}).join("");document.getElementById("caTrapsContainer").innerHTML=tr?`<div class="ca-trap-box" data-lp-type="ca_traps"><div class="ca-trap-title">⚠️ Exam Traps</div><div class="ca-trap-body">${tr}</div></div>`:"";renderCAMcqs(activeCADateDoc.mcqs||[]);attachLongPressHandlers();}
+  async function loadCADates(){const list=document.getElementById("caDatesList"),snap=await getDocs(currentAffairsCol);caDatesListData=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.dateId||b.id).localeCompare(String(a.dateId||a.id)));list.innerHTML=caDatesListData.length?caDatesListData.map(it=>{const dId=it.dateId||it.id;return `<div class="ca-date-card" data-lp-type="ca_date" data-ca-date="${dId}" onclick="window.app.openCADay('${dId}')" style="cursor:pointer;"><div><div class="topic-title">📅 ${dId}</div><div class="topic-meta">${parseEventsBlock(it.eventsRaw||"").length} Events</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn ca-pdf-btn btn-sm" onclick="event.stopPropagation();window.app.downloadCADatePdf('${dId}')">📄 PDF</button>${isAdmin()?`<button class="btn btn-soft btn-xs" onclick="event.stopPropagation();window.app.openCAEditor('${dId}')">✏️ Edit</button><button class="btn btn-danger btn-xs" onclick="event.stopPropagation();window.app.deleteCADate('${dId}')">🗑</button>`:""}<button class="btn btn-dark btn-sm" onclick="event.stopPropagation();window.app.openCADay('${dId}')">Read →</button></div></div>`;}).join(""):`<p style="text-align:center;color:var(--muted);">Abhi koi date nahi hai.</p>`;attachLongPressHandlers();}
+  async function openCADay(dateId){showScreen("caDayScreen");document.getElementById("caDayTitle").innerText=`📅 ${dateId}`;renderCADayAdminActions(dateId);const s=await getDoc(doc(db,"daily_current_affairs",dateId));if(!s.exists())return;activeCADateDoc={id:s.id,dateId:s.id,...s.data()};renderCADayContent();}
+  function renderCADayContent(){if(!activeCADateDoc)return;const evs=parseEventsBlock(activeCADateDoc.eventsRaw||"");allCAEventsExpanded=false;const b=document.getElementById("btnToggleAllEvents");if(b){b.innerText="Expand All";b.classList.toggle("hidden",!evs.length);}document.getElementById("caEventsContainer").innerHTML=evs.map((e,i)=>{const cleanTitle=e.title.replace(/^\d+\.\s*/,"");return `<details class="ca-event-collapse" data-lp-type="ca_event" data-event-idx="${i}"><summary class="ca-event-summary"><div class="ca-event-title">${i+1}. ${cleanTitle}</div><span class="ca-event-chevron">▾</span></summary><div class="ca-event-body">${formatEventBodyStyled(e.body)}</div></details>`;}).join("");attachLongPressHandlers();}
   function toggleAllCAEvents(){const l=document.querySelectorAll("#caEventsContainer details.ca-event-collapse");allCAEventsExpanded=!allCAEventsExpanded;l.forEach(d=>d.open=allCAEventsExpanded);document.getElementById("btnToggleAllEvents").innerText=allCAEventsExpanded?"Collapse All":"Expand All";}
-  function updateCAMcqStats(tot){const ks=Object.keys(caMcqAnswers),mcqs=activeCADateDoc?.mcqs||[];let r=0,w=0;ks.forEach(k=>{if(caMcqAnswers[k]===mcqs[k]?.answer)r++;else w++;});const m=r-w/3;document.getElementById("caProgressStat").innerText=`Progress: ${ks.length}/${tot}`;document.getElementById("caAccuracyStat").innerText=`Accuracy: ${(ks.length?Math.max(0,(m/ks.length)*100):0).toFixed(1)}%`;document.getElementById("caMarksStat").innerText=`Marks: ${m.toFixed(2)}`;}
-  function renderCAMcqs(mcqs){updateCAMcqStats(mcqs.length);const L=["A","B","C","D"];document.getElementById("caMcqsContainer").innerHTML=mcqs.length?mcqs.map((q,qi)=>{const p=caMcqAnswers[qi],hp=p!==undefined,ok=hp&&p===q.answer;return `<details class="ca-mcq-collapse ${!hp?"":(ok?"is-right":"is-wrong")}" ${hp?"open":""}><summary class="ca-mcq-summary"><div style="font-size:14px;font-weight:600;"><b>Q${qi+1}.</b> ${q.question}</div><span class="rev-status-chip">${!hp?"Tap to Open":(ok?"✓ Right":"✕ Wrong")}</span></summary><div class="ca-mcq-body">${(q.options||[]).map((o,oi)=>`<button class="ca-opt-btn ${hp?(oi===p?(oi===q.answer?"picked-right":"picked-wrong"):(oi===q.answer?"reveal-right":"")):""}" onclick="window.app.pickCAMcqOption(${qi},${oi})"><span class="opt-letter">${L[oi]}</span><span>${o}</span></button>`).join("")}${hp?`<div style="margin-top:8px;padding:9px;background:#f8faf9;border-left:3px solid var(--primary);font-size:13px;"><b>Answer:</b> ${L[q.answer]}) ${q.options[q.answer]||""}${q.explanation?`<br><br>${q.explanation}`:""}</div>`:""}</div></details>`;}).join(""):`<p style="font-size:13px;color:var(--muted);">No MCQs for this date.</p>`;}
-  function pickCAMcqOption(qi,oi){caMcqAnswers[qi]=oi;renderCAMcqs(activeCADateDoc?.mcqs||[]);}
-  async function openCAEditor(dateId){if(!isAdmin())return;showScreen("caEditorScreen");document.getElementById("caInpDate").value=dateId||new Date().toISOString().slice(0,10);document.getElementById("caInpEvents").value="";document.getElementById("caInpTraps").value="";document.getElementById("caInpMcqs").value="";if(dateId){const s=await getDoc(doc(db,"daily_current_affairs",dateId));if(s.exists()){const d=s.data();document.getElementById("caInpEvents").value=d.eventsRaw||"";document.getElementById("caInpTraps").value=d.trapsRaw||"";document.getElementById("caInpMcqs").value=serializeMcqsToText(d.mcqs||[]);}}}
-  async function saveCurrentAffairsDay(){if(!isAdmin())return;const dateId=document.getElementById("caInpDate").value.trim();if(!dateId)return alert("Date select karein.");await setDoc(doc(db,"daily_current_affairs",dateId),{dateId,eventsRaw:document.getElementById("caInpEvents").value.trim(),trapsRaw:document.getElementById("caInpTraps").value.trim(),mcqs:parseMcqBlockText(document.getElementById("caInpMcqs").value.trim()),updatedAt:Date.now()},{merge:true});notify("Saved!");await openCADay(dateId);}
-  async function deleteCADate(dateId){if(!isAdmin()||!confirm(`"${dateId}" Recycle Bin mein bhejein?`))return;const s=await getDoc(doc(db,"daily_current_affairs",dateId));if(s.exists())await moveToRecycleBin({itemType:"ca_date",title:`Daily CA: ${dateId}`,subtitle:`${(s.data().mcqs||[]).length} MCQs`,originalId:dateId,payload:{caData:{id:s.id,dateId:s.id,...s.data()}}});await deleteDoc(doc(db,"daily_current_affairs",dateId));await openCADatesScreen();}
+  async function openCAEditor(dateId){if(!isAdmin())return;showScreen("caEditorScreen");document.getElementById("caInpDate").value=dateId||new Date().toISOString().slice(0,10);document.getElementById("caInpEvents").value="";if(dateId){const s=await getDoc(doc(db,"daily_current_affairs",dateId));if(s.exists())document.getElementById("caInpEvents").value=s.data().eventsRaw||"";}}
+  async function saveCurrentAffairsDay(){if(!isAdmin())return;const dateId=document.getElementById("caInpDate").value.trim();if(!dateId)return alert("Date select karein.");await setDoc(doc(db,"daily_current_affairs",dateId),{dateId,eventsRaw:document.getElementById("caInpEvents").value.trim(),trapsRaw:"",mcqs:[],updatedAt:Date.now()},{merge:true});notify("Saved!");await openCADay(dateId);}
+  async function deleteCADate(dateId){if(!isAdmin()||!confirm(`"${dateId}" Recycle Bin mein bhejein?`))return;const s=await getDoc(doc(db,"daily_current_affairs",dateId));if(s.exists())await moveToRecycleBin({itemType:"ca_date",title:`Daily CA: ${dateId}`,subtitle:"Events",originalId:dateId,payload:{caData:{id:s.id,dateId:s.id,...s.data()}}});await deleteDoc(doc(db,"daily_current_affairs",dateId));await openCADatesScreen();}
 
   function getMyAccuracyText(k){const v=myTopicAccuracyMap[k];return(v===undefined||v===null||isNaN(Number(v)))?"My Accuracy: —":`My Accuracy: ${Number(v).toFixed(1)}%`;}
   async function loadTopicLeaderboard(topicKey){const s=await getDocs(query(leaderboardsCol,where("topicKey","==",topicKey)));const top5=s.docs.map(d=>d.data()).sort((a,b)=>(b.accuracy||0)-(a.accuracy||0)).slice(0,5);document.getElementById("topicLeaderboardList").innerHTML=top5.length?top5.map((r,i)=>`<div class="lb-row"><div class="lb-left"><div class="lb-rank ${i===0?"top1":""}">${i+1}</div><div class="lb-name">${r.name||"Learner"}</div></div><div class="lb-acc">${Number(r.accuracy||0).toFixed(1)}%</div></div>`).join(""):`<p style="font-size:12px;color:var(--muted);margin:0;">Abhi koi attempt nahi hua.</p>`;}
@@ -1385,7 +1411,7 @@ Answer: B
     openOnlineModal, closeOnlineModal,
     openSuggestionModal, closeSuggestionModal, submitSuggestion, loadAdminSuggestions, deleteSuggestion,
     openQuoteModal, closeQuoteModal, saveQuoteOfTheDay, resetQuoteToStudyRotation,
-    openCADatesScreen, loadCADates, openCADay, toggleAllCAEvents, pickCAMcqOption, openCAEditor, saveCurrentAffairsDay, deleteCADate,
+    openCADatesScreen, loadCADates, openCADay, toggleAllCAEvents, openCAEditor, saveCurrentAffairsDay, deleteCADate,
     downloadCADatePdf, closeCAPdfSheet,
     openAICAModal, closeAICAModal, generateAndSaveCAForDate,
     openCAPromptModal, closeCAPromptModal, resetCAPromptDefault, saveCAPromptTemplate,
